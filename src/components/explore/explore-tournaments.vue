@@ -15,6 +15,10 @@ import TournamentsService from '@/services/tournaments-service';
 import TournamentCard from '@/components/tournament/tournament-card';
 import moment from 'moment';
 
+// Cards shown in the row. The fetch pulls more than this so that collapsing
+// per-game duplicates still leaves a full row.
+const DISPLAY_LIMIT = 12;
+
 export default {
     name: 'ExploreTournament',
     components: {
@@ -34,28 +38,59 @@ export default {
 
     methods: {
         async getTournaments() {
-            var searchQuery = [
-                {
-                    queryName: 'IsFinished',
-                    queryValue: false,
-                },
-            ];
+            // Previously queried IsFinished:false, which returned 3,942
+            // tournaments — 3,764 of them already past, because IsFinished is
+            // not reliably set by the ingestion pipeline. EventDate is the
+            // dependable signal, and tournamentSearch filters and sorts on it
+            // server-side instead of shipping the whole collection.
+            const response = await TournamentsService.searchTournaments({
+                dateFrom: moment().startOf('day').toISOString(),
+                sort: 'EventDate asc',
+                limit: 100,
+            });
 
-            var queryParameter = {
-                searchQuery: searchQuery,
-            };
+            const rows = (response.data && response.data.tournaments) || [];
+            this.tournaments = this.dedupeByEvent(rows).slice(0, DISPLAY_LIMIT);
+        },
 
-            const response = await TournamentsService.queryTournaments(queryParameter);
-            this.tournaments = response.data.tournaments.map((tournament) => {
+        // A multi-game major is stored as one record per game (CEO/2026/SF6,
+        // CEO/2026/T8, …), so the raw list repeats the same event — CEO 2026
+        // appears 12 times, Ultimate Fighting Arena 8. Collapse them to one
+        // card per event, keeping the record with the most games so the card
+        // links somewhere representative.
+        dedupeByEvent(rows) {
+            const groups = new Map();
+
+            rows.forEach((t) => {
+                const day = t.EventDate ? moment(t.EventDate).format('YYYY-MM-DD') : 'undated';
+                const key = `${(t.Name || '').trim().toLowerCase()}|${day}`;
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(t);
+            });
+
+            return Array.from(groups.values()).map((group) => {
+                const best = group.reduce((a, b) =>
+                    ((b.Games || []).length > (a.Games || []).length ? b : a)
+                );
+
+                // Union of every game across the grouped records.
+                const gamesById = new Map();
+                group.forEach((t) => {
+                    (t.Games || []).forEach((g) => {
+                        if (g) gamesById.set(String(g._id || g), g);
+                    });
+                    if (t.GameId) gamesById.set(String(t.GameId._id || t.GameId), t.GameId);
+                });
+
                 return {
-                    id: tournament._id,
-                    name: tournament.Name,
-                    logoUrl: tournament.Image,
-                    games: tournament.Games,
-                    location: tournament.Location,
-                    eventDate: moment(tournament.EventDate).format('MM.DD.YY'),
-                    bracketUrl: tournament.BracketUrl,
-                    isFinished: tournament.IsFinished,
+                    id: best._id,
+                    name: best.Name,
+                    logoUrl: best.Image || best.LogoUrl,
+                    games: Array.from(gamesById.values()),
+                    location: best.Location,
+                    eventDate: best.EventDate ? moment(best.EventDate).format('MM.DD.YY') : null,
+                    bracketUrl: best.BracketUrl,
+                    isFinished: false,
                 };
             });
         },

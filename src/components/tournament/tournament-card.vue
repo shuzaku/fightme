@@ -61,9 +61,21 @@ export default {
         navigate(id) {
             if (this.tournament.isFinished) {
                 this.$router.push(`/tournament/${id}`);
-            } else {
-                window.location.replace(this.tournament.bracketUrl, '_blank');
+                return;
             }
+
+            // Upcoming: prefer the external bracket, but only when there IS one.
+            // This previously called window.location.replace(bracketUrl, '_blank')
+            // — replace() takes no target, so '_blank' was ignored and it
+            // navigated the current tab while destroying the back entry; and
+            // auto-ingested tournaments carry no BracketUrl at all, so it sent
+            // the user to /undefined. Every upcoming tournament on the explore
+            // page is auto-ingested, so that was every card.
+            if (this.tournament.bracketUrl) {
+                window.open(this.tournament.bracketUrl, '_blank', 'noopener');
+                return;
+            }
+            this.$router.push(`/tournaments/${id}`);
         },
     },
 };
