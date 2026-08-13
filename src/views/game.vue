@@ -175,7 +175,10 @@
                     v-show="activeContentTab === 'rankings'"
                     class="game-content-panel game-content-panel--rankings"
                 >
-                    <rankings-leaderboard :rows="rankings" />
+                    <rankings-leaderboard
+                        :rows="rankings"
+                        :min-rated-sets="rankingsMinRatedSets"
+                    />
                 </div>
                 <div
                     v-if="seasonRankings && seasonRankings.length"
@@ -282,6 +285,7 @@ export default {
             statsLoading: false,
             gameUpdates: [],
             rankings: [],
+            rankingsMinRatedSets: 0,
             seasonRankings: [],
             seasonRankingsSeasons: [],
             seasonRankingsComputedSeasons: [],
@@ -608,6 +612,7 @@ export default {
             try {
                 const response = await PlayerRatingsService.getLeaderboard(this.gameId, { limit: 50 });
                 const rows = (response.data && response.data.ratings) || [];
+                this.rankingsMinRatedSets = (response.data && response.data.minRatedSets) || 0;
                 this.rankings = rows.map((row, index) => {
                     const player = row.PlayerId && typeof row.PlayerId === 'object' ? row.PlayerId : null;
                     return {
@@ -618,6 +623,15 @@ export default {
                         slug: player ? player.Slug : null,
                         rating: Math.round(row.Rating),
                         rd: Math.round(row.RatingDeviation),
+                        // The actual sort key — Rating - k*RD. Passed through so
+                        // the leaderboard can show why a row sits where it does;
+                        // without it the Rating column reads as unsorted.
+                        conservativeRating:
+                            row.ConservativeRating != null
+                                ? Math.round(row.ConservativeRating)
+                                : null,
+                        volatility: row.Volatility != null ? row.Volatility : null,
+                        matchesRated: row.MatchesRated || 0,
                         wins: row.Wins || 0,
                         losses: row.Losses || 0,
                         lastActiveLabel: row.LastEventAt
