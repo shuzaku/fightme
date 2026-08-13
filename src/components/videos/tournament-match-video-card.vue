@@ -53,72 +53,56 @@
                             </div>
                         </div>
                         <div class="players">
-                            <div class="team1">
+                            <div class="team team1">
                                 <div
                                     v-for="team1Player in video.match.team1Players"
                                     :key="team1Player.id"
                                     class="player"
                                 >
-                                    <div
-                                        class="heavy-weight player-name"
-                                        @click="queryPlayer(team1Player)"
-                                    >
-                                        <p>{{ team1Player.name }}</p>
+                                    <div class="player-name" @click="queryPlayer(team1Player)">
+                                        <span>{{ team1Player.name }}</span>
                                     </div>
                                     <div class="characters">
                                         <div
                                             v-for="(character, index) in team1Player.characters"
                                             :key="index"
                                             class="character"
+                                            :title="character.name"
+                                            @click="queryCharacter(character)"
                                         >
-                                            <div
-                                                class="character-name"
-                                                @click="queryCharacter(character)"
-                                            >
-                                                <p>
-                                                    <span>
-                                                        <div class="img-container">
-                                                            <img :src="character.imageUrl" />
-                                                        </div>
-                                                        {{ character.name }}</span
-                                                    >
-                                                </p>
-                                            </div>
+                                            <img
+                                                class="character-img"
+                                                :src="character.imageUrl"
+                                                :alt="character.name"
+                                            />
+                                            <span class="character-label">{{ character.name }}</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="team2">
+                            <div class="team team2">
                                 <div
                                     v-for="team2Player in video.match.team2Players"
                                     :key="team2Player.id"
                                     class="player"
                                 >
-                                    <div
-                                        class="heavy-weight player-name"
-                                        @click="queryPlayer(team2Player)"
-                                    >
-                                        <p>{{ team2Player.name }}</p>
+                                    <div class="player-name" @click="queryPlayer(team2Player)">
+                                        <span>{{ team2Player.name }}</span>
                                     </div>
                                     <div class="characters">
                                         <div
                                             v-for="(character, index) in team2Player.characters"
                                             :key="index"
                                             class="character"
+                                            :title="character.name"
+                                            @click="queryCharacter(character)"
                                         >
-                                            <div
-                                                class="character-name"
-                                                @click="queryCharacter(character)"
-                                            >
-                                                <p>
-                                                    <span>
-                                                        <div class="img-container">
-                                                            <img :src="character.imageUrl" />
-                                                        </div>
-                                                        {{ character.name }}</span
-                                                    >
-                                                </p>
-                                            </div>
+                                            <img
+                                                class="character-img"
+                                                :src="character.imageUrl"
+                                                :alt="character.name"
+                                            />
+                                            <span class="character-label">{{ character.name }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1024,22 +1008,33 @@ export default {
 </script>
 
 <style>
+/* ══ Stylized card ═════════════════════════════════════════════════
+   Mirrors the treatment in match-video-card.vue so tournament matches
+   and regular matches read as the same component. Same rationale
+   there: the aside stays shorter than the video at any roster size, so
+   card height is driven by the video and there's no dead space under
+   it on 4-character games.
+   ══════════════════════════════════════════════════════════════════ */
 .tournament-match-video-card .match-card {
-    margin: 60px 0;
+    margin: 26px 0;
     display: flex;
-    /* background-image: linear-gradient(#515b89, #171b33); */
-    background: #242832;
-    border: 5px solid #242832;
-    border-radius: 15px;
-    margin-bottom: 30px;
+    align-items: stretch;
+    background: linear-gradient(180deg, #1b1e2b 0%, #16181f 100%);
+    border: 1px solid #ffffff1f;
+    /* Square: the video is full-bleed on the left edge, so a corner radius
+       here would just peek out from behind it. The clipped top-right corner
+       carries the angular treatment instead. */
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
     position: relative;
     cursor: pointer;
     width: 100%;
-    box-shadow: 0px 0px 30px 0px rgb(0 0 0 / 54%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
 .tournament-match-video-card .match-card .aside {
-    padding: 10px;
+    padding: 12px 12px 6px;
+    gap: 8px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1058,106 +1053,123 @@ export default {
     text-transform: uppercase;
 }
 
+/* "Match" tag — skewed, tucked against the top-left of the card. */
 .tournament-match-video-card .match-card .card-label {
     position: absolute;
-    width: 70px;
-    border-radius: 30px;
-    top: -15px;
-    left: 50%;
-    margin-left: -35px;
-    background: #db8c10;
-    text-align: center;
-    padding: 5px;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.tournament-match-video-card .match-card .card-label {
+    top: 10px;
+    left: 12px;
+    width: auto;
+    margin-left: 0;
+    padding: 3px 14px;
+    border-radius: 0;
+    transform: skewX(-8deg);
     background: #3c73a8;
+    color: #fff;
+    text-align: center;
+    font-family: 'Saira Condensed', 'Roboto', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    z-index: 3;
 }
 
 .tournament-match-video-card .match-card video {
     width: 100%;
 }
 
-.tournament-match-video-card .match-card .character-name span,
-.tournament-match-video-card .match-card .game-title span {
-    padding: 3px 20px;
-    color: #242832;
-    font-size: 20px;
-    background: #3eb489;
-    font-size: 14px;
-    border-radius: 15px;
-    display: inline-block;
-    position: relative;
-    padding-left: 40px;
-    overflow: hidden;
-}
-
-.tournament-match-video-card .match-card .game-title span {
-    padding: 3px 20px;
-}
-
-.tournament-match-video-card .match-card .team2 .character-name span {
-    color: #fff;
-    background: #4447e2;
-}
-
 .tournament-match-video-card .match-card .player-name {
-    color: #fff;
-    font-size: 20px;
-    background: #131419;
+    position: static;
     display: inline-block;
-    padding: 2px 20px;
-    border-radius: 15px;
-    position: absolute;
-    top: -15px;
-    left: 10px;
+    top: auto;
+    left: auto;
+    padding: 2px 10px;
+    margin-bottom: 7px;
+    border-radius: 0;
+    background: #3eb489;
+    transform: skewX(-8deg);
+    cursor: pointer;
+    max-width: 100%;
 }
 
-.tournament-match-video-card .match-card .player-name p {
-    font-weight: 400;
-    font-size: 18px;
+.tournament-match-video-card .match-card .team2 .player-name {
+    background: #6a6ef5;
 }
 
-.tournament-match-video-card .match-card .character-name {
-    padding-top: 0px;
-    font-size: 13px;
-}
-
-.tournament-match-video-card .match-card .character-name p {
+.tournament-match-video-card .match-card .player-name span {
+    display: block;
+    transform: skewX(8deg);
+    font-family: 'Saira Condensed', 'Roboto', sans-serif;
+    font-weight: 800;
     font-size: 14px;
-    color: #242832;
-    font-weight: 300;
-    margin-top: 3px;
+    line-height: 1.25;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #06231a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tournament-match-video-card .match-card .team2 .player-name span {
+    color: #0d0f2b;
 }
 
 .tournament-match-video-card .match-card .character {
-    padding: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 2px 8px 2px 2px;
+    border-radius: 20px;
+    background: #3eb4891f;
+    border: 1px solid #3eb48959;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.tournament-match-video-card .match-card .team2 .character {
+    background: #6a6ef51f;
+    border-color: #6a6ef559;
+}
+
+.tournament-match-video-card .match-card .character:hover {
+    background: #3eb48938;
+    border-color: #3eb489;
+}
+
+.tournament-match-video-card .match-card .team2 .character:hover {
+    background: #6a6ef538;
+    border-color: #6a6ef5;
+}
+
+.tournament-match-video-card .match-card .character-img {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #0e1018;
+}
+
+.tournament-match-video-card .match-card .character-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #d8f5ea;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tournament-match-video-card .match-card .team2 .character-label {
+    color: #dcddff;
 }
 
 .tournament-match-video-card .match-card .game {
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     text-align: right;
-}
-
-.tournament-match-video-card .match-card .game .img-container img,
-.tournament-match-video-card .match-card .character .img-container img {
-    width: 30px;
-}
-
-.tournament-match-video-card .match-card .game .img-container,
-.tournament-match-video-card .match-card .character .img-container {
-    position: absolute;
-    left: 0;
-    top: 0;
-    background: #fff;
-    border-radius: 50%;
-    overflow: hidden;
-    height: 30px;
-    display: flex;
-    align-items: center;
 }
 
 .tournament-match-video-card .match-card .video-ghost {
@@ -1184,9 +1196,10 @@ export default {
     color: #fff;
 }
 
+/* Width stays at 75% to match the 42.25% padding-bottom, which is the 16:9
+   height of a 75%-wide box measured against the card width. */
 .tournament-match-video-card .match-card .video-container {
-    border-top-right-radius: 15px;
-    border-top-left-radius: 15px;
+    border-radius: 0;
     position: relative;
     padding-bottom: 42.25%;
     height: 0;
@@ -1237,52 +1250,51 @@ export default {
     opacity: 0.9;
 }
 
-.tournament-match-video-card .match-card .admin-controls button.share-button {
-    width: 50px;
-    height: 50px;
-    min-width: initial;
-    background-color: transparent;
-    box-shadow: none;
-    border-radius: 50%;
+.tournament-match-video-card .match-card .players {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
+/* Player panel — replaces the legacy dashed box whose absolute-positioned
+   name badge forced 40px of margin under every player. */
 .tournament-match-video-card .match-card .player {
-    border: 1px dashed #3eb489;
-    position: relative;
-    padding-top: 10px;
-    margin-bottom: 40px;
+    border: 1px solid #ffffff1a;
+    border-left: 3px solid #3eb489;
+    border-radius: 3px;
+    background: #ffffff08;
+    position: static;
+    padding: 8px 10px 10px;
+    margin-bottom: 0;
 }
 
 .tournament-match-video-card .match-card .team2 .player {
-    border: 1px dashed #4447e2;
+    border: 1px solid #ffffff1a;
+    border-left: 3px solid #6a6ef5;
 }
 
+/* Compact wrapping chips — two per row in the aside column. */
 .tournament-match-video-card .match-card .characters {
     display: flex;
     flex-wrap: wrap;
-    padding: 5px;
+    gap: 4px;
+    padding: 0;
 }
 
 .tournament-match-video-card .match-card .admin-controls {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    padding: 8px 0 0;
+    flex-wrap: wrap;
+    padding: 0;
     margin-top: auto;
 }
 
-#app .tournament-match-video-card .match-card .admin-controls button {
-    width: 35px;
-    height: 50px;
-    min-width: initial;
-    background-color: transparent;
-    box-shadow: none;
-    border-radius: 50%;
-}
-
+#app .tournament-match-video-card .match-card .admin-controls button,
+#app .tournament-match-video-card .match-card .admin-controls button.share-button,
 #app .tournament-match-video-card .match-card .admin-controls button.view-match-button {
-    width: 50px;
-    height: 50px;
+    width: 32px;
+    height: 36px;
     min-width: initial;
     background-color: transparent;
     box-shadow: none;
@@ -1323,6 +1335,11 @@ export default {
 
 #app.mobile.small-mobile .tournament-match-video-card .match-card {
     flex-direction: column;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+#app.mobile.small-mobile .tournament-match-video-card .match-card .aside {
+    max-width: 100%;
 }
 
 #app.mobile.small-mobile .tournament-match-video-card .match-card .players {
@@ -1335,31 +1352,18 @@ export default {
     margin-bottom: 0;
     max-width: 100%;
     width: 100%;
-    margin-bottom: 20px;
 }
 
 #app.mobile.small-mobile .tournament-match-video-card .match-card .player-name {
-    top: -9px;
+    top: auto;
 }
 
 #app.mobile.small-mobile .tournament-match-video-card .match-card .characters {
-    padding: 0 5px;
-}
-
-#app.mobile.small-mobile .tournament-match-video-card .match-card .character-name span {
-    padding: 3px 20px 3px 40px;
+    padding: 0;
 }
 
 #app.mobile.small-mobile .tournament-match-video-card .match-card .game {
     margin-bottom: 0px;
-}
-
-#app.mobile.small-mobile .tournament-match-video-card .match-card .admin-controls button {
-    height: 10px;
-}
-
-#app.mobile.small-mobile .tournament-match-video-card .match-card .player-name p {
-    font-size: 12px;
 }
 
 #app.mobile.small-mobile .tournament-match-video-card .match-card .video-container {
@@ -1586,7 +1590,12 @@ export default {
 }
 
 .tournament-match-video-card .game-title img {
-    max-width: 100px;
+    max-width: 76px;
+    max-height: 46px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    cursor: pointer;
 }
 
 /* ── Share Panel ──────────────────────────────────────────── */
