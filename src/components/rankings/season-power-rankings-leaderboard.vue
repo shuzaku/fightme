@@ -36,14 +36,15 @@
                     <th class="col-player">Player</th>
                     <th class="col-score">Score</th>
                     <th class="col-attended">Events</th>
+                    <th class="col-expand"></th>
                 </tr>
             </thead>
             <tbody>
+                <template v-for="row in rows">
                 <tr
-                    v-for="row in rows"
-                    :key="row.playerId || row.rank"
+                    :key="(row.playerId || row.rank) + '-main'"
                     class="season-rankings-row"
-                    :class="['rank-' + row.rank, { 'season-rankings-row--unlinked': row.unlinked }]"
+                    :class="['rank-' + row.rank, { 'season-rankings-row--unlinked': row.unlinked, 'is-expanded': isExpanded(row) }]"
                     @click="goToPlayer(row)"
                 >
                     <td class="col-rank">
@@ -77,7 +78,96 @@
                         </span>
                     </td>
                     <td class="col-attended">{{ row.tournamentsAttended }}</td>
+                    <td class="col-expand">
+                        <button
+                            v-if="row.breakdown"
+                            class="expand-btn"
+                            :aria-expanded="isExpanded(row) ? 'true' : 'false'"
+                            :title="isExpanded(row) ? 'Hide breakdown' : 'Show score breakdown'"
+                            @click.stop="toggle(row)"
+                        >
+                            <i :class="isExpanded(row) ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+                        </button>
+                    </td>
                 </tr>
+
+                <tr
+                    v-if="isExpanded(row) && row.breakdown"
+                    :key="(row.playerId || row.rank) + '-breakdown'"
+                    class="breakdown-row"
+                >
+                    <td colspan="5">
+                        <div class="breakdown">
+                            <div class="bd-chain">
+                                <div class="bd-step">
+                                    <span class="bd-step-label">Season average</span>
+                                    <span class="bd-step-value">{{ fmt(row.breakdown.rawSeasonScore) }}</span>
+                                    <span class="bd-step-note">weighted across {{ row.breakdown.events.length }} event{{ row.breakdown.events.length === 1 ? '' : 's' }}</span>
+                                </div>
+                                <div class="bd-arrow">→</div>
+                                <div class="bd-step" :class="{ 'bd-step--penalised': row.breakdown.attendanceFactor < 1 }">
+                                    <span class="bd-step-label">After attendance</span>
+                                    <span class="bd-step-value">{{ fmt(row.breakdown.attendanceAdjustedScore) }}</span>
+                                    <span class="bd-step-note">
+                                        ×{{ fmt(row.breakdown.attendanceFactor, 2) }}
+                                        ({{ row.tournamentsAttended }} of {{ row.breakdown.typicalAttendance }} typical)
+                                    </span>
+                                </div>
+                                <div class="bd-arrow">→</div>
+                                <div class="bd-step bd-step--final">
+                                    <span class="bd-step-label">Final score</span>
+                                    <span class="bd-step-value">{{ row.score }}</span>
+                                    <span class="bd-step-note">rescaled so #1 = 100</span>
+                                </div>
+                            </div>
+
+                            <p v-if="row.breakdown.attendanceFactor < 1" class="bd-callout">
+                                Attending {{ row.tournamentsAttended }} of a typical
+                                {{ row.breakdown.typicalAttendance }} pulls this score
+                                {{ fmt(Math.abs(row.breakdown.rawSeasonScore - row.breakdown.attendanceAdjustedScore)) }}
+                                toward the neutral {{ fmt(row.breakdown.neutralScore, 0) }}. Results alone would place them higher.
+                            </p>
+
+                            <table class="bd-events">
+                                <thead>
+                                    <tr>
+                                        <th>Event</th>
+                                        <th>Tier</th>
+                                        <th>Field</th>
+                                        <th>Record</th>
+                                        <th>Performance</th>
+                                        <th>Weight</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(ev, i) in row.breakdown.events" :key="i">
+                                        <td class="bd-ev-name">
+                                            {{ ev.tournamentName || 'Unknown event' }}
+                                            <span v-if="ev.underperformed" class="bd-tag" title="Well below this player's standing, so it counts for less — a bad day at a small event shouldn't sink a strong season.">
+                                                discounted
+                                            </span>
+                                        </td>
+                                        <td>{{ ev.tier != null ? 'T' + ev.tier : '—' }}<span class="bd-sub"> ×{{ fmt(ev.tierWeight, 1) }}</span></td>
+                                        <td>{{ ev.qualifiedAttendees }}<span class="bd-sub"> ×{{ fmt(ev.fieldFactor, 2) }}</span></td>
+                                        <td>
+                                            <span class="bd-w">{{ ev.wins }}</span>-<span class="bd-l">{{ ev.losses }}</span>
+                                            <span v-if="ev.outplacements" class="bd-sub"> +{{ ev.outplacements }} placement</span>
+                                        </td>
+                                        <td>{{ fmt(ev.performanceScore) }}</td>
+                                        <td class="bd-weight">{{ fmt(ev.eventWeight, 2) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p class="bd-footnote">
+                                Each event scores as the average strength of who you beat (and lost to), then events are
+                                averaged together by weight — tier × field size, reduced for a showing well below your level.
+                                Opponent strength is itself a season score, so this is solved iteratively until it settles.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                </template>
             </tbody>
         </table>
     </div>
@@ -108,7 +198,34 @@ export default {
         },
     },
 
+    data() {
+        return {
+            expandedKeys: [],
+        };
+    },
+
     methods: {
+        rowKey(row) {
+            return row.playerId || row.identityKey || 'rank-' + row.rank;
+        },
+
+        isExpanded(row) {
+            return this.expandedKeys.indexOf(this.rowKey(row)) !== -1;
+        },
+
+        toggle(row) {
+            const key = this.rowKey(row);
+            const i = this.expandedKeys.indexOf(key);
+            if (i === -1) this.expandedKeys.push(key);
+            else this.expandedKeys.splice(i, 1);
+        },
+
+        fmt(n, dp) {
+            if (n == null || isNaN(n)) return '—';
+            const places = dp == null ? 1 : dp;
+            return Number(n).toFixed(places);
+        },
+
         goToPlayer(row) {
             if (row.unlinked) return; // no Fighters-Edge player profile to navigate to
             const path = playerPagePath({ id: row.playerId, name: row.name, slug: row.slug });
@@ -121,6 +238,190 @@ export default {
 </script>
 
 <style scoped>
+/* ── Breakdown ──────────────────────────────────────────────────── */
+.col-expand {
+    width: 40px;
+    text-align: right;
+}
+
+.expand-btn {
+    background: none;
+    border: none;
+    color: #ffffff70;
+    cursor: pointer;
+    padding: 4px 6px;
+    font-size: 12px;
+    line-height: 1;
+    transition: color 0.15s ease;
+}
+
+.expand-btn:hover {
+    color: #3eb489;
+}
+
+.season-rankings-row.is-expanded {
+    background: #1c1f2b;
+}
+
+.breakdown-row td {
+    padding: 0;
+    background: #10121a;
+    border-bottom: 1px solid #ffffff1a;
+}
+
+.breakdown {
+    padding: 16px 16px 18px;
+}
+
+/* the raw -> attendance -> final chain */
+.bd-chain {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.bd-step {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 14px;
+    border-radius: 4px;
+    background: #ffffff08;
+    border-left: 3px solid #ffffff26;
+    min-width: 150px;
+}
+
+.bd-step--penalised {
+    border-left-color: #e2984c;
+}
+
+.bd-step--final {
+    border-left-color: #3eb489;
+}
+
+.bd-step-label {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff60;
+}
+
+.bd-step-value {
+    font-family: 'Saira Condensed', 'Roboto', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: #fff;
+}
+
+.bd-step--final .bd-step-value {
+    color: #3eb489;
+}
+
+.bd-step-note {
+    font-size: 11px;
+    color: #ffffff60;
+}
+
+.bd-arrow {
+    align-self: center;
+    color: #ffffff40;
+    font-size: 16px;
+}
+
+.bd-callout {
+    margin: 0 0 14px;
+    padding: 9px 12px;
+    border-radius: 4px;
+    background: #e2984c1a;
+    border-left: 3px solid #e2984c;
+    color: #f0c48a;
+    font-size: 12.5px;
+    line-height: 1.5;
+    max-width: 760px;
+}
+
+.bd-events {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+}
+
+.bd-events th {
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff55;
+    padding: 4px 10px 6px 0;
+    border-bottom: 1px solid #ffffff14;
+    font-weight: 700;
+}
+
+.bd-events td {
+    padding: 6px 10px 6px 0;
+    font-size: 12.5px;
+    color: #ffffffcc;
+    border-bottom: 1px solid #ffffff0a;
+    vertical-align: top;
+}
+
+.bd-ev-name {
+    color: #fff;
+    font-weight: 600;
+}
+
+.bd-sub {
+    color: #ffffff50;
+    font-size: 11px;
+}
+
+.bd-w {
+    color: #3eb489;
+    font-weight: 700;
+}
+
+.bd-l {
+    color: #ff6b6b;
+    font-weight: 700;
+}
+
+.bd-weight {
+    font-weight: 700;
+    color: #fff;
+}
+
+.bd-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 9px;
+    background: #e2984c26;
+    color: #f0c48a;
+    border: 1px solid #e2984c4d;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.bd-footnote {
+    margin: 0;
+    color: #ffffff55;
+    font-size: 11.5px;
+    line-height: 1.55;
+    max-width: 760px;
+}
+
+.mobile .bd-chain {
+    flex-direction: column;
+}
+
+.mobile .bd-arrow {
+    display: none;
+}
+
 .season-rankings-leaderboard {
     width: 100%;
 }

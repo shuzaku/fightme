@@ -236,6 +236,38 @@ import { setPageTitle } from '@/services/og-meta-service';
 
 import { resolveGameIdFromRouteParam } from '@/utils/game-character-routes';
 
+// Season power-ranking breakdown: stored PascalCase, rendered camelCase.
+// Written by MicroServices/ranking-service's season engine; rows computed
+// before that existed have no Breakdown, so this returns null and the UI just
+// omits the expander for them.
+function mapSeasonBreakdown(b) {
+    if (!b) return null;
+    return {
+        neutralScore: b.NeutralScore,
+        rawSeasonScore: b.RawSeasonScore,
+        attendanceFactor: b.AttendanceFactor,
+        typicalAttendance: b.TypicalAttendance,
+        attendanceAdjustedScore: b.AttendanceAdjustedScore,
+        finalScore: b.FinalScore,
+        events: (b.Events || []).map((e) => {
+            const t = e.TournamentId && typeof e.TournamentId === 'object' ? e.TournamentId : null;
+            return {
+                tournamentName: t ? t.Name : null,
+                tier: e.Tier,
+                tierWeight: e.TierWeight,
+                qualifiedAttendees: e.QualifiedAttendees,
+                fieldFactor: e.FieldFactor,
+                wins: e.Wins || 0,
+                losses: e.Losses || 0,
+                outplacements: e.Outplacements || 0,
+                performanceScore: e.PerformanceScore,
+                eventWeight: e.EventWeight,
+                underperformed: !!e.Underperformed,
+            };
+        }),
+    };
+}
+
 export default {
     name: 'Game',
 
@@ -708,6 +740,8 @@ export default {
                         score: Math.round(row.Score * 10) / 10,
                         tournamentsAttended: row.TournamentsAttended || 0,
                         notConverged: row.Converged === false,
+                        identityKey: row.IdentityKey,
+                        breakdown: mapSeasonBreakdown(row.Breakdown),
                     };
                 });
             } catch (error) {
