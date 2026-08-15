@@ -286,8 +286,18 @@ export default {
         },
 
         onPickPlayer(row, player) {
-            // player-search emits the whole selected object, or null on clear.
-            this.pendingPlayer = player && player.id ? player : null;
+            // player-search emits its own shape — the multiselect is configured
+            // label="playerName" track-by="id", so the display field is
+            // `playerName`, not `name`. Normalise here rather than reaching for
+            // the right key at each use site.
+            if (!player || !player.id) {
+                this.pendingPlayer = null;
+            } else {
+                this.pendingPlayer = {
+                    id: player.id,
+                    name: player.playerName || player.name || 'this player',
+                };
+            }
             this.linkError = null;
             this.linkResult = null;
         },
