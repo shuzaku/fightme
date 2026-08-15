@@ -69,6 +69,14 @@
                             >
                                 <i class="fas fa-link-slash"></i>
                             </span>
+                            <button
+                                v-if="row.unlinked && isAdmin && row.startggPlayerId"
+                                class="link-btn"
+                                title="Assign this start.gg account to a Fighters-Edge player"
+                                @click.stop="toggleLinker(row)"
+                            >
+                                {{ isLinking(row) ? 'Cancel' : 'Link' }}
+                            </button>
                         </div>
                     </td>
                     <td class="col-score">
@@ -88,6 +96,45 @@
                         >
                             <i :class="isExpanded(row) ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
                         </button>
+                    </td>
+                </tr>
+
+                <tr
+                    v-if="isLinking(row)"
+                    :key="(row.playerId || row.rank) + '-linker'"
+                    class="linker-row"
+                >
+                    <td colspan="5">
+                        <div class="linker" @click.stop>
+                            <div class="linker-head">
+                                <span class="linker-title">
+                                    Assign <strong>{{ row.name }}</strong>
+                                    <span class="linker-sub">start.gg #{{ row.startggPlayerId }}</span>
+                                </span>
+                            </div>
+
+                            <player-search
+                                :key="'ps-' + row.startggPlayerId"
+                                :allow-add="false"
+                                @update:player="onPickPlayer(row, $event)"
+                            />
+
+                            <div v-if="linkError" class="linker-msg linker-msg--error">{{ linkError }}</div>
+                            <div v-else-if="linkResult" class="linker-msg linker-msg--ok">{{ linkResult }}</div>
+                            <div v-else class="linker-note">
+                                Writes the profile onto every tournament entry for this start.gg account —
+                                across all games and seasons, since one account is one person. The rankings
+                                show the name after the next ranking run.
+                            </div>
+
+                            <button
+                                class="linker-submit"
+                                :disabled="!pendingPlayer || linking"
+                                @click="confirmLink(row)"
+                            >
+                                {{ linking ? 'Linking…' : pendingPlayer ? 'Link to ' + pendingPlayer.name : 'Pick a player' }}
+                            </button>
+                        </div>
                     </td>
                 </tr>
 
@@ -175,11 +222,21 @@
 
 <script>
 import { playerPagePath } from '@/utils/game-character-routes';
+import EntrantLinksService from '@/services/entrant-links-service';
+import PlayerSearch from '@/components/players/player-search';
 
 export default {
     name: 'SeasonPowerRankingsLeaderboard',
 
+    components: {
+        'player-search': PlayerSearch,
+    },
+
     props: {
+        account: {
+            type: Object,
+            default: null,
+        },
         rows: {
             type: Array,
             default: () => [],
@@ -201,10 +258,65 @@ export default {
     data() {
         return {
             expandedKeys: [],
+            linkingKey: null,
+            pendingPlayer: null,
+            linking: false,
+            linkError: null,
+            linkResult: null,
         };
     },
 
+    computed: {
+        isAdmin() {
+            return Boolean(this.account) && String(this.account.role || '').toLowerCase() === 'admin';
+        },
+    },
+
     methods: {
+        isLinking(row) {
+            return this.linkingKey === this.rowKey(row);
+        },
+
+        toggleLinker(row) {
+            const key = this.rowKey(row);
+            this.linkingKey = this.linkingKey === key ? null : key;
+            this.pendingPlayer = null;
+            this.linkError = null;
+            this.linkResult = null;
+        },
+
+        onPickPlayer(row, player) {
+            // player-search emits the whole selected object, or null on clear.
+            this.pendingPlayer = player && player.id ? player : null;
+            this.linkError = null;
+            this.linkResult = null;
+        },
+
+        async confirmLink(row) {
+            if (!this.pendingPlayer || !row.startggPlayerId) return;
+            this.linking = true;
+            this.linkError = null;
+            this.linkResult = null;
+            try {
+                const res = await EntrantLinksService.linkToPlayer(
+                    row.startggPlayerId,
+                    this.pendingPlayer.id
+                );
+                const data = res.data || {};
+                this.linkResult = data.message || 'Linked.';
+                // Reflect it immediately so the row stops reading as anonymous,
+                // even though the ranking itself only changes on the next run.
+                this.$emit('linked', {
+                    startggPlayerId: row.startggPlayerId,
+                    player: data.player || this.pendingPlayer,
+                });
+            } catch (e) {
+                const r = e.response && e.response.data;
+                this.linkError = (r && (r.error || r.message)) || e.message || 'Failed to link.';
+            }
+            this.linking = false;
+        },
+
         rowKey(row) {
             return row.playerId || row.identityKey || 'rank-' + row.rank;
         },
@@ -238,6 +350,103 @@ export default {
 </script>
 
 <style scoped>
+/* ── Linking an anonymous start.gg identity ─────────────────────── */
+.link-btn {
+    margin-left: 8px;
+    padding: 1px 9px;
+    border-radius: 10px;
+    background: #3eb4891f;
+    border: 1px solid #3eb48959;
+    color: #7fe0bd;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.link-btn:hover {
+    background: #3eb48938;
+    border-color: #3eb489;
+}
+
+.linker-row td {
+    padding: 0;
+    background: #10121a;
+    border-bottom: 1px solid #ffffff1a;
+}
+
+.linker {
+    padding: 16px;
+    max-width: 640px;
+}
+
+.linker-head {
+    margin-bottom: 10px;
+}
+
+.linker-title {
+    color: #fff;
+    font-size: 14px;
+}
+
+.linker-sub {
+    margin-left: 8px;
+    color: #ffffff55;
+    font-size: 11.5px;
+}
+
+.linker-note {
+    margin-top: 10px;
+    color: #ffffff60;
+    font-size: 11.5px;
+    line-height: 1.5;
+}
+
+.linker-msg {
+    margin-top: 10px;
+    padding: 8px 11px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.linker-msg--ok {
+    background: #3eb4891a;
+    border-left: 3px solid #3eb489;
+    color: #7fe0bd;
+}
+
+.linker-msg--error {
+    background: #ff6b6b1a;
+    border-left: 3px solid #ff6b6b;
+    color: #ff9d9d;
+}
+
+.linker-submit {
+    margin-top: 12px;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 20px;
+    background: #3eb489;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.linker-submit:hover:not(:disabled) {
+    background: #2d8a6a;
+}
+
+.linker-submit:disabled {
+    background: #ffffff14;
+    color: #ffffff45;
+    cursor: not-allowed;
+}
+
 /* ── Breakdown ──────────────────────────────────────────────────── */
 .col-expand {
     width: 40px;

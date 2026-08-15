@@ -186,6 +186,7 @@
                     class="game-content-panel game-content-panel--season-rankings"
                 >
                     <season-power-rankings-leaderboard
+                        :account="account"
                         :rows="seasonRankings"
                         :seasons="seasonRankingsSeasons"
                         :computed-seasons="seasonRankingsComputedSeasons"
@@ -741,6 +742,7 @@ export default {
                         tournamentsAttended: row.TournamentsAttended || 0,
                         notConverged: row.Converged === false,
                         identityKey: row.IdentityKey,
+                        startggPlayerId: row.StartggPlayerId || null,
                         breakdown: mapSeasonBreakdown(row.Breakdown),
                     };
                 });
