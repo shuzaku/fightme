@@ -7,20 +7,35 @@
         </div>
 
         <div class="filter-bar">
-            <div class="filter-row">
-                <div class="filter-field">
+            <div class="filter-bar-head">
+                <span class="filter-bar-title">
+                    <i class="fas fa-sliders-h"></i>Filters
+                    <span v-if="activeFilterCount" class="filter-count">{{ activeFilterCount }}</span>
+                </span>
+                <button v-if="hasActiveFilters" class="clear-btn" @click="clearFilters">
+                    <i class="fas fa-times"></i>Clear all
+                </button>
+            </div>
+
+            <div class="filter-grid">
+                <div class="filter-field filter-field--game">
+                    <span class="field-label">Game</span>
                     <game-search
                         v-model="filters.game"
                         multiple
-                        placeholder="Search game…"
+                        placeholder="Any game"
                         @update:game="onGameSelected"
                     />
                 </div>
-                <div id="tier-filter-anchor" class="filter-field filter-field--sm select-anchor">
+
+                <div id="tier-filter-anchor" class="filter-field filter-field--tier select-anchor">
+                    <span class="field-label">Tier</span>
                     <v-select
                         v-model="filters.tier"
                         :items="tierOptions"
-                        label="Tier"
+                        item-text="label"
+                        item-value="value"
+                        placeholder="Any tier"
                         multiple
                         chips
                         small-chips
@@ -32,15 +47,26 @@
                         hide-details
                         attach="#tier-filter-anchor"
                         :menu-props="selectMenuProps"
-                    />
+                    >
+                        <template #selection="{ item, index }">
+                            <v-chip v-if="index < 2" small close @click:close="removeTier(item.value)">
+                                {{ item.label }}
+                            </v-chip>
+                            <span v-else-if="index === 2" class="selection-overflow">
+                                +{{ filters.tier.length - 2 }}
+                            </span>
+                        </template>
+                    </v-select>
                 </div>
-                <div id="status-filter-anchor" class="filter-field filter-field--sm select-anchor">
+
+                <div id="status-filter-anchor" class="filter-field filter-field--status select-anchor">
+                    <span class="field-label">Status</span>
                     <v-select
                         v-model="filters.statuses"
                         :items="statusOptions"
                         item-text="label"
                         item-value="value"
-                        label="Status"
+                        placeholder="Any status"
                         multiple
                         chips
                         small-chips
@@ -54,51 +80,66 @@
                         :menu-props="selectMenuProps"
                     />
                 </div>
-            </div>
-            <div class="filter-row">
-                <v-text-field
-                    v-model="filters.search"
-                    label="Search by name"
-                    clearable
-                    dark
-                    outlined
-                    dense
-                    hide-details
-                    class="filter-field"
-                />
-                <v-text-field
-                    v-model="filters.location"
-                    label="Location"
-                    clearable
-                    dark
-                    outlined
-                    dense
-                    hide-details
-                    class="filter-field"
-                />
-                <v-text-field
-                    v-model="filters.dateFrom"
-                    label="From"
-                    type="date"
-                    dark
-                    outlined
-                    dense
-                    hide-details
-                    class="filter-field filter-field--sm"
-                />
-                <v-text-field
-                    v-model="filters.dateTo"
-                    label="To"
-                    type="date"
-                    dark
-                    outlined
-                    dense
-                    hide-details
-                    class="filter-field filter-field--sm"
-                />
-            </div>
-            <div v-if="hasActiveFilters" class="filter-actions">
-                <button class="clear-btn" @click="clearFilters">Clear filters</button>
+
+                <div class="filter-field filter-field--search">
+                    <span class="field-label">Name</span>
+                    <v-text-field
+                        v-model="filters.search"
+                        placeholder="Search tournaments"
+                        clearable
+                        dark
+                        outlined
+                        dense
+                        hide-details
+                    >
+                        <template #prepend-inner>
+                            <i class="fas fa-search field-icon"></i>
+                        </template>
+                    </v-text-field>
+                </div>
+
+                <div class="filter-field filter-field--location">
+                    <span class="field-label">Location</span>
+                    <v-text-field
+                        v-model="filters.location"
+                        placeholder="City or country"
+                        clearable
+                        dark
+                        outlined
+                        dense
+                        hide-details
+                    >
+                        <template #prepend-inner>
+                            <i class="fas fa-map-marker-alt field-icon"></i>
+                        </template>
+                    </v-text-field>
+                </div>
+
+                <div class="filter-field filter-field--date">
+                    <span class="field-label">From</span>
+                    <v-text-field
+                        v-model="filters.dateFrom"
+                        type="date"
+                        dark
+                        outlined
+                        dense
+                        hide-details
+                        :class="['date-field', { 'date-field--empty': !filters.dateFrom }]"
+                    />
+                </div>
+
+                <div class="filter-field filter-field--date">
+                    <span class="field-label">To</span>
+                    <v-text-field
+                        v-model="filters.dateTo"
+                        type="date"
+                        dark
+                        outlined
+                        dense
+                        hide-details
+                        :class="['date-field', { 'date-field--empty': !filters.dateTo }]"
+                    />
+                </div>
             </div>
         </div>
 
@@ -240,7 +281,7 @@ export default {
             // Seeded from the URL so returning to a filtered view (browser
             // back, a shared link, or a refresh) restores what was set.
             filters: parseFiltersFromQuery(this.$route.query),
-            tierOptions: [1, 2, 3, 4, 5],
+            tierOptions: [1, 2, 3, 4, 5].map((n) => ({ value: n, label: `Tier ${n}` })),
             selectMenuProps: {
                 offsetY: true,
                 contentClass: 'tournaments-browse-select-menu',
@@ -261,12 +302,21 @@ export default {
     },
 
     computed: {
-        hasActiveFilters() {
+        activeFilterCount() {
             const f = this.filters;
-            return Boolean(
-                f.game.length || f.tier.length || f.statuses.length ||
-                f.search || f.location || f.dateFrom || f.dateTo
-            );
+            return [
+                f.game.length,
+                f.tier.length,
+                f.statuses.length,
+                f.search,
+                f.location,
+                f.dateFrom,
+                f.dateTo,
+            ].filter(Boolean).length;
+        },
+
+        hasActiveFilters() {
+            return this.activeFilterCount > 0;
         },
     },
 
@@ -310,6 +360,10 @@ export default {
     },
 
     methods: {
+        removeTier(value) {
+            this.filters.tier = this.filters.tier.filter((t) => t !== value);
+        },
+
         onGameSelected(games) {
             this.filters.game = (games || []).map((g) => g.id);
         },
@@ -450,25 +504,98 @@ export default {
 }
 
 .filter-bar {
-    background: #1c1c24;
-    border-radius: 14px;
-    padding: 18px;
+    background: linear-gradient(135deg, rgba(25, 27, 36, 0.95) 0%, rgba(36, 40, 50, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 16px 18px 18px;
     margin-bottom: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
     overflow: visible;
 }
 
-.filter-row {
+.filter-bar-head {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.filter-field {
-    flex: 1 1 200px;
-    min-width: 160px;
+.filter-bar-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.filter-bar-title i {
+    color: #3eb489;
+    font-size: 11px;
+}
+
+.filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: rgba(62, 180, 137, 0.18);
+    color: #3eb489;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+/* Twelve columns so the two rows share one set of gridlines — Game/Name,
+   Tier/Location and Status/(From+To) line up edge to edge instead of the
+   ragged two-flex-row layout this replaced. */
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 14px 12px;
+    align-items: start;
+}
+
+.filter-field--game { grid-column: span 4; }
+.filter-field--tier { grid-column: span 4; }
+.filter-field--status { grid-column: span 4; }
+.filter-field--search { grid-column: span 4; }
+.filter-field--location { grid-column: span 4; }
+.filter-field--date { grid-column: span 2; }
+
+@media (max-width: 900px) {
+    .filter-field--game { grid-column: span 12; }
+    .filter-field--tier,
+    .filter-field--status { grid-column: span 6; }
+    .filter-field--search { grid-column: span 12; }
+    .filter-field--location { grid-column: span 6; }
+    .filter-field--date { grid-column: span 3; }
+}
+
+@media (max-width: 560px) {
+    .filter-field--tier,
+    .filter-field--status,
+    .filter-field--location { grid-column: span 12; }
+    .filter-field--date { grid-column: span 6; }
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
 }
 
 /* Tier/Status v-select menus attach directly to their own field
@@ -482,28 +609,29 @@ export default {
     position: relative;
 }
 
-.filter-field--sm {
-    flex: 1 1 130px;
-    min-width: 120px;
-}
-
-.filter-actions {
-    display: flex;
-    justify-content: flex-end;
-}
-
 .clear-btn {
-    background: none;
-    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(62, 180, 137, 0.1);
+    border: 1px solid rgba(62, 180, 137, 0.28);
+    border-radius: 20px;
     color: #3eb489;
-    font-size: 13px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    padding: 4px 0;
+    padding: 5px 14px;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.clear-btn i {
+    font-size: 10px;
 }
 
 .clear-btn:hover {
-    text-decoration: underline;
+    background: rgba(62, 180, 137, 0.2);
+    border-color: rgba(62, 180, 137, 0.5);
 }
 
 .results-meta {
@@ -608,11 +736,192 @@ export default {
     cursor: default;
 }
 
+/* ---- Shared control chrome -------------------------------------------
+   Vuetify's outlined inputs and vue-multiselect style themselves very
+   differently out of the box (different heights, radii, border colors and
+   a lavender focus ring from the default primary theme). These rules pull
+   both onto one set of tokens so a row of filters reads as one control
+   strip rather than three unrelated widgets. */
+.filter-bar >>> .v-input__slot {
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 10px;
+    min-height: 42px !important;
+}
+
+.filter-bar >>> .v-input--dense .v-input__slot {
+    padding: 0 12px !important;
+}
+
+.filter-bar >>> .v-text-field--outlined fieldset {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    transition: border-color 0.18s ease;
+}
+
+.filter-bar >>> .v-text-field--outlined:hover fieldset {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.filter-bar >>> .v-input--is-focused fieldset {
+    border: 1px solid #3eb489 !important;
+}
+
+.filter-bar >>> .v-input input,
+.filter-bar >>> .v-select__selection {
+    color: #fff;
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    caret-color: #3eb489 !important;
+}
+
+.filter-bar >>> .v-input input::placeholder,
+.filter-bar >>> .v-select__selections input::placeholder {
+    color: rgba(255, 255, 255, 0.32);
+    opacity: 1;
+}
+
+.filter-bar >>> .v-input__icon .v-icon {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 18px;
+}
+
+.filter-bar >>> .v-input--is-focused .v-input__append-inner .v-icon {
+    color: #3eb489;
+}
+
+.field-icon {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 12px;
+    margin-right: 8px;
+    line-height: 24px;
+}
+
+.filter-bar >>> .v-input--is-focused .field-icon {
+    color: #3eb489;
+}
+
+.filter-bar >>> .v-text-field--outlined .v-input__prepend-inner {
+    margin-top: 0;
+    align-self: center;
+    padding-right: 0;
+}
+
+/* Multi-select chips: Vuetify's default grey pills disappear against the
+   field; tint them with the site accent and keep them from growing the
+   field past the 42px shared height. */
+.filter-bar >>> .v-chip.v-size--small {
+    height: 22px;
+    background: rgba(62, 180, 137, 0.16) !important;
+    border: 1px solid rgba(62, 180, 137, 0.3);
+    color: #8fe3c4;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+}
+
+.filter-bar >>> .v-chip.v-size--small {
+    padding: 0 9px;
+}
+
+/* Vuetify's deletable chip reserves ~48px for the close affordance, which
+   left a wide dead tail on every chip and crowded the field — size it to
+   the 22px chip instead. */
+.filter-bar >>> .v-chip.v-size--small .v-chip__close.v-icon {
+    color: rgba(143, 227, 196, 0.75);
+    font-size: 13px;
+    width: 13px;
+    min-width: 13px;
+    margin: 0 0 0 6px;
+}
+
+.filter-bar >>> .v-chip.v-size--small .v-chip__close.v-icon:hover {
+    color: #fff;
+}
+
+.filter-bar >>> .v-select.v-input--dense .v-select__selections {
+    padding: 4px 0;
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+.filter-bar >>> .v-select.v-input--dense .v-select__selections > .v-chip {
+    flex: 0 0 auto;
+}
+
+.filter-bar >>> .v-select.v-input--dense .v-select__selections > input {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.selection-overflow {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    align-self: center;
+}
+
+/* The native date control renders a light-themed calendar glyph and a
+   larger font than the other inputs — match it to the rest. */
+.date-field >>> input[type='date'] {
+    font-size: 13px;
+    color: #fff;
+}
+
+.date-field >>> input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.4;
+    cursor: pointer;
+}
+
+.date-field >>> input[type='date']::-webkit-calendar-picker-indicator:hover {
+    opacity: 0.8;
+}
+
+/* An empty date input has no :placeholder-shown equivalent, so the empty
+   state is flagged from the model instead — without this the unset
+   "mm/dd/yyyy" reads as a filled-in value next to the dimmed placeholders. */
+.date-field--empty >>> input[type='date']::-webkit-datetime-edit {
+    color: rgba(255, 255, 255, 0.32);
+}
+
+.date-field:not(.date-field--empty) >>> input[type='date']::-webkit-datetime-edit-text,
+.date-field:not(.date-field--empty) >>> input[type='date']::-webkit-datetime-edit-month-field,
+.date-field:not(.date-field--empty) >>> input[type='date']::-webkit-datetime-edit-day-field,
+.date-field:not(.date-field--empty) >>> input[type='date']::-webkit-datetime-edit-year-field {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.date-field--empty >>> input[type='date']::-webkit-datetime-edit-text,
+.date-field--empty >>> input[type='date']::-webkit-datetime-edit-month-field,
+.date-field--empty >>> input[type='date']::-webkit-datetime-edit-day-field,
+.date-field--empty >>> input[type='date']::-webkit-datetime-edit-year-field {
+    color: rgba(255, 255, 255, 0.32);
+}
+
+/* ---- Game multiselect ------------------------------------------------ */
+.tournaments-browse .filter-field .game-search >>> .multiselect,
 .tournaments-browse .filter-field .game-search >>> .multiselect__tags {
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    border-radius: 4px;
-    min-height: 40px;
+    min-height: 42px;
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect__tags {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 0 40px 0 12px;
+    transition: border-color 0.18s ease;
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect:hover .multiselect__tags {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect--active .multiselect__tags {
+    border-color: #3eb489;
 }
 
 .tournaments-browse .filter-field .game-search >>> .multiselect__input,
@@ -620,11 +929,46 @@ export default {
 .tournaments-browse .filter-field .game-search >>> .multiselect__placeholder {
     background: transparent;
     color: #fff;
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    padding: 0;
+    margin: 0;
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect__placeholder {
+    color: rgba(255, 255, 255, 0.32);
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect__single {
+    color: #8fe3c4;
+    font-weight: 600;
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect__spinner {
+    background: transparent;
+    right: 2px;
+    height: 38px;
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect__spinner:before,
+.tournaments-browse .filter-field .game-search >>> .multiselect__spinner:after {
+    border-top-color: #3eb489;
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect__select {
+    height: 40px;
+    width: 36px;
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect__select:before {
+    border-top-color: rgba(255, 255, 255, 0.4);
 }
 
 .tournaments-browse .filter-field .game-search >>> .multiselect__content-wrapper {
     background: #1c1f2a;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0 0 10px 10px;
 }
 
 .tournaments-browse .filter-field .game-search >>> .multiselect__option {
@@ -633,8 +977,14 @@ export default {
 }
 
 .tournaments-browse .filter-field .game-search >>> .multiselect__option--highlight {
-    background: #3eb489;
+    background: rgba(62, 180, 137, 0.18);
     color: #fff;
+}
+
+.tournaments-browse .filter-field .game-search >>> .multiselect__option--selected {
+    background: rgba(62, 180, 137, 0.1);
+    color: #8fe3c4;
+    font-weight: 600;
 }
 </style>
 
@@ -649,9 +999,17 @@ export default {
    readable before (dark text on the light default). Force explicit colors
    here rather than relying on theme inheritance, since v-menu content isn't
    reachable by this file's `scoped` styles either way. */
+.tournaments-browse-select-menu {
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+    margin-top: 4px;
+}
+
 .tournaments-browse-select-menu .v-select-list,
 .tournaments-browse-select-menu .v-list {
-    background: #1c1c24 !important;
+    background: #1c1f2a !important;
+    border-radius: 10px;
 }
 
 .tournaments-browse-select-menu .v-list-item,
@@ -667,6 +1025,10 @@ export default {
 .tournaments-browse-select-menu .v-list-item--active,
 .tournaments-browse-select-menu .v-list-item--active .v-icon {
     color: #3eb489 !important;
+}
+
+.tournaments-browse-select-menu .v-list-item--active {
+    background: rgba(62, 180, 137, 0.1) !important;
 }
 
 .tournaments-browse-select-menu .v-icon {
