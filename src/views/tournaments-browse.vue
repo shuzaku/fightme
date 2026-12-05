@@ -141,6 +141,23 @@
                     />
                 </div>
             </div>
+
+            <div class="filter-toggles">
+                <span class="field-label">Data</span>
+                <div class="toggle-row">
+                    <button
+                        v-for="toggle in dataToggles"
+                        :key="toggle.key"
+                        type="button"
+                        :class="['toggle-chip', { 'is-on': filters[toggle.key] }]"
+                        :aria-pressed="filters[toggle.key] ? 'true' : 'false'"
+                        :title="toggle.hint"
+                        @click="toggleData(toggle.key)"
+                    >
+                        <i :class="toggle.icon" aria-hidden="true"></i>{{ toggle.label }}
+                    </button>
+                </div>
+            </div>
         </div>
 
         <div class="results-meta" v-if="!isLoading">
@@ -221,7 +238,33 @@ const EMPTY_FILTERS = {
     location: '',
     dateFrom: '',
     dateTo: '',
+    hydrated: false,
+    hasBracket: false,
+    hasPlacements: false,
 };
+
+// The three data-completeness toggles, in the order they appear. Keys match
+// both the filter state and the query params the endpoint expects.
+const DATA_TOGGLES = [
+    {
+        key: 'hydrated',
+        label: 'Hydrated',
+        icon: 'fas fa-database',
+        hint: 'Tournaments the ingestion pipeline has pulled data for',
+    },
+    {
+        key: 'hasBracket',
+        label: 'Has bracket',
+        icon: 'fas fa-sitemap',
+        hint: 'Tournaments with a bracket link (start.gg, Liquipedia or entered by hand)',
+    },
+    {
+        key: 'hasPlacements',
+        label: 'Has placements',
+        icon: 'fas fa-medal',
+        hint: 'Tournaments with final standings recorded',
+    },
+];
 
 // Filters live in the URL query so they survive navigating into a tournament
 // and back, and so a filtered view can be linked or refreshed.
@@ -229,6 +272,7 @@ function parseFiltersFromQuery(query) {
     const q = query || {};
     const list = (v) => (v ? String(v).split(',').filter(Boolean) : []);
     const str = (v) => (v == null ? '' : String(v));
+    const flag = (v) => v === '1' || v === 'true';
     return {
         game: list(q.game),
         tier: list(q.tier).map(Number).filter((n) => !isNaN(n)),
@@ -237,6 +281,9 @@ function parseFiltersFromQuery(query) {
         location: str(q.location),
         dateFrom: str(q.dateFrom),
         dateTo: str(q.dateTo),
+        hydrated: flag(q.hydrated),
+        hasBracket: flag(q.bracket),
+        hasPlacements: flag(q.placements),
     };
 }
 
@@ -249,6 +296,9 @@ function buildQueryFromFilters(f) {
     if (f.location) q.location = f.location;
     if (f.dateFrom) q.dateFrom = f.dateFrom;
     if (f.dateTo) q.dateTo = f.dateTo;
+    if (f.hydrated) q.hydrated = '1';
+    if (f.hasBracket) q.bracket = '1';
+    if (f.hasPlacements) q.placements = '1';
     return q;
 }
 
@@ -282,6 +332,7 @@ export default {
             // back, a shared link, or a refresh) restores what was set.
             filters: parseFiltersFromQuery(this.$route.query),
             tierOptions: [1, 2, 3, 4, 5].map((n) => ({ value: n, label: `Tier ${n}` })),
+            dataToggles: DATA_TOGGLES,
             selectMenuProps: {
                 offsetY: true,
                 contentClass: 'tournaments-browse-select-menu',
@@ -312,6 +363,9 @@ export default {
                 f.location,
                 f.dateFrom,
                 f.dateTo,
+                f.hydrated,
+                f.hasBracket,
+                f.hasPlacements,
             ].filter(Boolean).length;
         },
 
@@ -410,6 +464,12 @@ export default {
             if (dateFrom) params.dateFrom = dateFrom;
             if (dateTo) params.dateTo = dateTo;
 
+            // Only sent when on; an explicit false would read as "no filter"
+            // server-side anyway, and leaving them out keeps the URL short.
+            if (f.hydrated) params.hydrated = true;
+            if (f.hasBracket) params.hasBracket = true;
+            if (f.hasPlacements) params.hasPlacements = true;
+
             return params;
         },
 
@@ -463,6 +523,10 @@ export default {
                       })
                     : null,
             };
+        },
+
+        toggleData(key) {
+            this.filters = { ...this.filters, [key]: !this.filters[key] };
         },
 
         clearFilters() {
@@ -585,6 +649,56 @@ export default {
     .filter-field--status,
     .filter-field--location { grid-column: span 12; }
     .filter-field--date { grid-column: span 6; }
+}
+
+.filter-toggles {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Roboto', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.toggle-chip i {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.3);
+    transition: color 0.18s ease;
+}
+
+.toggle-chip:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.toggle-chip.is-on {
+    background: rgba(62, 180, 137, 0.14);
+    border-color: rgba(62, 180, 137, 0.45);
+    color: #8fe3c4;
+}
+
+.toggle-chip.is-on i,
+.toggle-chip:hover i {
+    color: #3eb489;
 }
 
 .field-label {

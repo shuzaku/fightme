@@ -10,6 +10,11 @@ export interface TournamentSearchFilters {
   isFinished?: boolean | string,
   dateFrom?: string,
   dateTo?: string,
+  // Data-completeness filters. Only sent when switched on — the endpoint
+  // treats anything but an explicit true as "don't narrow on this".
+  hydrated?: boolean | string,
+  hasBracket?: boolean | string,
+  hasPlacements?: boolean | string,
   sort?: string,
   page?: number,
   limit?: number
