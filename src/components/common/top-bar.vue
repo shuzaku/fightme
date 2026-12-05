@@ -13,6 +13,17 @@
                 <v-icon> mdi-plus </v-icon>
                 <create-options v-if="addPopupActive" :account="account" />
             </a>
+
+            <nav class="primary-nav">
+                <router-link
+                    to="/tournaments"
+                    class="nav-link"
+                    title="Tournaments"
+                    aria-label="Tournaments"
+                >
+                    <i class="fas fa-trophy" aria-hidden="true"></i><span>Tournaments</span>
+                </router-link>
+            </nav>
         </div>
         <general-search />
         <div class="social-links">
@@ -162,8 +173,74 @@ export default {
 .top-bar .top-bar-nav {
     display: flex;
     align-items: center;
-    max-width: 33%;
+    max-width: 42%;
     width: 100%;
+    min-width: 0;
+}
+
+.top-bar .primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 24px;
+    min-width: 0;
+}
+
+.top-bar .primary-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.top-bar .primary-nav .nav-link i {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.4);
+    transition: color 0.18s ease;
+}
+
+.top-bar .primary-nav .nav-link:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+}
+
+.top-bar .primary-nav .nav-link:hover i {
+    color: #3eb489;
+}
+
+/* router-link-active also matches /tournaments/:id, so a detail page keeps
+   the nav entry lit while you're inside that section. */
+.top-bar .primary-nav .nav-link.router-link-active {
+    background: rgba(62, 180, 137, 0.12);
+    color: #3eb489;
+}
+
+.top-bar .primary-nav .nav-link.router-link-active i {
+    color: #3eb489;
+}
+
+/* Narrow desktops: drop the label before the logo or search start to
+   squeeze, keeping the entry reachable as an icon. */
+@media (max-width: 1100px) {
+    .top-bar .primary-nav .nav-link span {
+        display: none;
+    }
+
+    .top-bar .primary-nav .nav-link {
+        padding: 8px 10px;
+    }
+
+    .top-bar .primary-nav .nav-link i {
+        font-size: 16px;
+    }
 }
 
 .top-bar .general-search {
@@ -346,5 +423,9 @@ export default {
 
 #app.mobile.small-mobile .top-bar .top-bar-nav {
     max-width: 100%;
+}
+
+#app.mobile.small-mobile .top-bar .primary-nav {
+    display: none;
 }
 </style>

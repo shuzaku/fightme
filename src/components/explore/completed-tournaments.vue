@@ -1,7 +1,10 @@
 <!-- @format -->
 <template>
     <div class="completed-tournaments">
-        <h2>🏆 Recent Tournaments</h2>
+        <div class="section-head">
+            <h2>🏆 Recent Tournaments</h2>
+            <a href="/tournaments?status=completed" class="home-view-all">View all &rarr;</a>
+        </div>
         <div class="tournaments tournaments--grid">
             <div v-for="(tournament, index) in tournaments" :key="tournament.id" class="tournament">
                 <tournament-card v-if="index < 7" :tournament="tournament" />
@@ -73,6 +76,20 @@ export default {
 .completed-tournaments h3 {
     color: #fff;
     margin-bottom: 24px;
+}
+
+/* Matches the home page's other section headers (Browse by game, Trending
+   this week), which pair a heading with a .home-view-all link. */
+.completed-tournaments .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.completed-tournaments .section-head h2 {
+    margin-bottom: 0;
 }
 
 .completed-tournaments .tournaments--grid {
