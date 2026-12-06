@@ -256,7 +256,7 @@ const DATA_TOGGLES = [
         key: 'hasBracket',
         label: 'Has bracket',
         icon: 'fas fa-sitemap',
-        hint: 'Tournaments with a bracket link (start.gg, Liquipedia or entered by hand)',
+        hint: 'Tournaments whose bracket matches we have ingested',
     },
     {
         key: 'hasPlacements',
