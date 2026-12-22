@@ -162,6 +162,7 @@
 
 <script>
 import MatchNotesService from '@/services/match-notes-service';
+import { cleanNoteHtml } from '@/utils/clean-note-html';
 import moment from 'moment';
 import { eventbus } from '@/main';
 
@@ -307,7 +308,7 @@ export default {
                     .map((note) => ({
                         id: note._id,
                         heading: note.Heading,
-                        content: note.Content,
+                        content: cleanNoteHtml(note.Content),
                         timestamp: note.Timestamp || null,
                         authorId:
                             note.AuthorId && note.AuthorId._id ? note.AuthorId._id : note.AuthorId,
