@@ -91,6 +91,11 @@
             :characterId="options.characterId"
             @closeModal="closeModal()"
         />
+        <edit-tournament-details
+            v-if="options.name === 'edit-tournament'"
+            :tournamentId="options.tournamentId"
+            @closeModal="closeModal()"
+        />
         <new-update v-if="options.name === 'game-update'" @closeModal="closeModal()" />
     </div>
 </template>
@@ -116,6 +121,7 @@ import newFeaturedMatch from '@/components/videos/new-featured-match';
 import editPlayer from '@/components/players/edit-player';
 import editGame from '@/components/games/edit-game';
 import editCharacter from '@/components/character/edit-character';
+import editTournamentDetails from '@/components/tournament/edit-tournament-details';
 import newUpdate from '@/components/update/new-update';
 
 export default {
@@ -142,6 +148,7 @@ export default {
         'edit-player': editPlayer,
         'edit-game': editGame,
         'edit-character': editCharacter,
+        'edit-tournament-details': editTournamentDetails,
         'new-update': newUpdate,
     },
 

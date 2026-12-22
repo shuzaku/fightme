@@ -38,6 +38,9 @@
                         <a v-if="tournament.liquipediaUrl" :href="tournament.liquipediaUrl" target="_blank" rel="noopener" class="ext-link">
                             <i class="fas fa-external-link-alt"></i> Liquipedia
                         </a>
+                        <button v-if="isAdmin" class="ext-link admin-edit-link" @click="openEditModal()">
+                            <i class="fas fa-pencil-alt"></i> Edit tournament
+                        </button>
                     </div>
                 </div>
             </div>
@@ -396,6 +399,11 @@ export default {
 
     mounted() {
         this.fetchResults();
+        eventbus.$on('tournament:updated', this.onTournamentUpdated);
+    },
+
+    beforeDestroy() {
+        eventbus.$off('tournament:updated', this.onTournamentUpdated);
     },
 
     methods: {
@@ -438,6 +446,10 @@ export default {
                 this.roundKey(stageName, round),
                 !this.isRoundOpen(stageName, round)
             );
+        },
+
+        onTournamentUpdated(id) {
+            if (id === this.tournamentId) this.fetchResults();
         },
 
         openEditModal() {
