@@ -36,7 +36,7 @@ export default {
   },
 
   mergePlayers (params: MergePlayers) {
-    return Api().get(`/mergePlayers/${params.player1Id}/${params.player2Id}`) 
+    return Api().post(`/mergePlayers/${params.player1Id}/${params.player2Id}`) 
   },
 
   /**

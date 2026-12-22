@@ -36,22 +36,32 @@
 </template>
 
 <script>
+import { eventbus } from '@/main';
 import TierListsService from '@/services/tier-lists-service';
 import CharactersService from '@/services/characters-service';
 import { setPageTitle } from '@/services/og-meta-service';
 
 export default {
     name: 'TierListDetails',
+    props: {
+        account: {
+            type: Object,
+            default: null,
+        },
+    },
     data() {
         return {
             tierList: null,
             characters: {}, // Map ID -> Character Data
-            account: { _id: '691d604c25f5daa93c993492' } // Mock account
         };
     },
     computed: {
         isLiked() {
-            return this.tierList && this.tierList.likes.includes(this.account._id);
+            return !!(
+                this.tierList &&
+                this.account &&
+                this.tierList.likes.includes(this.account.id)
+            );
         }
     },
     async mounted() {
@@ -138,8 +148,12 @@ export default {
             }
         },
         async toggleLike() {
+            if (!this.account || !this.account.id) {
+                eventbus.$emit('open:widget', { name: 'login' });
+                return;
+            }
             try {
-                const response = await TierListsService.likeTierList(this.tierList.id, this.account.id);
+                await TierListsService.likeTierList(this.tierList.id, this.account.id);
                 await this.fetchTierList();
             } catch (error) {
                 console.error('Error toggling like:', error);

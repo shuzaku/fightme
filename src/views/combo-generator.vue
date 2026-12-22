@@ -288,6 +288,7 @@
 </template>
 
 <script>
+import { eventbus } from '@/main';
 import CharacterSearch from '@/components/character/character-search';
 import GameSearch from '@/components/games/game-search';
 import ComboNotationInput from '@/components/notation/combo-notation-input';
@@ -782,6 +783,12 @@ export default {
                     'Combos are only available for 2XKO, Fatal Fury: COTW, GBVSR, GGST, SF6, and Tekken 8'
                 );
                 this.isSubmitting = false;
+                return;
+            }
+
+            // Ask before sending, so the combo they built stays on the page.
+            if (!this.account || !this.account.id) {
+                eventbus.$emit('open:widget', { name: 'login' });
                 return;
             }
 

@@ -88,6 +88,7 @@
 </template>
 
 <script>
+import { eventbus } from '@/main';
 import GamesService from '@/services/games-service';
 import CharactersService from '@/services/characters-service';
 import TierListsService from '@/services/tier-lists-service';
@@ -115,7 +116,7 @@ export default {
     },
     computed: {
         accountId() {
-            return this.$attrs.account.id;
+            return this.$attrs.account ? this.$attrs.account.id : null;
         },
     },
     async mounted() {
@@ -213,6 +214,12 @@ export default {
         async saveTierList() {
             if (!this.tierListName) {
                 alert('Please enter a name for your tier list.');
+                return;
+            }
+
+            // Ask before saving, so the tier list they built stays on the page.
+            if (!this.accountId) {
+                eventbus.$emit('open:widget', { name: 'login' });
                 return;
             }
 

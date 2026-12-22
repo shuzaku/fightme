@@ -1,4 +1,6 @@
-import axios from 'axios'
+import axios, { AxiosRequestConfig } from 'axios'
+import firebase from 'firebase/app'
+import 'firebase/auth'
 
 /**
  * Resolves the API base URL to use for requests.
@@ -37,39 +39,83 @@ export function resolveApiBaseURL(): string {
     return 'https://fighters-edge.com/api'
 }
 
+// Firebase restores a saved login asynchronously, so `currentUser` is null for
+// a moment on page load. Resolves once that has settled.
+let authReady: Promise<void> | null = null
+
+function waitForAuth(): Promise<void> {
+    if (!authReady) {
+        authReady = new Promise((resolve) => {
+            const unsubscribe = firebase.auth().onAuthStateChanged(() => {
+                unsubscribe()
+                resolve()
+            })
+        })
+    }
+    return authReady
+}
+
+// Reads the server only answers for a signed-in user. Other reads are public
+// and go out without a token, so they never wait on the login check.
+const PRIVATE_READS = /^\/?(accounts\/|video-validate|matchLog)/
+
+function needsToken(config: AxiosRequestConfig): boolean {
+    return (config.method || 'get').toLowerCase() !== 'get' || PRIVATE_READS.test(config.url || '')
+}
+
+async function getToken(forceRefresh = false): Promise<string | null> {
+    await waitForAuth()
+    const user = firebase.auth().currentUser
+    return user ? user.getIdToken(forceRefresh) : null
+}
+
 export default () => {
     const instance = axios.create({
         baseURL: resolveApiBaseURL(),
     })
 
-    // Add request interceptor to include auth token
-    instance.interceptors.request.use(
-        (config) => {
-            const token = localStorage.getItem('authToken');
+    instance.interceptors.request.use(async (config) => {
+        if (needsToken(config)) {
+            const token = await getToken()
             if (token) {
-                config.headers.Authorization = `Bearer ${token}`;
+                config.headers.Authorization = `Bearer ${token}`
             }
-            return config;
-        },
-        (error) => {
-            return Promise.reject(error);
         }
-    );
+        return config
+    })
 
-    // Add response interceptor to handle auth errors
     instance.interceptors.response.use(
         (response) => response,
-        (error) => {
-            if (error.response && error.response.status === 401) {
-                // Token expired or invalid, clear auth data
-                localStorage.removeItem('authToken');
-                localStorage.removeItem('user');
-                // Optionally redirect to login page
-                window.location.href = '/login';
+        async (error) => {
+            const { response, config } = error
+            const data = (response && response.data) || {}
+
+            // The token may be stale: expired, or issued before the user
+            // verified their email. Try once more with a fresh one. Plain axios
+            // skips these interceptors, so this can't loop.
+            if (response && (response.status === 401 || data.code === 'email_unverified')) {
+                const token = await getToken(true).catch(() => null)
+                if (token) {
+                    return axios({
+                        ...config,
+                        headers: { ...config.headers, Authorization: `Bearer ${token}` },
+                    }).catch(explainDenial)
+                }
             }
-            return Promise.reject(error);
+            return explainDenial(error)
         }
     );
 
     return instance;
+}
+
+// Forms show `error.message`, so make it something a person can act on.
+function explainDenial(error: any) {
+    const { response } = error
+    if (response && response.status === 401) {
+        error.message = 'Please sign in to do that.'
+    } else if (response && response.status === 403 && response.data && response.data.message) {
+        error.message = response.data.message
+    }
+    return Promise.reject(error)
 }

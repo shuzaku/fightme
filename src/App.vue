@@ -60,6 +60,9 @@ function normalizeLinkedPlayerIdsFromAccount(raw) {
     return [];
 }
 
+// Widgets that submit something, which the server only accepts when signed in.
+const SIGN_IN_WIDGETS = ['match', 'combo', 'montage', 'video', 'note', 'collections'];
+
 export default {
     name: 'App',
 
@@ -147,6 +150,10 @@ export default {
         },
 
         openModal(options) {
+            const signedIn = this.account && this.account.id;
+            if (!signedIn && SIGN_IN_WIDGETS.includes(options.name)) {
+                options = { name: 'login' };
+            }
             this.options = options;
             this.isWidgetOpen = true;
         },
