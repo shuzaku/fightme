@@ -410,6 +410,7 @@ import TournamentSearch from '@/components/tournament/tournament-search.vue';
 import AddMatch from '@/components/videos/add-match';
 import { pauseWaypointMedia } from '@/utils/pause-waypoint-media';
 import { gameHrefFromLike, characterPagePath, playerPagePath } from '@/utils/game-character-routes';
+import { hydrateTournamentMatch } from '@/utils/hydrate-tournament-match';
 
 const GAME_CATEGORIES = {
     '606d42021ddff92064798667': [
@@ -620,8 +621,38 @@ export default {
         this.isPlaying = this.video.isPlaying;
     },
 
+    beforeDestroy() {
+        clearInterval(this.timeStampTimer);
+    },
+
     methods: {
         /* ── edit ─────────────────────────────────────────── */
+
+        // Re-read the match and write the fresh values onto the `video` object
+        // in place. Assigning a new object to the prop wouldn't survive the
+        // parent's next render, but the parent owns this object and every
+        // consumer reads through it, so updating its fields is what propagates.
+        async refreshFromServer() {
+            try {
+                const response = await TournamentMatchService.getTournamentMatchById(
+                    String(this.video.matchId)
+                );
+                const raw = response.data && response.data.matches && response.data.matches[0];
+                if (!raw) return;
+
+                const fresh = hydrateTournamentMatch(raw);
+                this.$set(this.video, 'match', fresh.match);
+                this.$set(this.video, 'game', fresh.game);
+                this.$set(this.video, 'tournament', fresh.tournament);
+                this.$set(this.video, 'videoUrl', fresh.videoUrl);
+                this.$set(this.video, 'videoType', fresh.videoType);
+            } catch (e) {
+                // The save already succeeded; a failed refresh just means the
+                // card is stale, which is what it was before. Don't surface it
+                // as a save error.
+                console.error('refreshFromServer failed:', e);
+            }
+        },
 
         async openEdit() {
             var raw = this.rawMatch;
@@ -767,6 +798,12 @@ export default {
                     this.buildUpdatePayload()
                 );
                 this.isEditing = false;
+                // The card renders from the `video` prop its feed built, and
+                // only tournament-match.vue listens to `match-updated` — from
+                // any feed the card would otherwise sit there showing the
+                // pre-edit players until a reload. Refresh ourselves, then
+                // still emit for the single-match page.
+                await this.refreshFromServer();
                 this.$emit('match-updated');
             } catch (e) {
                 this.editError =
@@ -969,14 +1006,18 @@ export default {
 
         setTimer() {
             this.$nextTick(function () {
-                window.setInterval(() => {
+                if (this._isDestroyed) return;
+                clearInterval(this.timeStampTimer);
+                this.timeStampTimer = window.setInterval(() => {
                     this.getTimeStamp();
                 }, 1000);
             });
         },
 
         getTimeStamp() {
-            this.videoCurrentTime = this.$refs.youtubeRef.player.getCurrentTime();
+            const youtube = this.$refs.youtubeRef;
+            if (!youtube || !youtube.player) return;
+            this.videoCurrentTime = youtube.player.getCurrentTime();
         },
 
         onWaypoint({ el, going, direction }) {

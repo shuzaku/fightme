@@ -33,7 +33,7 @@
                     <div v-if="tournament.gameNames" class="header-games">{{ tournament.gameNames }}</div>
                     <div class="header-links">
                         <a v-if="tournament.bracketUrl" :href="tournament.bracketUrl" target="_blank" rel="noopener" class="ext-link">
-                            <i class="fas fa-sitemap"></i> View bracket on start.gg
+                            <i class="fas fa-sitemap"></i> {{ bracketLinkLabel }}
                         </a>
                         <a v-if="tournament.liquipediaUrl" :href="tournament.liquipediaUrl" target="_blank" rel="noopener" class="ext-link">
                             <i class="fas fa-external-link-alt"></i> Liquipedia
@@ -42,6 +42,28 @@
                 </div>
             </div>
 
+            <div class="detail-tabs" role="tablist" aria-label="Tournament sections">
+                <button
+                    v-for="tab in tabs"
+                    :id="`tournament-tab-${tab.id}`"
+                    :key="tab.id"
+                    type="button"
+                    role="tab"
+                    :class="['detail-tab', { active: activeTab === tab.id }]"
+                    :aria-selected="activeTab === tab.id ? 'true' : 'false'"
+                    aria-controls="tournament-tab-panel"
+                    @click="selectTab(tab.id)"
+                >
+                    {{ tab.label }}
+                </button>
+            </div>
+
+            <div
+                id="tournament-tab-panel"
+                role="tabpanel"
+                :aria-labelledby="`tournament-tab-${activeTab}`"
+            >
+            <template v-if="activeTab === 'results'">
             <!-- Top players -->
             <div v-if="topStandings.length" class="section">
                 <h2>Top Players</h2>
@@ -60,41 +82,84 @@
                 No standings recorded for this tournament yet.
             </div>
 
-            <!-- Round-grouped match list -->
-            <div v-if="rounds.length" class="section">
+            <!-- Bracket accordions. Rounds collapse individually — a full
+                 open bracket is 1,000+ sets on some events, with Winners
+                 Round 1 alone running to 264. Stages get an outer accordion
+                 only when there's more than one (EWC runs two group stages
+                 then a top 8); a single-bracket event would just be one
+                 pointless panel wrapping everything. -->
+            <div v-if="bracketStages.length" class="section">
                 <h2>Bracket</h2>
-                <div class="rounds-list">
-                    <div v-for="round in rounds" :key="round.phaseName + round.roundText" class="round-group">
-                        <div class="round-heading">
-                            <span class="round-phase">{{ round.phaseName }}</span>
-                            <span class="round-name">{{ round.roundText }}</span>
-                        </div>
-                        <div class="sets-list">
-                            <div v-for="set in round.sets" :key="set.id" class="set-row">
-                                <router-link
-                                    v-if="set.entrant1Link"
-                                    :to="set.entrant1Link"
-                                    :class="['set-entrant', 'set-entrant--link', { winner: set.winnerId && set.winnerId === set.entrant1Id }]"
+                <div class="stages-list">
+                    <div
+                        v-for="stage in bracketStages"
+                        :key="stage.name"
+                        :class="[
+                            'stage-group',
+                            { open: isStageOpen(stage.name), 'stage-group--bare': !showStageAccordion },
+                        ]"
+                    >
+                        <button
+                            v-if="showStageAccordion"
+                            class="stage-heading"
+                            :aria-expanded="isStageOpen(stage.name) ? 'true' : 'false'"
+                            @click="toggleStage(stage.name)"
+                        >
+                            <i class="fas fa-chevron-right stage-chevron"></i>
+                            <span class="stage-name">{{ stage.name }}</span>
+                            <span class="stage-count">
+                                {{ stage.setCount }} {{ stage.setCount === 1 ? 'set' : 'sets' }}
+                            </span>
+                        </button>
+                        <div
+                            v-show="!showStageAccordion || isStageOpen(stage.name)"
+                            class="rounds-list"
+                        >
+                            <div
+                                v-for="round in stage.rounds"
+                                :key="round.roundText"
+                                :class="['round-group', { open: isRoundOpen(stage.name, round) }]"
+                            >
+                                <button
+                                    class="round-heading"
+                                    :aria-expanded="isRoundOpen(stage.name, round) ? 'true' : 'false'"
+                                    @click="toggleRound(stage.name, round)"
                                 >
-                                    {{ set.entrant1Name || 'TBD' }}
-                                </router-link>
-                                <div v-else :class="['set-entrant', { winner: set.winnerId && set.winnerId === set.entrant1Id }]">
-                                    {{ set.entrant1Name || 'TBD' }}
-                                </div>
-                                <div class="set-score">
-                                    {{ set.entrant1Score != null ? set.entrant1Score : '-' }}
-                                    &ndash;
-                                    {{ set.entrant2Score != null ? set.entrant2Score : '-' }}
-                                </div>
-                                <router-link
-                                    v-if="set.entrant2Link"
-                                    :to="set.entrant2Link"
-                                    :class="['set-entrant', 'set-entrant--right', 'set-entrant--link', { winner: set.winnerId && set.winnerId === set.entrant2Id }]"
-                                >
-                                    {{ set.entrant2Name || 'TBD' }}
-                                </router-link>
-                                <div v-else :class="['set-entrant', 'set-entrant--right', { winner: set.winnerId && set.winnerId === set.entrant2Id }]">
-                                    {{ set.entrant2Name || 'TBD' }}
+                                    <i class="fas fa-chevron-right round-chevron"></i>
+                                    <span class="round-name">{{ round.roundText }}</span>
+                                    <span class="round-count">
+                                        {{ round.sets.length }}
+                                        {{ round.sets.length === 1 ? 'set' : 'sets' }}
+                                    </span>
+                                </button>
+                                <div v-show="isRoundOpen(stage.name, round)" class="sets-list">
+                                    <div v-for="set in round.sets" :key="set.id" class="set-row">
+                                        <router-link
+                                            v-if="set.entrant1Link"
+                                            :to="set.entrant1Link"
+                                            :class="['set-entrant', 'set-entrant--link', { winner: set.winnerId && set.winnerId === set.entrant1Id }]"
+                                        >
+                                            {{ set.entrant1Name || 'TBD' }}
+                                        </router-link>
+                                        <div v-else :class="['set-entrant', { winner: set.winnerId && set.winnerId === set.entrant1Id }]">
+                                            {{ set.entrant1Name || 'TBD' }}
+                                        </div>
+                                        <div class="set-score">
+                                            {{ set.entrant1Score != null ? set.entrant1Score : '-' }}
+                                            &ndash;
+                                            {{ set.entrant2Score != null ? set.entrant2Score : '-' }}
+                                        </div>
+                                        <router-link
+                                            v-if="set.entrant2Link"
+                                            :to="set.entrant2Link"
+                                            :class="['set-entrant', 'set-entrant--right', 'set-entrant--link', { winner: set.winnerId && set.winnerId === set.entrant2Id }]"
+                                        >
+                                            {{ set.entrant2Name || 'TBD' }}
+                                        </router-link>
+                                        <div v-else :class="['set-entrant', 'set-entrant--right', { winner: set.winnerId && set.winnerId === set.entrant2Id }]">
+                                            {{ set.entrant2Name || 'TBD' }}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -104,6 +169,18 @@
             <div v-else-if="!isLoading" class="section empty-note">
                 No bracket data recorded for this tournament yet.
             </div>
+
+            </template>
+
+            <!-- Video clips (tournament-matches). Keyed so moving between
+                 tournaments starts a fresh list. -->
+            <tournament-clips
+                v-else
+                :key="tournamentId"
+                :tournamentId="tournamentId"
+                :account="account"
+            />
+            </div>
         </div>
     </div>
 </template>
@@ -111,10 +188,12 @@
 <script>
 import TournamentsService from '@/services/tournaments-service';
 import Loading from '@/components/common/loading.vue';
+import TournamentClips from '@/components/tournament/tournament-clips.vue';
 import { setOgMeta, tournamentOgUrl } from '@/services/og-meta-service';
 import { playerPagePath } from '@/utils/game-character-routes';
 import { startggBracketUrl } from '@/utils/startgg-bracket-url';
 import { getLastBrowseQuery } from '@/utils/tournaments-browse-state';
+import { eventbus } from '@/main';
 
 // Same reasoning as tournaments-browse.vue: IsFinished isn't set by the
 // auto-ingestion pipeline, so derive it from EventDate instead.
@@ -124,11 +203,80 @@ function isPastEventDate(eventDate) {
     return new Date(eventDate).toISOString().slice(0, 10) < todayStr;
 }
 
+// Liquipedia names a multi-stage event's phases in ordinal words ("First
+// Phase", "Second Phase", "Third Phase"), and those arrive in whatever order
+// the sets happened to come back in — First Phase is rarely first. Recognise
+// the ordinal and sort on it; anything unrecognised (start.gg's "Pools",
+// "Top 8", or the plain "Bracket" a single-bracket event gets) keeps the order
+// the API gave it, after the recognised ones.
+// A round this size or smaller starts expanded. Sized to clear a top 8's
+// worth of sets while keeping the early rounds — Winners Round 1 runs to 264
+// sets on a large open — folded away.
+const AUTO_OPEN_SET_LIMIT = 8;
+
+const ORDINAL_WORDS = [
+    'first', 'second', 'third', 'fourth', 'fifth',
+    'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
+];
+
+function stageOrder(name, fallbackIndex) {
+    const first = String(name || '').trim().split(/\s+/)[0].toLowerCase();
+    const ordinal = ORDINAL_WORDS.indexOf(first);
+    if (ordinal !== -1) return ordinal;
+    return ORDINAL_WORDS.length + fallbackIndex;
+}
+
+// Liquipedia labels rounds R<round>M<match> ("R2M4"), with an Rx form for the
+// one-off slots — RxMBR is the grand-final bracket reset, RxMTP the third-place
+// match. Those arrive in no order at all, because the API sorts sets by a
+// CompletedAt that Liquipedia parsing never fills in.
+const LIQUIPEDIA_ROUND = /^R(\d+|x)M(\d+|[A-Za-z]+)$/;
+
+function roundSortKey(roundText) {
+    const match = LIQUIPEDIA_ROUND.exec(String(roundText || '').trim());
+    if (!match) return [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER];
+    const round = match[1] === 'x' ? Number.MAX_SAFE_INTEGER : Number(match[1]);
+    const slot = /^\d+$/.test(match[2]) ? Number(match[2]) : Number.MAX_SAFE_INTEGER;
+    return [round, slot];
+}
+
+// Only reorder when every label in the stage is one of those codes. start.gg
+// names its rounds in words ("Winners Round 1", "Losers Quarter-Final",
+// "Grand Final") and does set CompletedAt, so the API hands those back in true
+// bracket order — sorting them would fall through to alphabetical and float
+// Grand Final to the top, above Winners Round 1.
+function sortRounds(rounds) {
+    const sortable = rounds.every((r) => LIQUIPEDIA_ROUND.test(String(r.roundText || '').trim()));
+    if (!sortable) return rounds;
+
+    return rounds.slice().sort((a, b) => {
+        const ka = roundSortKey(a.roundText);
+        const kb = roundSortKey(b.roundText);
+        if (ka[0] !== kb[0]) return ka[0] - kb[0];
+        if (ka[1] !== kb[1]) return ka[1] - kb[1];
+        return String(a.roundText).localeCompare(String(b.roundText));
+    });
+}
+
+const TABS = [
+    { id: 'results', label: 'Results' },
+    { id: 'matches', label: 'Matches' },
+];
+
 export default {
     name: 'TournamentDetail',
 
     components: {
         loading: Loading,
+        'tournament-clips': TournamentClips,
+    },
+
+    props: {
+        // Supplied by the router-view in App.vue; needed for the admin check.
+        account: {
+            type: Object,
+            default: null,
+        },
     },
 
     filters: {
@@ -140,17 +288,97 @@ export default {
 
     data() {
         return {
+            tabs: TABS,
             isLoading: true,
             notFound: false,
             tournament: {},
             topStandings: [],
             rounds: [],
+            // Stage names the user has explicitly toggled, name -> bool. Stages
+            // absent from this map fall back to `defaultOpenStage`, so the
+            // sensible default survives until the user overrides it.
+            stageOverrides: {},
+            // Same idea for rounds, keyed "stage|round" — roundText repeats
+            // across stages (every phase of EWC has an R1M1), so the stage has
+            // to be part of the key or toggling one would toggle its namesakes.
+            roundOverrides: {},
         };
     },
 
     computed: {
         tournamentId() {
             return this.$route.params.id;
+        },
+
+        // Kept in the URL so a tab can be linked to and survives going back.
+        // With no ?tab, open on Results — unless there are none, which is the
+        // case for weeklies that only have video clips.
+        activeTab() {
+            const requested = this.$route.query.tab;
+            if (TABS.some((tab) => tab.id === requested)) return requested;
+            return this.topStandings.length || this.rounds.length ? 'results' : 'matches';
+        },
+
+        // The flat `rounds` list carries a phaseName per round, but the API
+        // groups sets only by (phase, round) and orders them by CompletedAt —
+        // which Liquipedia-parsed sets don't have, so stages come back
+        // interleaved. Regroup by stage and impose an order on both levels.
+        bracketStages() {
+            const byName = new Map();
+            this.rounds.forEach((round) => {
+                const name = round.phaseName || 'Bracket';
+                if (!byName.has(name)) byName.set(name, []);
+                byName.get(name).push(round);
+            });
+
+            const names = Array.from(byName.keys());
+            return names
+                .map((name, index) => {
+                    const rounds = sortRounds(byName.get(name));
+                    return {
+                        name,
+                        rounds,
+                        setCount: rounds.reduce((sum, r) => sum + r.sets.length, 0),
+                        order: stageOrder(name, index),
+                    };
+                })
+                .sort((a, b) => a.order - b.order);
+        },
+
+        // Collapsing everything by default would hide the whole bracket, so a
+        // single-stage tournament opens outright. Multi-stage events open the
+        // final stage — the top 8 is what people come for; the group stages
+        // that feed it are reference.
+        defaultOpenStage() {
+            const stages = this.bracketStages;
+            if (!stages.length) return null;
+            return stages[stages.length - 1].name;
+        },
+
+        // With one stage the outer accordion adds a layer of chrome around
+        // the entire bracket and nothing else — the round accordions inside
+        // are doing the real work.
+        showStageAccordion() {
+            return this.bracketStages.length > 1;
+        },
+
+        // BracketUrl is free text on manually-entered tournaments — often a
+        // Liquipedia or Challonge page rather than start.gg — so name the host
+        // the link actually points at instead of always claiming start.gg.
+        bracketLinkLabel() {
+            const url = this.tournament && this.tournament.bracketUrl;
+            if (!url) return 'View bracket';
+            const host = String(url).toLowerCase();
+            if (host.includes('start.gg') || host.includes('smash.gg')) {
+                return 'View bracket on start.gg';
+            }
+            if (host.includes('liquipedia.net')) return 'View bracket on Liquipedia';
+            if (host.includes('challonge.com')) return 'View bracket on Challonge';
+            return 'View bracket';
+        },
+
+        isAdmin() {
+            return this.account && String(this.account.role || '').toLowerCase() === 'admin';
         },
 
         // Return to the browse page with whatever filters were last applied,
@@ -171,6 +399,54 @@ export default {
     },
 
     methods: {
+        selectTab(id) {
+            if (id === this.activeTab) return;
+            this.$router.replace({ query: { ...this.$route.query, tab: id } });
+        },
+
+        isStageOpen(name) {
+            if (Object.prototype.hasOwnProperty.call(this.stageOverrides, name)) {
+                return this.stageOverrides[name];
+            }
+            return name === this.defaultOpenStage;
+        },
+
+        toggleStage(name) {
+            // Vue 2 can't observe plain key additions, hence $set.
+            this.$set(this.stageOverrides, name, !this.isStageOpen(name));
+        },
+
+        roundKey(stageName, round) {
+            return `${stageName}|${round.roundText}`;
+        },
+
+        isRoundOpen(stageName, round) {
+            const key = this.roundKey(stageName, round);
+            if (Object.prototype.hasOwnProperty.call(this.roundOverrides, key)) {
+                return this.roundOverrides[key];
+            }
+            // Default on size rather than position: the decisive rounds are
+            // small (a Grand Final is one set) and worth showing, while the
+            // early rounds that bury the page are large. On a small bracket
+            // every round clears the bar, so nothing starts hidden.
+            return round.sets.length <= AUTO_OPEN_SET_LIMIT;
+        },
+
+        toggleRound(stageName, round) {
+            this.$set(
+                this.roundOverrides,
+                this.roundKey(stageName, round),
+                !this.isRoundOpen(stageName, round)
+            );
+        },
+
+        openEditModal() {
+            eventbus.$emit('open:widget', {
+                name: 'edit-tournament',
+                tournamentId: this.tournamentId,
+            });
+        },
+
         placementLabel(placement) {
             if (placement === 1) return '1st';
             if (placement === 2) return '2nd';
@@ -193,6 +469,11 @@ export default {
                 this.tournament = this.hydrateTournament(data.tournament);
                 this.topStandings = (data.topStandings || []).map(this.hydrateStanding);
                 this.rounds = (data.rounds || []).map(this.hydrateRound);
+                // Stage and round names don't carry across tournaments, and a
+                // stale override would collapse the new event's default-open
+                // stage or misapply to a same-named round.
+                this.stageOverrides = {};
+                this.roundOverrides = {};
 
                 setOgMeta({
                     title: this.tournament.name,
@@ -415,8 +696,51 @@ export default {
     gap: 6px;
 }
 
+.admin-edit-link {
+    border-color: rgba(62, 180, 137, 0.5);
+    color: #3eb489;
+    cursor: pointer;
+    font: inherit;
+}
+
 .ext-link:hover {
     text-decoration: underline;
+}
+
+.detail-tabs {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detail-tab {
+    padding: 12px 4px;
+    margin-bottom: -1px;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.detail-tab:hover {
+    color: #fff;
+}
+
+.detail-tab:focus-visible {
+    outline: 2px solid #3eb489;
+    outline-offset: 2px;
+}
+
+.detail-tab.active {
+    color: #fff;
+    border-bottom-color: #3eb489;
 }
 
 .section {
@@ -480,36 +804,138 @@ export default {
     font-size: 13px;
 }
 
-.rounds-list {
+.stages-list {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 10px;
 }
 
-.round-heading {
+.stage-group {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+}
+
+.stage-heading {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 8px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s;
 }
 
-.round-phase {
+.stage-heading:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.stage-chevron {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.45);
+    transition: transform 0.2s ease;
+}
+
+.stage-group.open .stage-chevron {
+    transform: rotate(90deg);
+}
+
+.stage-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.stage-count {
     color: rgba(255, 255, 255, 0.4);
     font-size: 11px;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
-.round-name {
-    color: #fff;
+/* With no stage header there's nothing to frame, so drop the box and let the
+   round accordions sit directly under the heading. */
+.stage-group--bare {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+.rounds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 16px 18px;
+}
+
+.stage-group--bare .rounds-list {
+    padding: 0;
+}
+
+.round-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.75);
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 700;
-    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.round-heading:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+}
+
+.round-group.open .round-heading {
+    color: #fff;
+}
+
+.round-chevron {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.4);
+    transition: transform 0.2s ease;
+}
+
+.round-group.open .round-chevron {
+    transform: rotate(90deg);
+}
+
+.round-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.round-count {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .sets-list {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    padding: 8px 0 10px;
 }
 
 .set-row {
