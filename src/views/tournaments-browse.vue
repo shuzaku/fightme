@@ -539,7 +539,7 @@ export default {
 <style scoped>
 .tournaments-browse {
     padding-top: calc(var(--app-top-bar-height, 84px) + var(--app-follows-bar-height, 72px) + 32px);
-    max-width: 1200px;
+    max-width: calc(1200px + 2 * clamp(16px, 3vw, 48px));
     margin: 0 auto;
     padding-left: clamp(16px, 3vw, 48px);
     padding-right: clamp(16px, 3vw, 48px);

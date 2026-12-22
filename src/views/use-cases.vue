@@ -276,7 +276,7 @@ export default {
 }
 
 .use-cases-view .container {
-    max-width: 1100px;
+    max-width: calc(1200px + 2 * clamp(16px, 3vw, 50px));
     margin: 0 auto;
     padding: clamp(16px, 3vw, 50px);
     box-sizing: border-box;

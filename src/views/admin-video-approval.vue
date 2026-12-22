@@ -335,7 +335,7 @@ export default {
 <style>
 .admin-video-approval {
     padding: 20px;
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
 }
 

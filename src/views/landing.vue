@@ -346,7 +346,7 @@ export default {
 }
 
 .landing-view .lv-container {
-    max-width: 860px;
+    max-width: 1248px;
     margin: 0 auto;
     padding: 0 24px;
     box-sizing: border-box;

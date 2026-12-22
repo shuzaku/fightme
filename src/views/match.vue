@@ -151,7 +151,7 @@ export default {
     height: 100%;
     overflow: visible;
     width: 100%;
-    max-width: 1100px;
+    max-width: 1240px;
     margin: 0 auto;
 }
 

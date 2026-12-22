@@ -751,7 +751,7 @@ export default {
 
 <style scoped>
 .tournament-matches-import {
-    max-width: 1000px;
+    max-width: 1248px;
     margin: 0 auto;
     padding: 200px 24px 48px;
     color: #fff;

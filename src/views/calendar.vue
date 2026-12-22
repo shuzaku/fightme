@@ -365,7 +365,7 @@ export default {
 
 <style scoped>
 .calendar-view {
-    max-width: 1100px;
+    max-width: 1240px;
     margin: 0 auto;
     padding: 40px 20px;
 }

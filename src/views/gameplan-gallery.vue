@@ -108,7 +108,7 @@ export default {
 
 <style scoped>
 .gameplan-gallery-view {
-  max-width: 900px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 140px 20px;
   color: #fff;

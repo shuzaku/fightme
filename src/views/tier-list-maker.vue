@@ -256,7 +256,7 @@ export default {
 .tier-list-maker-view {
     padding: 200px 20px 20px;
     color: white;
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
 }
 

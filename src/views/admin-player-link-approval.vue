@@ -217,7 +217,7 @@ export default {
 
 <style scoped>
 .admin-plr {
-    max-width: 800px;
+    max-width: 1248px;
     margin: 120px auto 64px;
     padding: 24px;
     color: #e0e0e0;
