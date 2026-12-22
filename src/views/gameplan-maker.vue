@@ -465,6 +465,14 @@ export default {
         };
       } catch (e) {
         console.error('[GameplanMaker] loadExisting', e);
+        // Saving now must not overwrite the gameplan that failed to load.
+        this.editingId = null;
+        const status = e.response && e.response.status;
+        alert(
+          status === 401 ? 'This gameplan is private. Sign in and reload the page to open it.'
+            : status === 403 ? 'This gameplan is private.'
+              : 'Could not load this gameplan.'
+        );
       }
     },
     showToast(msg) {
