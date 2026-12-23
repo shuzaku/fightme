@@ -9,7 +9,7 @@ export default {
   },
 
   search(params: Params) {
-    return Api().get(`search?value=${params.searchQuery[0].queryValue}`)
+    return Api().get(`search?value=${encodeURIComponent(params.searchQuery[0].queryValue || '')}`)
   },
 
   getCounts() {

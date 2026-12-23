@@ -114,7 +114,7 @@ function explainDenial(error: any) {
     const { response } = error
     if (response && response.status === 401) {
         error.message = 'Please sign in to do that.'
-    } else if (response && response.status === 403 && response.data && response.data.message) {
+    } else if (response && [403, 429].includes(response.status) && response.data && response.data.message) {
         error.message = response.data.message
     }
     return Promise.reject(error)
