@@ -58,6 +58,26 @@
                 </button>
             </div>
 
+            <!-- Email not verified yet -->
+            <div v-else-if="step === 'verify'">
+                <p class="da-desc">
+                    Verify <strong class="da-device-name">{{ userEmail }}</strong> before connecting
+                    {{ deviceName }}. Open the link in the email we sent you, then come back here.
+                </p>
+
+                <div v-if="authError" class="da-error">{{ authError }}</div>
+                <p v-else-if="verifyNotice" class="da-desc">{{ verifyNotice }}</p>
+
+                <div class="da-action-row">
+                    <button class="da-btn da-btn-ghost" :disabled="working" @click="resendVerification">
+                        Resend email
+                    </button>
+                    <button class="da-btn da-btn-primary" :disabled="working" @click="checkVerified">
+                        {{ working ? 'Checking...' : "I've verified it" }}
+                    </button>
+                </div>
+            </div>
+
             <!-- Consent screen -->
             <div v-else-if="step === 'consent'">
                 <p class="da-desc">
@@ -132,7 +152,7 @@ export default {
 
     data() {
         return {
-            step: 'loading',   // loading | login | consent | done | done-manual | error
+            step: 'loading',   // loading | login | verify | consent | done | done-manual | error
             deviceName: 'FightersEdge AutoStream',
             /** When false, we show the token on this page instead of redirecting to localhost. */
             useRedirect: true,
@@ -143,6 +163,7 @@ export default {
             password: '',
             loginError: null,
             authError: null,
+            verifyNotice: '',
             fatalError: null,
             working: false,
             // populated once Firebase resolves the current user
@@ -191,10 +212,7 @@ export default {
         const unsubscribe = firebase.auth().onAuthStateChanged((user) => {
             unsubscribe();
             if (user) {
-                this.firebaseUser = user;
-                this.displayName = user.displayName || '';
-                this.userEmail = user.email || '';
-                this.step = 'consent';
+                this.useAccount(user);
             } else {
                 this.step = 'login';
             }
@@ -213,12 +231,47 @@ export default {
                 const cred = await firebase
                     .auth()
                     .signInWithEmailAndPassword(this.email, this.password);
-                this.firebaseUser = cred.user;
-                this.displayName = cred.user.displayName || '';
-                this.userEmail = cred.user.email || '';
-                this.step = 'consent';
+                await this.useAccount(cred.user);
             } catch (err) {
                 this.loginError = this.friendlyFirebaseError(err);
+            } finally {
+                this.working = false;
+            }
+        },
+
+        async useAccount(user) {
+            this.firebaseUser = user;
+            this.displayName = user.displayName || '';
+            this.userEmail = user.email || '';
+            // A saved login doesn't notice that the email was verified since.
+            if (!user.emailVerified) await user.reload().catch(() => {});
+            this.step = user.emailVerified ? 'consent' : 'verify';
+        },
+
+        async checkVerified() {
+            this.working = true;
+            this.authError = null;
+            this.verifyNotice = '';
+            try {
+                await this.firebaseUser.reload();
+                if (this.firebaseUser.emailVerified) this.step = 'consent';
+                else this.authError = 'Not verified yet. Open the link in the email, then try again.';
+            } catch (err) {
+                this.authError = this.friendlyFirebaseError(err);
+            } finally {
+                this.working = false;
+            }
+        },
+
+        async resendVerification() {
+            this.working = true;
+            this.authError = null;
+            this.verifyNotice = '';
+            try {
+                await this.firebaseUser.sendEmailVerification();
+                this.verifyNotice = 'Email sent. Check your spam folder if it does not arrive.';
+            } catch (err) {
+                this.authError = this.friendlyFirebaseError(err);
             } finally {
                 this.working = false;
             }

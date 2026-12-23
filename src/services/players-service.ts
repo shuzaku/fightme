@@ -40,20 +40,15 @@ export default {
   },
 
   /**
-   * Binds a player to a user. Server sets `AccountId` on the player and adds
-   * the id to the account’s `LinkedPlayerIds` (array). Only `updatePlayer` is
-   * required; no separate account patch.
+   * Links a player to an account directly (admins only). Everyone else asks
+   * through player-link-requests-service.
    */
   linkPlayerToUser(playerId, accountId) {
-    return this.updatePlayer(
-      { id: playerId, AccountId: accountId }
-    )
+    return Api().put(`players/${playerId}/account`, { AccountId: accountId })
   },
 
-  /** Unlinks; server removes the id from the account’s `LinkedPlayerIds`. */
+  /** Removes the link. Allowed for admins and the linked account. */
   unlinkPlayerFromUser(playerId) {
-    return this.updatePlayer(
-      { id: playerId, AccountId: null }
-    )
+    return Api().delete(`players/${playerId}/account`)
   },
 } 

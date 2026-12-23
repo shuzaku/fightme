@@ -285,7 +285,7 @@ export default {
         },
         canUseInstantLink() {
             return (
-                this.isAdmin && !this.player.accountId && this.claimedByOther === false
+                this.isAdmin && !this.player.accountId && !this.claimedByOther
             );
         },
         canRequestLink() {
