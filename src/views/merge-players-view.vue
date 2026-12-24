@@ -103,6 +103,13 @@ export default {
                     matchupAppearance: 0,
                     slug: '',
                 };
+            }).catch((e) => {
+                this.loading = false;
+                // eslint-disable-next-line no-alert
+                alert(
+                    (e.response && e.response.data && e.response.data.message) ||
+                        'Could not merge these players. Please try again.'
+                );
             });
         },
     },

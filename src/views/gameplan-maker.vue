@@ -14,6 +14,7 @@
           <character-search
             v-if="selectedGameId"
             :game-id="selectedGameId"
+            :value="selectedCharacterIds"
             place-holder="Pick character…"
             @update:character="onCharacterSelect"
           />
@@ -22,6 +23,7 @@
         <div v-if="selectedCharacterId" class="gp-char-search-wrap gp-char2-wrap">
           <character-search
             :game-id="selectedGameId"
+            :value="selectedCharacter2Ids"
             place-holder="Add opponent…"
             @update:character="onCharacter2Select"
           />
@@ -264,6 +266,7 @@ import InputIconPalette from '@/components/gameplan/input-icon-palette.vue';
 import GameplanCanvas from '@/components/gameplan/gameplan-canvas.vue';
 import GamesService from '@/services/games-service';
 import GameplansService from '@/services/gameplans-service';
+import { loadCharacters } from '@/services/characters-cache';
 
 export default {
   name: 'GameplanMaker',
@@ -292,6 +295,13 @@ export default {
     };
   },
   computed: {
+    // The search boxes take a list of ids.
+    selectedCharacterIds() {
+      return this.selectedCharacterId ? [this.selectedCharacterId] : [];
+    },
+    selectedCharacter2Ids() {
+      return this.selectedCharacter2Id ? [this.selectedCharacter2Id] : [];
+    },
     selectedGameAbbreviation() {
       const game = this.games.find((g) => g.id === this.selectedGameId);
       return (game && game.abbreviation) ? game.abbreviation.toLowerCase() : 'sf6';
@@ -377,6 +387,7 @@ export default {
     },
     onGameChange() {
       this.selectedCharacterId = '';
+      this.selectedCharacterName = '';
       this.selectedCharacter2Id = '';
       this.selectedCharacter2Name = '';
     },
@@ -389,7 +400,11 @@ export default {
       }
     },
     onCharacter2Select(char) {
-      if (!char) return;
+      if (!char) {
+        this.selectedCharacter2Id = '';
+        this.selectedCharacter2Name = '';
+        return;
+      }
       this.selectedCharacter2Id = char.id || char._id || '';
       this.selectedCharacter2Name = char.name || char.Name || '';
       this.activePaletteTab = 2;
@@ -426,7 +441,8 @@ export default {
         const payload = {
           Name: this.planName || 'Untitled gameplan',
           CharacterId: this.selectedCharacterId,
-          Character2Id: this.selectedCharacter2Id || undefined,
+          // null, not undefined, so removing the opponent is saved too
+          Character2Id: this.selectedCharacter2Id || null,
           GameId: this.selectedGameId || undefined,
           OwnerId: this.account.id,
           Nodes: this.canvasData.nodes,
@@ -463,6 +479,7 @@ export default {
           edges: gp.Edges || [],
           viewport: gp.Viewport || { scale: 1, offsetX: 0, offsetY: 0 },
         };
+        this.loadCharacterNames();
       } catch (e) {
         console.error('[GameplanMaker] loadExisting', e);
         // Saving now must not overwrite the gameplan that failed to load.
@@ -473,6 +490,16 @@ export default {
             : status === 403 ? 'This gameplan is private.'
               : 'Could not load this gameplan.'
         );
+      }
+    },
+    async loadCharacterNames() {
+      try {
+        const characters = await loadCharacters(this.selectedGameId);
+        const nameOf = (id) => (characters.find((c) => String(c.id) === String(id)) || {}).name || '';
+        this.selectedCharacterName = nameOf(this.selectedCharacterId);
+        this.selectedCharacter2Name = nameOf(this.selectedCharacter2Id);
+      } catch (e) {
+        console.error('[GameplanMaker] loadCharacterNames', e);
       }
     },
     showToast(msg) {

@@ -34,6 +34,7 @@ export interface Gameplan {
   _id?: string
   Name: string
   CharacterId: string
+  Character2Id?: string | null
   GameId?: string
   OwnerId: string
   Nodes: GameplanNode[]
