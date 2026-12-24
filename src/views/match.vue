@@ -11,6 +11,7 @@
                 :matchId="video.matchId"
                 :account="account"
                 @match:loaded="onMatchLoaded"
+                @player-ready="onPlayerReady"
             />
             <match-notes
                 v-if="video && (video.videoUrl || video.matchId)"
@@ -18,8 +19,6 @@
                 :video-url="video.videoUrl || ''"
                 :account="account"
                 :videoPlayer="videoPlayer"
-                @capture-timestamp="captureTimestamp"
-                @seek-to-timestamp="seekToTimestamp"
             />
         </div>
     </div>
@@ -121,24 +120,16 @@ export default {
                 ogType: 'video.other',
             });
             this.loading = false;
-            this.$nextTick(() => {
-                if (this.$refs.card) {
-                    this.videoPlayer = this.$refs.card.getVideoPlayer();
-                }
-            });
         },
 
-        captureTimestamp() {
-            if (this.$refs.card) {
-                return this.$refs.card.getCurrentTimestamp();
-            }
-            return null;
-        },
-
-        seekToTimestamp(timestamp) {
-            if (this.$refs.card) {
-                this.$refs.card.seekToTimestamp(timestamp);
-            }
+        // What the notes need from the video. Goes through the card so its
+        // frame stepping stays in step with jumps made from a note.
+        onPlayerReady() {
+            const card = this.$refs.card;
+            this.videoPlayer = {
+                getCurrentTime: () => card.getCurrentTimestamp(),
+                seekTo: (seconds) => card.seekToTimeStamp(seconds),
+            };
         },
     },
 };

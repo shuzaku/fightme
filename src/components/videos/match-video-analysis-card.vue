@@ -770,6 +770,7 @@ export default {
         document.removeEventListener('keydown', this.onKeydown);
         document.removeEventListener('fullscreenchange', this.onFullscreenChange);
         document.removeEventListener('webkitfullscreenchange', this.onFullscreenChange);
+        window.clearInterval(this.timer);
     },
 
     methods: {
@@ -796,9 +797,15 @@ export default {
             return 'uploaded';
         },
 
+        /** Seconds into the video, or null before it has loaded. */
+        getCurrentTimestamp() {
+            return this.player ? this.player.getCurrentTime() : null;
+        },
+
         seekToTimeStamp(seconds) {
+            if (!this.player) return;
             this.frameTarget = null;
-            this.$refs.youtubeRef.player.seekTo(seconds);
+            this.player.seekTo(seconds, true);
             this.$el.querySelector('.video-container').scrollIntoView({
                 behavior: 'smooth',
                 block: 'center',
@@ -1011,6 +1018,7 @@ export default {
                 setTimeout(() => this.player.seekTo(t, true), 500);
             }
             this.setTimer();
+            this.$emit('player-ready');
         },
 
         queryPlayer(player) {
@@ -1039,15 +1047,14 @@ export default {
         },
 
         setTimer() {
-            this.$nextTick(function () {
-                window.setInterval(() => {
-                    this.getTimeStamp();
-                }, 1000);
-            });
+            window.clearInterval(this.timer);
+            this.timer = window.setInterval(this.getTimeStamp, 1000);
         },
 
         getTimeStamp() {
-            this.videoCurrentTime = this.$refs.youtubeRef.player.getCurrentTime();
+            if (this.player) {
+                this.videoCurrentTime = this.player.getCurrentTime();
+            }
         },
 
         editVideo() {
