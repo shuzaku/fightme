@@ -32,7 +32,7 @@ export default {
   },
 
   getPlayerBySlug (params: Params) {
-    return Api().get('playerSlug/' + params.slug) 
+    return Api().get('playerSlug/' + encodeURIComponent(params.slug)) 
   },
 
   mergePlayers (params: MergePlayers) {

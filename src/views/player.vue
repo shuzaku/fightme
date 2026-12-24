@@ -152,9 +152,9 @@ export default {
             return this.videos.length;
         },
 
-        /** Raw route param — may be a Mongo ID or a slug. */
+        /** Raw route param — may be a Mongo ID or a slug (/player/:id or /p/:slug). */
         routeParam: function () {
-            return this.$route.params.id;
+            return this.$route.params.id || this.$route.params.slug;
         },
 
         /** Populated only when the route param is a 24-char hex Mongo ID. */
@@ -226,20 +226,26 @@ export default {
                     twitter = res.data && res.data.Twitter ? res.data.Twitter : null;
                     this.resolvedPlayerId = this.playerId;
                 } else if (this.playerSlug) {
-                    const res = await PlayersService.getPlayerBySlug({ slug: this.playerSlug });
+                    const slug = this.playerSlug;
+                    const res = await PlayersService.getPlayerBySlug({ slug });
+                    // The visitor may have moved on to another player meanwhile.
+                    if (slug !== this.playerSlug) return;
                     const p  = res.data && res.data.players && res.data.players[0];
                     name    = p ? p.Name    : null;
                     twitter = p ? p.Twitter : null;
                     this.resolvedPlayerId = p ? p._id : null;
                 }
-                const id      = this.playerId || '';
-                const pageUrl = `https://fighters-edge.com/player/${id}`;
+                const id      = this.resolvedPlayerId || '';
+                // Same address the sitemap lists for this page.
+                const pageUrl = this.playerSlug
+                    ? `https://fighters-edge.com/p/${encodeURIComponent(this.playerSlug.toLowerCase())}`
+                    : `https://fighters-edge.com/player/${id}`;
                 const title   = name ? `${name} matches` : 'Player matches';
                 const desc    = name
                     ? `Watch every indexed match for ${name} on Fighters Edge. Filter by character, tournament, and more.`
                     : 'Browse player match footage on Fighters Edge.';
 
-                setOgMeta({ title, description: desc, imageUrl: playerOgUrl(id), pageUrl, ogType: 'profile' });
+                setOgMeta({ title, description: desc, imageUrl: id ? playerOgUrl(id) : undefined, pageUrl, ogType: 'profile' });
 
                 const sameAs = [];
                 if (twitter) sameAs.push(`https://twitter.com/${twitter.replace(/^@/, '')}`);
@@ -287,21 +293,24 @@ export default {
                 this.loading = true;
                 this.isLoading = true;
                 try {
+                    // Look matches up by ID: slugs in links are lowercase, stored ones aren't always.
+                    const playerId = await this.ensureResolvedPlayerId();
+                    if (!playerId) {
+                        // Without a player the API would return everyone's matches.
+                        this.isLast = true;
+                        return;
+                    }
+
                     var queryParameter = {
                         skip: this.skip,
                         sort: this.sort,
                         searchQuery: [
                             {
                                 queryName: 'PlayerId',
-                                queryValue: this.playerId,
+                                queryValue: playerId,
                             },
                         ],
                     };
-
-                    if (this.playerSlug) {
-                        queryParameter.searchQuery[0].queryName = 'PlayerSlug';
-                        queryParameter.searchQuery[0].queryValue = this.playerSlug;
-                    }
 
                     // Apply persistent game/character filter from player-nav
                     if (this.filter) {
@@ -407,21 +416,24 @@ export default {
                 this.loading = true;
                 this.isLoading = true;
                 try {
+                    // Look matches up by ID: slugs in links are lowercase, stored ones aren't always.
+                    const playerId = await this.ensureResolvedPlayerId();
+                    if (!playerId) {
+                        // Without a player the API would return everyone's matches.
+                        this.isLast = true;
+                        return;
+                    }
+
                     var queryParameter = {
                         skip: this.skip,
                         sort: this.sort,
                         searchQuery: [
                             {
                                 queryName: 'PlayerId',
-                                queryValue: this.playerId,
+                                queryValue: playerId,
                             },
                         ],
                     };
-
-                    if (this.playerSlug) {
-                        queryParameter.searchQuery[0].queryName = 'PlayerSlug';
-                        queryParameter.searchQuery[0].queryValue = this.playerSlug;
-                    }
 
                     // Apply persistent game/character filter from player-nav
                     if (this.filter) {
@@ -456,9 +468,11 @@ export default {
                 return this.resolvedPlayerId;
             }
             if (this.playerSlug) {
+                const slug = this.playerSlug;
                 try {
-                    const res = await PlayersService.getPlayerBySlug({ slug: this.playerSlug });
+                    const res = await PlayersService.getPlayerBySlug({ slug });
                     const p = res.data && res.data.players && res.data.players[0];
+                    if (slug !== this.playerSlug) return p ? p._id : null;
                     this.resolvedPlayerId = p ? p._id : null;
                 } catch (e) {
                     this.resolvedPlayerId = null;
