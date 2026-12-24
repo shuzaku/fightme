@@ -120,7 +120,8 @@
 </template>
 
 <script>
-import firebase from 'firebase';
+import firebase from 'firebase/app';
+import 'firebase/auth';
 import AccountsService from '@/services/accounts-service';
 import AuthService from '@/services/auth-service';
 import { eventbus } from '@/main';

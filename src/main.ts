@@ -11,7 +11,6 @@ import VueClipboard from 'vue-clipboard2'
 import axios from 'axios'
 import VueAxios from 'vue-axios'
 
-import _ from 'lodash';    
 import firebase from 'firebase/app'
 import AuthService from '@/services/auth-service'
 import { setPageTitle, setCanonicalForRoute } from '@/services/og-meta-service'
@@ -37,7 +36,6 @@ import 'quill/dist/quill.bubble.css' // for bubble theme
 library.add(faTwitter,faDiscord,faTiktok,faYoutube,faInstagram,faTwitch,faBars)
 
 
-Object.defineProperty(Vue.prototype, '$_', { value: _ });
 
 
 Vue.use(VueQuillEditor, /* { default global options } */)
