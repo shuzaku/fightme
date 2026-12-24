@@ -102,7 +102,7 @@ import GamesService from '@/services/games-service';
 import TournamentsService from '@/services/tournaments-service';
 import TournamentBracketSvg from '../svg/tournament-bracket-svg.vue';
 import { startggBracketUrl } from '@/utils/startgg-bracket-url';
-import moment from 'moment';
+import { formatEventDay } from '@/utils/event-date';
 
 export default {
     name: 'TournamentNav',
@@ -175,7 +175,7 @@ export default {
                     logoUrl: t.Image,
                     bracketUrl: t.BracketUrl || startggBracketUrl(t.StartggSlug),
                     games: t.Games || [],
-                    eventDate: t.EventDate ? moment(t.EventDate).format('MMM Do, YYYY') : null,
+                    eventDate: formatEventDay(t.EventDate, 'MMM Do, YYYY'),
                     location: t.Location || null,
                     bracketFilters: t.BracketFilters || [],
                 };

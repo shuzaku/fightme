@@ -105,6 +105,7 @@
 
 <script>
 import moment from 'moment';
+import { eventMoment } from '@/utils/event-date';
 import UpdatesService from '@/services/updates-service';
 import TournamentsService from '@/services/tournaments-service';
 import CharactersService from '@/services/characters-service';
@@ -289,7 +290,7 @@ export default {
                 badgeLabel: this.badgeLabelForCategory(category),
                 title: update.Note || update.Type,
                 subtitle: this.gameNames(update.Games),
-                date: moment(update.Date),
+                date: eventMoment(update.Date),
                 image: update.Image,
                 link: update.Link,
                 external: true,
@@ -305,7 +306,7 @@ export default {
                 subtitle: [tournament.Location, this.gameNames(tournament.Games)]
                     .filter(Boolean)
                     .join(' — '),
-                date: moment(tournament.EventDate),
+                date: eventMoment(tournament.EventDate),
                 image: tournament.Image,
                 link: `/tournament/${tournament._id}`,
                 external: false,
@@ -320,7 +321,7 @@ export default {
                 badgeLabel: 'Character',
                 title: `${character.Name} releases`,
                 subtitle: gameLabel,
-                date: moment(character.releaseDate),
+                date: eventMoment(character.releaseDate),
                 image: character.AvatarUrl || character.ImageUrl,
                 link: character.Slug ? `/c/${character.Slug}` : `/character/${character._id}`,
                 external: false,

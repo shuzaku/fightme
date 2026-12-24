@@ -16,7 +16,7 @@
 <script>
 import TournamentsService from '@/services/tournaments-service';
 import TournamentCard from '@/components/tournament/tournament-card';
-import moment from 'moment';
+import { formatEventDay } from '@/utils/event-date';
 import { event } from 'vue-gtag';
 
 export default {
@@ -58,7 +58,7 @@ export default {
                     logoUrl: tournament.Image,
                     games: tournament.Games,
                     location: tournament.Location,
-                    eventDate: moment(tournament.EventDate).format('MM.DD.YY'),
+                    eventDate: formatEventDay(tournament.EventDate, 'MM.DD.YY'),
                     bracketUrl: tournament.BracketUrl,
                     isFinished: tournament.IsFinished,
                 };

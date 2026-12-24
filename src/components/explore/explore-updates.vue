@@ -13,7 +13,7 @@
 <script>
 import updatesService from '@/services/updates-service';
 import updateCard from '@/components/update/update-card';
-import moment from 'moment';
+import { formatEventDay } from '@/utils/event-date';
 
 export default {
     name: 'ExploreUpdate',
@@ -42,7 +42,7 @@ export default {
                     subType: update.SubType,
                     games: update.Games,
                     note: update.Note,
-                    date: moment(update.Date).add('days', 1).local().format('MM.DD.YY'),
+                    date: formatEventDay(update.Date, 'MM.DD.YY'),
                     image: update.Image,
                     link: update.Link,
                 };

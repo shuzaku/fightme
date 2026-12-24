@@ -232,6 +232,7 @@ import UpdateCard from '@/components/update/update-card';
 import RankingsLeaderboard from '@/components/rankings/rankings-leaderboard.vue';
 import SeasonPowerRankingsLeaderboard from '@/components/rankings/season-power-rankings-leaderboard.vue';
 import moment from 'moment';
+import { formatEventDay } from '@/utils/event-date';
 import { eventbus } from '@/main';
 import { setPageTitle } from '@/services/og-meta-service';
 
@@ -614,7 +615,7 @@ export default {
                         subType: update.SubType,
                         games: update.Games,
                         note: update.Note,
-                        date: moment(update.Date).add('days', 1).local().format('MM.DD.YY'),
+                        date: formatEventDay(update.Date, 'MM.DD.YY'),
                         image: update.Image,
                         link: update.Link,
                     };

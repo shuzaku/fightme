@@ -296,6 +296,7 @@ import GameSearch from '@/components/games/game-search';
 import CharacterSearch from '@/components/character/character-search';
 import PlayerSearch from '@/components/players/player-search';
 import moment from 'moment';
+import { eventDay, formatEventDay } from '@/utils/event-date';
 
 function todayIso() {
     return moment().format('YYYY-MM-DD');
@@ -513,7 +514,7 @@ export default {
                 UserCharacterIds: log.userCharacterIds || [],
                 OpponentCharacter: log.opponentCharacter || '',
                 OpponentCharacterIds: log.opponentCharacterIds || [],
-                Date: log.date ? moment(log.date).format('YYYY-MM-DD') : todayIso(),
+                Date: log.date ? eventDay(log.date) : todayIso(),
                 Wins: log.wins || 0,
                 Losses: log.losses || 0,
                 Result: log.result || '',
@@ -614,8 +615,7 @@ export default {
 
         formatDate(value) {
             if (!value) return '—';
-            const m = moment(value);
-            return m.isValid() ? m.format('MMM D, YYYY') : String(value);
+            return formatEventDay(value, 'MMM D, YYYY') || String(value);
         },
 
         resultClass(log) {

@@ -129,6 +129,7 @@
 <script>
 import Loading from '@/components/common/loading';
 import { playerPagePath } from '@/utils/game-character-routes';
+import { eventDayLabel } from '@/utils/event-date';
 
 export default {
     name: 'PlayerTournamentHistory',
@@ -232,13 +233,7 @@ export default {
                 image: t.Image || t.LogoUrl || gameLogo,
                 tier: t.Tier,
                 gameNames,
-                eventDateLabel: t.EventDate
-                    ? new Date(t.EventDate).toLocaleDateString(undefined, {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                      })
-                    : null,
+                eventDateLabel: eventDayLabel(t.EventDate),
                 placementLabel: this.placementLabel(entry.entrant && entry.entrant.finalPlacement),
                 // The RawName recorded for this player in this specific bracket
                 // (their start.gg tag at the time) — not the site profile Name,

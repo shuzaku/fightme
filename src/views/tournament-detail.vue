@@ -196,15 +196,8 @@ import { setOgMeta, tournamentOgUrl } from '@/services/og-meta-service';
 import { playerPagePath } from '@/utils/game-character-routes';
 import { startggBracketUrl } from '@/utils/startgg-bracket-url';
 import { getLastBrowseQuery } from '@/utils/tournaments-browse-state';
+import { eventDayLabel, isPastEventDay } from '@/utils/event-date';
 import { eventbus } from '@/main';
-
-// Same reasoning as tournaments-browse.vue: IsFinished isn't set by the
-// auto-ingestion pipeline, so derive it from EventDate instead.
-function isPastEventDate(eventDate) {
-    if (!eventDate) return false;
-    const todayStr = new Date().toISOString().slice(0, 10);
-    return new Date(eventDate).toISOString().slice(0, 10) < todayStr;
-}
 
 // Liquipedia names a multi-stage event's phases in ordinal words ("First
 // Phase", "Second Phase", "Third Phase"), and those arrive in whatever order
@@ -524,18 +517,14 @@ export default {
                 image: t.Image || t.LogoUrl || gameLogo,
                 location: t.Location,
                 tier: t.Tier,
-                isFinished: isPastEventDate(t.EventDate),
+                // Same reasoning as tournaments-browse.vue: IsFinished isn't set by
+                // the auto-ingestion pipeline, so derive it from EventDate instead.
+                isFinished: isPastEventDay(t.EventDate),
                 entrantCount: t.EntrantCount,
                 gameNames,
                 bracketUrl: t.BracketUrl || startggBracketUrl(t.StartggSlug),
                 liquipediaUrl: t.LiquipediaUrl,
-                eventDateLabel: t.EventDate
-                    ? new Date(t.EventDate).toLocaleDateString(undefined, {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                      })
-                    : null,
+                eventDateLabel: eventDayLabel(t.EventDate),
             };
         },
 

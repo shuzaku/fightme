@@ -204,6 +204,7 @@ import GameSearch from '@/components/games/game-search';
 import TournamentBrowseCard from '@/components/tournament/tournament-browse-card.vue';
 import { setPageTitle } from '@/services/og-meta-service';
 import { setLastBrowseQuery } from '@/utils/tournaments-browse-state';
+import { eventDayLabel, isPastEventDay, today } from '@/utils/event-date';
 
 const PAGE_SIZE = 24;
 let debounceTimer = null;
@@ -212,23 +213,7 @@ let debounceTimer = null;
 // tournament-ingestion-service) and defaults to false, so thousands of
 // already-completed tournaments were showing as "Upcoming". EventDate is
 // reliable for every tournament regardless of source, so derive
-// finished-state from that instead — "before today" per date, in UTC to
-// match how EventDate gets stored (bare `sdate=YYYY-MM-DD` values parse as
-// UTC midnight both here and in the ingestion pipeline).
-function todayDateString() {
-    return new Date().toISOString().slice(0, 10);
-}
-
-function addDaysToDateString(dateStr, days) {
-    const d = new Date(`${dateStr}T00:00:00.000Z`);
-    d.setUTCDate(d.getUTCDate() + days);
-    return d.toISOString().slice(0, 10);
-}
-
-function isPastEventDate(eventDate) {
-    if (!eventDate) return false;
-    return new Date(eventDate).toISOString().slice(0, 10) < todayDateString();
-}
+// finished-state from that instead: before today on the visitor's calendar.
 
 const EMPTY_FILTERS = {
     game: [],
@@ -454,10 +439,10 @@ export default {
             const wantsUpcoming = f.statuses.includes('upcoming');
             const wantsCompleted = f.statuses.includes('completed');
             if (wantsUpcoming && !wantsCompleted) {
-                const today = todayDateString();
-                dateFrom = dateFrom && dateFrom > today ? dateFrom : today;
+                const firstDay = today();
+                dateFrom = dateFrom && dateFrom > firstDay ? dateFrom : firstDay;
             } else if (wantsCompleted && !wantsUpcoming) {
-                const yesterday = addDaysToDateString(todayDateString(), -1);
+                const yesterday = today(-1);
                 dateTo = dateTo && dateTo < yesterday ? dateTo : yesterday;
             }
 
@@ -512,16 +497,10 @@ export default {
                 image: t.Image || t.LogoUrl || gameLogo,
                 location: t.Location,
                 tier: t.Tier,
-                isFinished: isPastEventDate(t.EventDate),
+                isFinished: isPastEventDay(t.EventDate),
                 entrantCount: t.EntrantCount,
                 gameNames,
-                eventDateLabel: t.EventDate
-                    ? new Date(t.EventDate).toLocaleDateString(undefined, {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                      })
-                    : null,
+                eventDateLabel: eventDayLabel(t.EventDate),
             };
         },
 

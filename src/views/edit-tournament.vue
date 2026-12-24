@@ -158,6 +158,7 @@
 
 <script>
 import GamesService from '@/services/games-service';
+import { eventDay, toStoredDay } from '@/utils/event-date';
 import TournamentsService from '@/services/tournaments-service';
 import Loading from '@/components/common/loading';
 
@@ -240,16 +241,6 @@ export default {
             this.form.IsFinished = !this.form.IsFinished;
         },
 
-        formatDateForInput(value) {
-            if (!value) return '';
-            const d = new Date(value);
-            if (Number.isNaN(d.getTime())) return '';
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
-        },
-
         async loadGames() {
             const res = await GamesService.fetchGames();
             this.gameOptions = res.data.games.map((g) => ({
@@ -278,7 +269,7 @@ export default {
             this.form = {
                 Name: t.Name || '',
                 Location: t.Location || '',
-                EventDate: this.formatDateForInput(t.EventDate),
+                EventDate: eventDay(t.EventDate),
                 Image: t.Image || '',
                 BracketUrl: t.BracketUrl || '',
                 Tier: t.Tier != null ? t.Tier : null,
@@ -313,7 +304,7 @@ export default {
                     Name: this.form.Name.trim(),
                     Location: this.form.Location.trim() || undefined,
                     EventDate: this.form.EventDate
-                        ? new Date(this.form.EventDate + 'T12:00:00').toISOString()
+                        ? toStoredDay(this.form.EventDate)
                         : undefined,
                     Games: this.selectedGames.map((g) => g.id),
                     Image: this.form.Image.trim() || undefined,

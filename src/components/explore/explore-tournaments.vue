@@ -13,7 +13,7 @@
 <script>
 import TournamentsService from '@/services/tournaments-service';
 import TournamentCard from '@/components/tournament/tournament-card';
-import moment from 'moment';
+import { eventDay, formatEventDay, today } from '@/utils/event-date';
 
 // Cards shown in the row. The fetch pulls more than this so that collapsing
 // per-game duplicates still leaves a full row.
@@ -44,7 +44,7 @@ export default {
             // dependable signal, and tournamentSearch filters and sorts on it
             // server-side instead of shipping the whole collection.
             const response = await TournamentsService.searchTournaments({
-                dateFrom: moment().startOf('day').toISOString(),
+                dateFrom: today(),
                 sort: 'EventDate asc',
                 limit: 100,
             });
@@ -62,7 +62,7 @@ export default {
             const groups = new Map();
 
             rows.forEach((t) => {
-                const day = t.EventDate ? moment(t.EventDate).format('YYYY-MM-DD') : 'undated';
+                const day = eventDay(t.EventDate) || 'undated';
                 const key = `${(t.Name || '').trim().toLowerCase()}|${day}`;
                 if (!groups.has(key)) groups.set(key, []);
                 groups.get(key).push(t);
@@ -88,7 +88,7 @@ export default {
                     logoUrl: best.Image || best.LogoUrl,
                     games: Array.from(gamesById.values()),
                     location: best.Location,
-                    eventDate: best.EventDate ? moment(best.EventDate).format('MM.DD.YY') : null,
+                    eventDate: formatEventDay(best.EventDate, 'MM.DD.YY'),
                     bracketUrl: best.BracketUrl,
                     isFinished: false,
                 };

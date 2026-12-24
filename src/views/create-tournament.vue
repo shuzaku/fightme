@@ -155,6 +155,7 @@
 
 <script>
 import GamesService from '@/services/games-service';
+import { toStoredDay } from '@/utils/event-date';
 import TournamentsService from '@/services/tournaments-service';
 
 export default {
@@ -244,7 +245,7 @@ export default {
                     Name: this.form.Name.trim(),
                     Location: this.form.Location.trim() || undefined,
                     EventDate: this.form.EventDate
-                        ? new Date(this.form.EventDate + 'T12:00:00').toISOString()
+                        ? toStoredDay(this.form.EventDate)
                         : undefined,
                     Games: this.selectedGames.map((g) => g.id),
                     Image: this.form.Image.trim() || undefined,
