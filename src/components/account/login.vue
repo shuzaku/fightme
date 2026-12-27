@@ -40,6 +40,11 @@
                 </button>
             </div>
 
+            <div v-if="notice" class="notice-message" role="status">
+                <i class="fas fa-check-circle"></i>
+                <span>{{ notice }}</span>
+            </div>
+
             <div class="form-fields">
                 <div class="input-wrapper">
                     <i class="fas fa-envelope input-icon"></i>
@@ -151,6 +156,7 @@ export default {
                 password: '',
             },
             error: null,
+            notice: null,
             isLoading: false,
             isResetPassword: false,
         };
@@ -182,19 +188,36 @@ export default {
             }
         },
 
-        resetPassword() {
-            const auth = getAuth();
+        async resetPassword() {
+            const email = this.form.email.trim();
+            this.isLoading = true;
+            this.error = null;
+            this.notice = null;
 
-            sendPasswordResetEmail(auth, this.form.email)
-                .then(() => {
-                    // Password reset email sent!
-                    // ..
-                })
-                .catch((error) => {
-                    const errorCode = error.code;
-                    const errorMessage = error.message;
-                    // ..
-                });
+            try {
+                await firebase.auth().sendPasswordResetEmail(email);
+                this.notice = this.resetNotice(email);
+            } catch (error) {
+                if (error.code === 'auth/user-not-found') {
+                    // Same answer either way, so the form can't be used to
+                    // find out who has an account.
+                    this.notice = this.resetNotice(email);
+                } else if (error.code === 'auth/invalid-email') {
+                    this.error = 'That email address doesn\'t look right.';
+                } else if (error.code === 'auth/too-many-requests') {
+                    this.error = 'Too many attempts. Please wait a while and try again.';
+                } else if (error.code === 'auth/network-request-failed') {
+                    this.error = 'Could not connect. Please check your internet and try again.';
+                } else {
+                    this.error = 'The reset email could not be sent. Please try again later.';
+                }
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        resetNotice(email) {
+            return `If ${email} has an account, a reset link is on its way. Check your spam folder too.`;
         },
 
         submitWithFirebase() {
@@ -280,6 +303,8 @@ export default {
 
         TogglePasswordReset() {
             this.isResetPassword = !this.isResetPassword;
+            this.error = null;
+            this.notice = null;
         },
 
         closeModal() {
@@ -546,6 +571,30 @@ export default {
 
 .login-modal .error-message span {
     flex: 1;
+}
+
+.login-modal .notice-message {
+    background: rgba(62, 180, 137, 0.15);
+    border: 1px solid rgba(62, 180, 137, 0.4);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #7fdcb9;
+    font-size: 14px;
+}
+
+.login-modal .notice-message i {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.login-modal .notice-message span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .login-modal .resend-btn {
