@@ -21,6 +21,7 @@
                 </span>
             </template>
         </multiselect>
+        <div v-if="errorMessage" class="creators-search-error">{{ errorMessage }}</div>
     </div>
 </template>
 
@@ -53,7 +54,15 @@ export default {
             creators: [],
             selectedCreator: null,
             isLoading: false,
+            errorMessage: null,
         };
+    },
+
+    watch: {
+        // Keeps the box in step with the form, such as when it clears after saving.
+        value() {
+            this.showValue();
+        },
     },
 
     mounted() {
@@ -70,15 +79,23 @@ export default {
 
     methods: {
         async addCreator(newCreator) {
-            var response = await CreatorsService.addCreator({
-                Name: newCreator.trim(),
-            });
-            var creatorId = response.data.creatorId;
-            this.getCreators(creatorId);
-            eventbus.$emit('add:new-creator');
+            const name = newCreator.trim();
+            if (!name) return;
+            this.errorMessage = null;
+            this.isLoading = true;
+            try {
+                const response = await CreatorsService.addCreator({ Name: name });
+                this.selectedCreator = { id: response.data.id, name };
+                this.setCreator();
+                // Every creator search reloads its list, this one included.
+                eventbus.$emit('add:new-creator');
+            } catch (e) {
+                this.errorMessage = 'Failed to add creator. Please try again.';
+                this.isLoading = false;
+            }
         },
 
-        async getCreators(newCreator) {
+        async getCreators() {
             this.isLoading = true;
             const response = await CreatorsService.fetchCreators();
             this.creators = response.data.creators.map((creator) => {
@@ -91,23 +108,28 @@ export default {
                 };
             });
 
-            if (newCreator) {
-                this.selectedCreator = this.creators.filter(
-                    (creator) => creator.name === newCreator.trim()
-                )[0];
-                this.setCreator();
-            }
-
-            if (this.value) {
-                this.selectedCreator = this.creators.filter((creator) => creator.id === this.value);
-            }
+            if (this.value) this.showValue();
 
             this.isLoading = false;
         },
 
+        showValue() {
+            const current = this.selectedCreator;
+            if (current && current.id === this.value) return;
+            this.selectedCreator = this.creators.find((creator) => creator.id === this.value) || null;
+        },
+
         setCreator() {
+            this.errorMessage = null;
             this.$emit('update:creator', this.selectedCreator);
         },
     },
 };
 </script>
+
+<style scoped>
+.creators-search-error {
+    color: #ff5252;
+    font-size: 13px;
+}
+</style>
