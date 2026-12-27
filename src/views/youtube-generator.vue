@@ -125,7 +125,7 @@
                                 class="copy-btn"
                                 icon
                                 small
-                                @click="copyToClipboard(description, 'Description')"
+                                @click="copyToClipboard(descriptionText(), 'Description')"
                             >
                                 <i class="fas fa-copy"></i>
                             </v-btn>
@@ -163,6 +163,19 @@
 import GameSearch from '@/components/games/game-search';
 import PlayerSearch from '@/components/players/player-search';
 import CharacterSearch from '@/components/character/character-search';
+
+const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+// A copy of the object whose text is safe to place inside HTML.
+function escapeFields(source) {
+    const escaped = {};
+    Object.keys(source).forEach((key) => {
+        const value = source[key];
+        escaped[key] =
+            typeof value === 'string' ? value.replace(/[&<>"']/g, (c) => HTML_ENTITIES[c]) : value;
+    });
+    return escaped;
+}
 
 export default {
     name: 'TagGenerator',
@@ -229,14 +242,13 @@ export default {
             this.game = game;
         },
 
-        copyToClipboard(text, type) {
-            // Strip HTML tags for plain text copying
-            const textToCopy = text
-                .replace(/<[^>]*>/g, '')
-                .replace(/&nbsp;/g, ' ')
-                .trim();
+        // The description as plain text. A parsed document never runs what it holds.
+        descriptionText() {
+            return new DOMParser().parseFromString(this.description, 'text/html').body.textContent;
+        },
 
-            this.$copyText(textToCopy)
+        copyToClipboard(text, type) {
+            this.$copyText(text.trim())
                 .then(() => {
                     this.copySuccess = true;
                     setTimeout(() => {
@@ -275,36 +287,39 @@ export default {
             this.title = `[${this.game.title}]${this.game.abbreviation} Replay 
             ${this.player1.name}(${this.player1.character.name}) vs ${this.player2.name}(${this.player2.character.name})`;
 
-            const p1Slug = this.player1.slug;
-            const p2Slug = this.player2.slug;
-            const c1Slug = this.player1.character.slug;
-            const c2Slug = this.player2.character.slug;
+            // The description is shown as HTML and anyone can add a player, so
+            // every value in it is escaped first.
+            const player1 = escapeFields(this.player1);
+            const player2 = escapeFields(this.player2);
+            const character1 = escapeFields(this.player1.character);
+            const character2 = escapeFields(this.player2.character);
+            const game = escapeFields(this.game);
+            const p1Slug = player1.slug;
+            const p2Slug = player2.slug;
+            const c1Slug = character1.slug;
+            const c2Slug = character2.slug;
 
-            this.description = `<p>High level gameplay of ${this.player1.name} versus ${
-                this.player2.name
-            } </br>
+            this.description = `<p>High level gameplay of ${player1.name} versus ${player2.name} </br>
             fighters-edge.com is a tool to query through all your favorite players, games, characters, matchups, etc, check it out today!</br>
-            </br>See More ${this.player1.name}: </br>
+            </br>See More ${player1.name}: </br>
             <ul>
             <li>Fighters Edge: https://fighters-edge.com/player/${p1Slug}</li>
-            ${this.player1.twitter ? `<li>Twitter: ${this.player1.twitter} </li>` : ''}
-            ${this.player1.stream ? `<li>Stream: ${this.player1.stream} </li>` : ''}
-            ${this.player1.youtube ? `<li>Youtube: ${this.player1.youtube} </li>` : ''}
+            ${player1.twitter ? `<li>Twitter: ${player1.twitter} </li>` : ''}
+            ${player1.stream ? `<li>Stream: ${player1.stream} </li>` : ''}
+            ${player1.youtube ? `<li>Youtube: ${player1.youtube} </li>` : ''}
             </ul>
 
-            </br>See More ${this.player2.name}: 
+            </br>See More ${player2.name}: 
             <ul>
             <li>Fighters Edge: https://fighters-edge.com/player/${p2Slug}</li>
-            ${this.player2.twitter ? `<li>Twitter: ${this.player2.twitter} </li>` : ''}
-            ${this.player2.stream ? `<li>Stream: ${this.player2.stream} </li>` : ''}
-            ${this.player2.youtube ? `<li>Youtube: ${this.player2.youtube} </li>` : ''}
+            ${player2.twitter ? `<li>Twitter: ${player2.twitter} </li>` : ''}
+            ${player2.stream ? `<li>Stream: ${player2.stream} </li>` : ''}
+            ${player2.youtube ? `<li>Youtube: ${player2.youtube} </li>` : ''}
             </ul>
-            </br>See More ${this.player1.character.name}: https://fighters-edge.com/character/${c1Slug}</br>
-            See More ${this.player2.character.name}: https://fighters-edge.com/character/${c2Slug}</br>
-            See More ${this.player1.character.name} vs ${
-                this.player2.character.name
-            }: https://fighters-edge.com/character/${c1Slug}/matchups/${c2Slug}</br></br>
-            #${this.game.abbreviation}  #${c1Slug} #${c2Slug}</p>`;
+            </br>See More ${character1.name}: https://fighters-edge.com/character/${c1Slug}</br>
+            See More ${character2.name}: https://fighters-edge.com/character/${c2Slug}</br>
+            See More ${character1.name} vs ${character2.name}: https://fighters-edge.com/character/${c1Slug}/matchups/${c2Slug}</br></br>
+            #${game.abbreviation}  #${c1Slug} #${c2Slug}</p>`;
         },
     },
 };
