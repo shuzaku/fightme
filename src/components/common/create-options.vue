@@ -59,6 +59,11 @@ export default {
                     adminOnly: true,
                 },
                 {
+                    name: 'edit-creator',
+                    value: 'edit-creator',
+                    adminOnly: true,
+                },
+                {
                     name: 'character',
                     value: 'character',
                     adminOnly: true,

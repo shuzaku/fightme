@@ -86,6 +86,7 @@
             :gameId="options.gameId"
             @closeModal="closeModal()"
         />
+        <edit-creator v-if="options.name === 'edit-creator'" />
         <edit-character
             v-if="options.name === 'edit-character'"
             :characterId="options.characterId"
@@ -120,6 +121,7 @@ import newFeaturedVideo from '@/components/videos/new-featured-video';
 import newFeaturedMatch from '@/components/videos/new-featured-match';
 import editPlayer from '@/components/players/edit-player';
 import editGame from '@/components/games/edit-game';
+import editCreator from '@/components/content-creator/edit-creator';
 import editCharacter from '@/components/character/edit-character';
 import editTournamentDetails from '@/components/tournament/edit-tournament-details';
 import newUpdate from '@/components/update/new-update';
@@ -147,6 +149,7 @@ export default {
         'new-featured-match': newFeaturedMatch,
         'edit-player': editPlayer,
         'edit-game': editGame,
+        'edit-creator': editCreator,
         'edit-character': editCharacter,
         'edit-tournament-details': editTournamentDetails,
         'new-update': newUpdate,

@@ -1,40 +1,47 @@
 <!-- @format -->
 <template>
-    <div class="edit-creators">
+    <div class="edit-creator">
         <h1>Edit Creator</h1>
-        <v-text-field
-            v-if="!creator.logo"
-            id="import-image"
-            v-model="creator.logo"
-            type="text"
-            placeholder="image Url"
+        <creator-search
+            v-if="!creatorId"
+            :taggable="false"
+            placeholder="Search for a Creator"
+            @update:creator="selectCreator"
         />
-        <div v-if="creator.logo" class="creator-img-container">
-            <img :src="creator.logo" class="creator-img" />
-            <v-btn @click="creator.logo = ''">X</v-btn>
-        </div>
-        <div class="form">
-            <div>
-                <input v-model="creator.name" type="text" name="name" placeholder="Creator Name" />
-            </div>
-            <div>
-                <input
-                    v-model="creator.youtubeChannel"
-                    type="text"
-                    name="youtubeChannel"
-                    placeholder="Youtube Channel"
-                />
-            </div>
-            <div>
-                <button class="app_post_btn" @click="updateCreator">Update</button>
-            </div>
+        <div v-else-if="isLoading" class="loading-msg">Loading...</div>
+        <div v-else class="form">
+            <template v-if="creator">
+                <div v-if="creator.logoUrl" class="logo-preview">
+                    <img :src="creator.logoUrl" class="logo-img" />
+                    <v-btn small @click="creator.logoUrl = ''">Remove</v-btn>
+                </div>
+                <v-text-field v-model="creator.name" dark type="text" label="Creator Name" />
+                <v-text-field v-model="creator.logoUrl" dark type="text" label="Logo URL" />
+                <v-text-field v-model="creator.youtubeUrl" dark type="text" label="YouTube Channel" />
+            </template>
+
+            <div v-if="errorMessage" class="error-msg">{{ errorMessage }}</div>
+            <div v-if="successMessage" class="success-msg">{{ successMessage }}</div>
+
+            <v-btn
+                v-if="creator"
+                class="submit-btn"
+                rounded
+                :loading="isSaving"
+                @click="saveCreator()"
+            >
+                Save Changes
+            </v-btn>
+            <v-btn class="submit-btn" rounded :disabled="isSaving" @click="selectCreator(null)">
+                Choose Another Creator
+            </v-btn>
         </div>
     </div>
 </template>
 
 <script>
 import CreatorsService from '@/services/creators-service';
-import moment from 'moment';
+import CreatorSearch from '@/components/content-creator/creator-search';
 
 export default {
     name: 'EditCreator',
@@ -45,130 +52,98 @@ export default {
 
     data() {
         return {
-            creator: {
-                name: null,
-                youtubeChannel: null,
-                updatedDate: null,
-                creatorLogo: null,
-            },
-            selectedCharacter: null,
+            creatorId: null,
+            creator: null,
+            isLoading: false,
+            isSaving: false,
+            errorMessage: null,
+            successMessage: null,
         };
     },
 
-    computed: {
-        timestamp: function () {
-            return moment().format();
-        },
-    },
-
-    created() {
-        this.getCreator();
-    },
     methods: {
-        async getCreator() {
-            const response = await CreatorsService.getCreator({
-                id: this.$route.params.id,
-            });
-            this.creator = response.data.map((creator) => {
-                return {
-                    name: response.data.Name,
-                    youtubeChannel: response.data.YoutubeChannel,
-                    creatorLogo: response.data.Logo,
-                    createdDate: response.data.CreatedDate,
+        selectCreator(selected) {
+            this.creatorId = selected ? selected.id : null;
+            this.creator = null;
+            this.errorMessage = null;
+            this.successMessage = null;
+            if (this.creatorId) this.fetchCreator();
+        },
+
+        async fetchCreator() {
+            this.isLoading = true;
+            try {
+                const { data } = await CreatorsService.getCreator({ id: this.creatorId });
+                // A creator that no longer exists comes back empty.
+                if (!data) throw new Error('Creator not found');
+                this.creator = {
+                    name: data.Name || '',
+                    logoUrl: data.LogoUrl || '',
+                    youtubeUrl: data.YoutubeUrl || '',
                 };
-            });
+            } catch (e) {
+                this.errorMessage = 'Failed to load creator data.';
+            }
+            this.isLoading = false;
         },
 
-        async updateCreator() {
-            await CreatorsService.updateCreator({
-                id: this.$route.params.id,
-                Name: this.creator.name,
-                YoutubeChannel: this.creator.youtubeChannel,
-                UpdatedDate: this.creator.timestamp,
-                Logo: this.creator.Logo,
-            });
-            this.$router.push({ name: 'Creators' });
-        },
-
-        setCreator(creator) {
-            this.creator = creator;
+        async saveCreator() {
+            this.errorMessage = null;
+            this.successMessage = null;
+            if (!this.creator.name.trim()) {
+                this.errorMessage = 'Please enter a name.';
+                return;
+            }
+            this.isSaving = true;
+            try {
+                await CreatorsService.updateCreator({
+                    id: this.creatorId,
+                    Name: this.creator.name.trim(),
+                    LogoUrl: this.creator.logoUrl.trim(),
+                    YoutubeUrl: this.creator.youtubeUrl.trim(),
+                });
+                this.successMessage = 'Creator updated successfully!';
+            } catch (e) {
+                this.errorMessage = 'Failed to save changes.';
+            }
+            this.isSaving = false;
         },
     },
 };
 </script>
-<style type="text/css">
-.edit-creators {
-    max-width: 600px;
-    text-align: left;
-    margin: 0 auto;
-    background: #fff;
-    width: 400px;
-    border-radius: 10px;
-    padding: 20px 60px;
-}
 
-.edit-creators .form input,
-.edit-creators .form textarea,
-.edit-creators .multiselect-container .multiselect {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #e0dede;
-    outline: none;
-    font-size: 12px;
-    margin: 0 auto;
-}
-
-.edit-creators .game-search {
-    margin: 0;
-}
-
-.edit-creators .app_post_btn {
-    width: 100%;
-}
-.edit-creators .form div {
-    margin: 20px 0;
-}
-
-.edit-creators .form .multiselect__select {
-    margin: 0;
-}
-
-.edit-creators .multiselect--active .multiselect__tags-wrap {
-    display: none;
-}
-
-.edit-creators .multiselect__tags,
-.edit-creators .multiselect__select {
-    margin: 0;
-}
-
-.edit-creators .creator-games {
-    list-style: none;
-    padding: 5px;
-    border-radius: 5px;
-    margin: 5px;
-    background: green;
+<style scoped>
+.edit-creator h1 {
     color: #fff;
-    display: block;
-}
-
-.edit-creators .list-of-games {
-    display: flex;
-    flex-direction: row;
-    width: 500px;
-    margin: 0 auto;
-}
-
-.edit-creators .creator-img-container {
-    display: flex;
-    align-items: center;
     margin-bottom: 20px;
 }
-
-.edit-creators .creator-img-container .creator-img {
-    max-width: 175px;
-    border-radius: 50%;
-    margin: 0 auto;
-    border: 5px solid #000;
+.edit-creator .form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.edit-creator .logo-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.edit-creator .logo-img {
+    max-width: 120px;
+    height: auto;
+}
+.edit-creator .submit-btn {
+    margin-top: 16px;
+}
+.edit-creator .error-msg {
+    color: #ff5252;
+    font-size: 13px;
+}
+.edit-creator .success-msg {
+    color: #3eb489;
+    font-size: 13px;
+}
+.edit-creator .loading-msg {
+    color: #fff;
 }
 </style>

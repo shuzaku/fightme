@@ -9,8 +9,8 @@
             :close-on-select="true"
             :clear-on-select="false"
             :preserve-search="true"
-            :taggable="true"
-            placeholder="Search or add a Creator"
+            :taggable="taggable"
+            :placeholder="placeholder"
             label="name"
             @tag="addCreator($event)"
             @input="setCreator"
@@ -38,6 +38,14 @@ export default {
         value: {
             type: String,
             default: null,
+        },
+        taggable: {
+            type: Boolean,
+            default: true,
+        },
+        placeholder: {
+            type: String,
+            default: 'Search or add a Creator',
         },
     },
     data() {
