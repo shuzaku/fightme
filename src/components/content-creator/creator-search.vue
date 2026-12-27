@@ -3,18 +3,26 @@
     <div class="creators-search">
         <multiselect
             v-if="!isLoading"
+            ref="select"
             v-model="selectedCreator"
-            :options="creators"
+            :options="rankedCreators"
             :multiple="false"
             :close-on-select="true"
             :clear-on-select="false"
             :preserve-search="true"
             :taggable="taggable"
+            tag-position="bottom"
+            tag-placeholder="Press enter to add"
             :placeholder="placeholder"
             label="name"
             @tag="addCreator($event)"
             @input="setCreator"
+            @search-change="setSearch"
         >
+            <template slot="option" slot-scope="{ option }">
+                <span v-if="option.isTag">Add "{{ option.label.trim() }}" as a new creator</span>
+                <span v-else>{{ option.name }}</span>
+            </template>
             <template slot="selection" slot-scope="{ values, isOpen }">
                 <span v-if="values.length &amp;&amp; !isOpen" class="multiselect__single">
                     Select Creator
@@ -28,6 +36,8 @@
 <script>
 import CreatorsService from '@/services/creators-service';
 import { eventbus } from '@/main';
+
+const normalize = (name) => String(name || '').trim().toLowerCase();
 
 export default {
     name: 'CreatorsSearch',
@@ -55,7 +65,26 @@ export default {
             selectedCreator: null,
             isLoading: false,
             errorMessage: null,
+            search: '',
         };
+    },
+
+    computed: {
+        // Enter picks the first match, so the closest name goes first.
+        rankedCreators() {
+            const search = normalize(this.search);
+            if (!search) return this.creators;
+            const exact = [];
+            const starting = [];
+            const others = [];
+            this.creators.forEach((creator) => {
+                const name = normalize(creator.name);
+                if (name === search) exact.push(creator);
+                else if (name.startsWith(search)) starting.push(creator);
+                else others.push(creator);
+            });
+            return [...exact, ...starting, ...others];
+        },
     },
 
     watch: {
@@ -81,6 +110,12 @@ export default {
         async addCreator(newCreator) {
             const name = newCreator.trim();
             if (!name) return;
+            const existing = this.creators.find((c) => normalize(c.name) === normalize(name));
+            if (existing) {
+                this.selectedCreator = existing;
+                this.setCreator();
+                return;
+            }
             this.errorMessage = null;
             this.isLoading = true;
             try {
@@ -97,6 +132,7 @@ export default {
 
         async getCreators() {
             this.isLoading = true;
+            this.search = '';
             const response = await CreatorsService.fetchCreators();
             this.creators = response.data.creators.map((creator) => {
                 return {
@@ -111,6 +147,15 @@ export default {
             if (this.value) this.showValue();
 
             this.isLoading = false;
+        },
+
+        // As the list narrows, the highlight can be left on the last row, which adds
+        // a new creator. Every search starts from the first match instead.
+        setSearch(search) {
+            this.search = search;
+            this.$nextTick(() => {
+                if (this.$refs.select) this.$refs.select.pointer = 0;
+            });
         },
 
         showValue() {
