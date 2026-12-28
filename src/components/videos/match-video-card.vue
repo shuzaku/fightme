@@ -197,6 +197,10 @@ export default {
             video: {
                 videoType: null,
                 isPlaying: false,
+                // Declared up front so it's reactive. editVideo() used to add
+                // this key on the fly, which Vue 2 can't observe — the template
+                // reads video.isEditing, so the aside never actually reacted.
+                isEditing: false,
                 url: null,
                 isFavorited: false,
                 game: { title: '', logoUrl: '', id: null, abbreviation: null },
@@ -252,9 +256,33 @@ export default {
             this.getCollections();
         }
         this.getMatch();
+        // The edit modal lives outside this component's tree (App.vue renders
+        // it), so a save can't reach the card through props or a parent
+        // listener — it announces itself on the bus instead. Every card showing
+        // this match refreshes, not just the one that opened the editor.
+        eventbus.$on('match:updated', this.onMatchUpdated);
+        eventbus.$on('close:widget', this.onWidgetClosed);
+    },
+
+    beforeDestroy() {
+        eventbus.$off('match:updated', this.onMatchUpdated);
+        eventbus.$off('close:widget', this.onWidgetClosed);
+        clearTimeout(this.toastTimer);
     },
 
     methods: {
+        onMatchUpdated(matchId) {
+            if (String(matchId) !== String(this.matchId)) return;
+            this.video.isEditing = false;
+            this.getMatch();
+        },
+
+        // Covers cancelling: the modal closed without a save, so restore the
+        // card rather than leaving it stuck in its editing state.
+        onWidgetClosed() {
+            this.video.isEditing = false;
+        },
+
         extractYoutubeId(url) {
             if (!url || typeof url !== 'string') return null;
             var s = url.trim();

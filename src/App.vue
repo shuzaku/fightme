@@ -160,7 +160,12 @@ export default {
         },
 
         closeModal() {
+            const closed = this.options;
             this.isWidgetOpen = false;
+            // Let whatever opened the widget know it's gone, so a card that put
+            // itself into an editing state can come back out of it even when
+            // the user cancels instead of saving.
+            eventbus.$emit('close:widget', closed);
         },
 
         calculateScreenWidth() {

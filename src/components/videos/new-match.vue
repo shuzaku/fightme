@@ -285,6 +285,10 @@ export default {
                         VideoUrl: this.video.url,
                         GameId: this.video.gameId,
                     });
+                    // Tell any card showing this match to re-fetch. Without
+                    // this the edited card keeps rendering the pre-edit players
+                    // and characters until a full page reload.
+                    eventbus.$emit('match:updated', this.video.match.id);
                     this.$emit('closeModal');
                 }
             } catch (error) {
