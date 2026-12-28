@@ -63,45 +63,48 @@
             </div>
         </div>
 
-        <!-- Games & characters the player plays -->
+        <!-- Games & characters the player plays.
+             Games are tabs rather than a stacked list — a player with several
+             games and full rosters made this section taller than everything
+             else on the page combined. Only the open game shows its characters. -->
         <div v-if="player.gamesPlayed && player.gamesPlayed.length > 0" class="filter-section">
             <div class="section-label">Filter by game or character</div>
-            <div class="games-played">
-                <div
+
+            <div class="game-tabs">
+                <button
                     v-for="entry in player.gamesPlayed"
                     :key="entry.game.id"
-                    class="game-entry"
+                    class="game-chip"
+                    :class="{
+                        active: activeFilter && activeFilter.queryName === 'GameId' && activeFilter.queryValue === entry.game.id,
+                        open: openGameId === entry.game.id,
+                    }"
+                    @click="selectGame(entry)"
                 >
-                    <button
-                        class="game-chip"
-                        :class="{ active: activeFilter && activeFilter.queryName === 'GameId' && activeFilter.queryValue === entry.game.id }"
-                        @click="filterByGame(entry.game)"
-                    >
-                        <img
-                            v-if="entry.game.logoUrl"
-                            :src="entry.game.logoUrl"
-                            class="game-logo-sm"
-                        />
-                        <span>{{ entry.game.abbreviation || entry.game.title }}</span>
-                    </button>
-                    <div v-if="entry.characters && entry.characters.length" class="character-chips">
-                        <button
-                            v-for="char in entry.characters"
-                            :key="char.id"
-                            class="character-chip"
-                            :class="{ active: activeFilter && activeFilter.queryName === 'CharacterId' && activeFilter.queryValue === char.id }"
-                            :title="char.name"
-                            @click="filterByCharacter(char)"
-                        >
-                            <img
-                                v-if="char.avatarUrl || char.imageUrl"
-                                :src="char.avatarUrl || char.imageUrl"
-                                class="char-avatar"
-                            />
-                            <span v-else class="char-initials">{{ char.name.charAt(0) }}</span>
-                        </button>
-                    </div>
-                </div>
+                    <img v-if="entry.game.logoUrl" :src="entry.game.logoUrl" class="game-logo-sm" />
+                    <span>{{ entry.game.abbreviation || entry.game.title }}</span>
+                    <span v-if="entry.characters && entry.characters.length" class="game-chip-count">
+                        {{ entry.characters.length }}
+                    </span>
+                </button>
+            </div>
+
+            <div v-if="openGameCharacters.length" class="character-chips">
+                <button
+                    v-for="char in openGameCharacters"
+                    :key="char.id"
+                    class="character-chip"
+                    :class="{ active: activeFilter && activeFilter.queryName === 'CharacterId' && activeFilter.queryValue === char.id }"
+                    :title="char.name"
+                    @click="filterByCharacter(char)"
+                >
+                    <img
+                        v-if="char.avatarUrl || char.imageUrl"
+                        :src="char.avatarUrl || char.imageUrl"
+                        class="char-avatar"
+                    />
+                    <span v-else class="char-initials">{{ char.name.charAt(0) }}</span>
+                </button>
             </div>
         </div>
 
@@ -231,6 +234,9 @@ export default {
             linkRequest: null,
             activeFilter: null,
             activeView: 'all',
+            // Which game tab is expanded. null = none open, so the section
+            // collapses to a single wrapping row of game chips.
+            openGameId: null,
             player: {
                 id: this.playerId,
                 name: null,
@@ -242,6 +248,15 @@ export default {
     },
 
     computed: {
+        // Characters for the open game tab only.
+        openGameCharacters() {
+            if (!this.openGameId) return [];
+            const entry = (this.player.gamesPlayed || []).find(
+                (e) => e.game && e.game.id === this.openGameId
+            );
+            return (entry && entry.characters) || [];
+        },
+
         resolvedPlayerId() {
             if (this.playerId) {
                 return this.playerId;
@@ -537,6 +552,25 @@ export default {
             this.$emit('player-filter:update', filterType);
         },
 
+        // Clicking a game opens its character strip and filters by that game,
+        // preserving the old chips' click-again-to-clear behaviour.
+        //
+        // Collapse only when the tab is open AND the game itself is what's
+        // filtered. If one of its characters is the active filter, clicking the
+        // tab widens the filter back to the whole game and keeps the strip up —
+        // collapsing there would hide the characters mid-browse.
+        selectGame(entry) {
+            const isActiveGame =
+                this.activeFilter &&
+                this.activeFilter.queryName === 'GameId' &&
+                this.activeFilter.queryValue === entry.game.id;
+
+            this.openGameId =
+                this.openGameId === entry.game.id && isActiveGame ? null : entry.game.id;
+
+            this.filterByGame(entry.game);
+        },
+
         filterByGame(game) {
             var f = { queryName: 'GameId', queryValue: game.id };
             if (this.activeFilter && this.activeFilter.queryName === 'GameId' && this.activeFilter.queryValue === game.id) {
@@ -816,16 +850,10 @@ export default {
 }
 
 /* ── Games played ───────────────────────────────────── */
-.player-nav .games-played {
+.player-nav .game-tabs {
     display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.player-nav .game-entry {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 .player-nav .game-chip {
@@ -838,6 +866,7 @@ export default {
     border: 1px solid #ffffff18;
     background: #242832;
     color: #9095b0;
+    font-family: inherit;
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
@@ -852,10 +881,28 @@ export default {
     border-color: #ffffff28;
 }
 
+/* The open tab reads differently from the filtered one: a game can be open
+   for browsing while the active filter is one of its characters. */
+.player-nav .game-chip.open {
+    background: #2c3040;
+    border-color: #ffffff40;
+    color: #e7e9f0;
+}
+
 .player-nav .game-chip.active {
     background: #4447e225;
     border-color: #4447e2;
     color: #9a9eff;
+}
+
+.player-nav .game-chip-count {
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 8px;
+    background: #ffffff14;
+    color: inherit;
 }
 
 .player-nav .game-logo-sm {
@@ -871,15 +918,18 @@ export default {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    padding-left: 2px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #ffffff12;
 }
 
 .player-nav .character-chip {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     border: 2px solid #ffffff15;
     background: #1c1f27;
+    font-family: inherit;
     cursor: pointer;
     overflow: hidden;
     display: flex;
