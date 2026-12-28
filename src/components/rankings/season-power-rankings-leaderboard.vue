@@ -157,7 +157,7 @@
                                     <span class="bd-step-value">{{ fmt(row.breakdown.attendanceAdjustedScore) }}</span>
                                     <span class="bd-step-note">
                                         ×{{ fmt(row.breakdown.attendanceFactor, 2) }}
-                                        ({{ row.tournamentsAttended }} of {{ row.breakdown.typicalAttendance }} typical)
+                                        ({{ row.breakdown.events.length }} of {{ row.breakdown.typicalAttendance }} typical)
                                     </span>
                                 </div>
                                 <div class="bd-arrow">→</div>
@@ -169,7 +169,7 @@
                             </div>
 
                             <p v-if="row.breakdown.attendanceFactor < 1" class="bd-callout">
-                                Attending {{ row.tournamentsAttended }} of a typical
+                                Having results from {{ row.breakdown.events.length }} of a typical
                                 {{ row.breakdown.typicalAttendance }} pulls this score
                                 {{ fmt(Math.abs(row.breakdown.rawSeasonScore - row.breakdown.attendanceAdjustedScore)) }}
                                 toward the neutral {{ fmt(row.breakdown.neutralScore, 0) }}. Results alone would place them higher.
