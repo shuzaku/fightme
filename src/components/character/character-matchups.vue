@@ -232,7 +232,6 @@ export default {
 .character-matchups {
     position: relative;
     width: 100%;
-    max-width: 1100px;
 }
 
 .character-matchups video {

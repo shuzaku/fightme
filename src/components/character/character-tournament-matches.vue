@@ -306,7 +306,6 @@ export default {
 .character-tournament-matches {
     position: relative;
     width: 100%;
-    max-width: 1100px;
 }
 
 .character-tournament-matches video {

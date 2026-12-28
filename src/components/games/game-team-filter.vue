@@ -155,7 +155,6 @@ export default {
 <style>
 .gtf {
     width: 100%;
-    max-width: 1100px;
     margin-bottom: 20px;
     padding: 16px;
     background: #1a1d2e;

@@ -232,7 +232,6 @@ export default {
 .character-combos {
     position: relative;
     width: 100%;
-    max-width: 1100px;
 }
 
 .character-combos video {

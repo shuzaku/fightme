@@ -336,7 +336,6 @@ export default {
 .game-tournament-matches {
     position: relative;
     width: 100%;
-    max-width: 1100px;
 }
 
 .game-tournament-matches video {

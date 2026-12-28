@@ -269,7 +269,6 @@ export default {
 .character-online-matches {
     position: relative;
     width: 100%;
-    max-width: 1100px;
 }
 
 .character-online-matches video {

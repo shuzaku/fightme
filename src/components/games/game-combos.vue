@@ -205,7 +205,6 @@ export default {
 .game-combos {
     position: relative;
     width: 100%;
-    max-width: 1100px;
 }
 
 .game-combos video {

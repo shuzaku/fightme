@@ -269,7 +269,6 @@ export default {
 .game-online-matches {
     position: relative;
     width: 100%;
-    max-width: 1100px;
 }
 
 .game-online-matches video {
