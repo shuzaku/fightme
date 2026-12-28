@@ -9,9 +9,9 @@
             :close-on-select="true"
             :clear-on-select="false"
             :preserve-search="true"
-            :taggable="true"
+            :taggable="allowAdd"
             :tag-position="tagPosition"
-            placeholder="Search or add a Player"
+            :placeholder="allowAdd ? 'Search or add a Player' : 'Search for a player'"
             label="playerName"
             track-by="id"
             @tag="addPlayer($event)"
@@ -52,6 +52,14 @@ export default {
             type: String,
             default: 'bottom',
         },
+        // When false the multiselect stops offering the typed text as a new
+        // player, so `@tag` never fires and no Player can be created from this
+        // search. Defaults true to preserve behaviour for the add-match and
+        // note widgets that rely on creating players inline.
+        allowAdd: {
+            type: Boolean,
+            default: true,
+        },
     },
 
     data() {
@@ -69,8 +77,11 @@ export default {
     },
 
     mounted() {
+        // Copy on receive: players-cache hands every subscriber the same array
+        // instance, so holding it directly means any local reordering would
+        // corrupt the cache for every other consumer.
         this.unsubscribeCache = subscribePlayersCache((players) => {
-            this.players = players;
+            this.players = (players || []).slice();
             this.syncSelectedPlayer();
         });
         this.getPlayers();
@@ -101,16 +112,16 @@ export default {
         onPlayersChanged() {
             const list = getPlayersCache();
             if (list) {
-                this.players = list;
+                this.players = list.slice();
                 this.syncSelectedPlayer();
             }
         },
 
         async getPlayers(newPlayerId) {
             try {
-                this.players = await loadPlayers();
+                this.players = (await loadPlayers()).slice();
             } catch (e) {
-                this.players = getPlayersCache() || [];
+                this.players = (getPlayersCache() || []).slice();
             }
 
             if (newPlayerId) {
@@ -137,14 +148,30 @@ export default {
             this.$emit('update:player', this.selectedPlayer);
         },
 
+        // Surfaces an exact name match at the top of the option list.
+        //
+        // The previous version called `splice(index, -1)`, and a negative
+        // deleteCount is clamped to 0 — so it removed nothing and the following
+        // `unshift` left a DUPLICATE behind. Worse, `this.players` was the very
+        // array handed out by players-cache, so each duplicate was written into
+        // the shared cache and showed up in every other player search and in
+        // every later search for the rest of the session.
+        //
+        // Rebuild a new array from the cache instead: never mutate shared state,
+        // and re-deriving from the cache each keystroke keeps ordering stable.
         isMatch(searchValue) {
-            var match = this.players.filter(
-                (player) => player.playerName.toLowerCase() === searchValue.toLowerCase()
-            )[0];
-            if (match) {
-                this.players.splice(this.players.indexOf(match), -1);
-                this.players.unshift(match);
+            const term = String(searchValue || '').trim().toLowerCase();
+            const source = getPlayersCache() || [];
+            if (!term) {
+                this.players = source.slice();
+                return;
             }
+            const index = source.findIndex(
+                (player) => String(player.playerName || '').toLowerCase() === term
+            );
+            this.players = index === -1
+                ? source.slice()
+                : [source[index], ...source.slice(0, index), ...source.slice(index + 1)];
         },
     },
 };

@@ -3,7 +3,11 @@
     <div class="merge-players-view">
         <div class="merge-container">
             <div class="player1 player-card">
-                <player-search v-model="player1.id" @update:player="setPlayer1($event)" />
+                <player-search
+                    v-model="player1.id"
+                    :allowAdd="false"
+                    @update:player="setPlayer1($event)"
+                />
                 <div v-if="player1" class="player-info">
                     <h3>{{ player1.playerName }}</h3>
                     <p>Id: {{ player1.id }}</p>
@@ -14,7 +18,11 @@
             </div>
             <v-btn @click="swapPlayers()"><- Swap Position -></v-btn>
             <div class="player2 player-card">
-                <player-search v-model="player2.id" @update:player="setPlayer2($event)" />
+                <player-search
+                    v-model="player2.id"
+                    :allowAdd="false"
+                    @update:player="setPlayer2($event)"
+                />
                 <div v-if="player2" class="player-info">
                     <h3>{{ player2.playerName }}</h3>
                     <p>Id: {{ player2.id }}</p>
@@ -36,6 +44,7 @@
 <script>
 import PlayerSearch from '@/components/players/player-search';
 import PlayersService from '@/services/players-service';
+import { loadPlayers } from '@/services/players-cache';
 import { eventbus } from '@/main';
 
 export default {
@@ -91,26 +100,44 @@ export default {
 
         async mergePlayer() {
             this.loading = true;
-            await PlayersService.mergePlayers({
-                player1Id: this.player1.id,
-                player2Id: this.player2.id,
-            }).then(() => {
+            try {
+                await PlayersService.mergePlayers({
+                    player1Id: this.player1.id,
+                    player2Id: this.player2.id,
+                });
+
+                // player1 is deleted server-side (the merge repoints everything
+                // onto player2). Force a refetch: the 'add:new-player' listener
+                // reads getPlayersCache(), which returns the STALE list, so
+                // without this the merged-away player keeps showing up in every
+                // player dropdown for the rest of the session.
+                // The merge is already done, so a failed refresh must not be
+                // reported as a failed merge; the next search loads the list.
+                try {
+                    await loadPlayers(true);
+                } catch (e) {
+                    console.error('Could not refresh the player list:', e);
+                }
                 eventbus.$emit('add:new-player');
-                this.loading = false;
+
                 this.player1 = {
                     id: null,
                     playerName: '',
                     matchupAppearance: 0,
                     slug: '',
                 };
-            }).catch((e) => {
-                this.loading = false;
+            } catch (e) {
+                console.error('mergePlayer failed:', e);
                 // eslint-disable-next-line no-alert
                 alert(
                     (e.response && e.response.data && e.response.data.message) ||
                         'Could not merge these players. Please try again.'
                 );
-            });
+            } finally {
+                // Previously only reset inside .then(), so a failed merge left
+                // the button disabled for good.
+                this.loading = false;
+            }
         },
     },
 };
