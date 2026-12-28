@@ -6,8 +6,8 @@
             <a href="/tournaments?status=completed" class="home-view-all">View all &rarr;</a>
         </div>
         <div class="tournaments tournaments--grid">
-            <div v-for="(tournament, index) in tournaments" :key="tournament.id" class="tournament">
-                <tournament-card v-if="index < 7" :tournament="tournament" />
+            <div v-for="tournament in tournaments" :key="tournament.id" class="tournament">
+                <tournament-card :tournament="tournament" />
             </div>
         </div>
     </div>
@@ -16,8 +16,12 @@
 <script>
 import TournamentsService from '@/services/tournaments-service';
 import TournamentCard from '@/components/tournament/tournament-card';
-import { formatEventDay } from '@/utils/event-date';
-import { event } from 'vue-gtag';
+import { dedupeByEvent, hasResults } from '@/utils/dedupe-tournaments';
+import { today } from '@/utils/event-date';
+
+// Cards shown in the row. The fetch pulls far more so that dropping events
+// without results and collapsing a major's per-game records leaves a full row.
+const DISPLAY_LIMIT = 7;
 
 export default {
     name: 'CompletedCharacter',
@@ -38,35 +42,16 @@ export default {
 
     methods: {
         async getTournaments() {
-            var searchQuery = [
-                {
-                    queryName: 'IsFinished',
-                    queryValue: true,
-                },
-            ];
-
-            var queryParameter = {
-                searchQuery: searchQuery,
+            const response = await TournamentsService.searchTournaments({
+                dateTo: today(-1),
                 sort: 'EventDate desc',
-            };
-
-            const response = await TournamentsService.queryTournaments(queryParameter);
-            this.tournaments = response.data.tournaments.map((tournament) => {
-                return {
-                    id: tournament._id,
-                    name: tournament.Name,
-                    logoUrl: tournament.Image,
-                    games: tournament.Games,
-                    location: tournament.Location,
-                    eventDate: formatEventDay(tournament.EventDate, 'MM.DD.YY'),
-                    bracketUrl: tournament.BracketUrl,
-                    isFinished: tournament.IsFinished,
-                };
+                limit: 100,
             });
-        },
 
-        navigate(id) {
-            this.$router.push(`/tournament/${id}`);
+            // The newest events are listed before their results are imported, and
+            // a card that says "View Results" shouldn't open an empty page.
+            const rows = ((response.data && response.data.tournaments) || []).filter(hasResults);
+            this.tournaments = dedupeByEvent(rows, { isFinished: true }).slice(0, DISPLAY_LIMIT);
         },
     },
 };

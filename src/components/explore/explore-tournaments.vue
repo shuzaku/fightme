@@ -13,7 +13,8 @@
 <script>
 import TournamentsService from '@/services/tournaments-service';
 import TournamentCard from '@/components/tournament/tournament-card';
-import { eventDay, formatEventDay, today } from '@/utils/event-date';
+import { dedupeByEvent } from '@/utils/dedupe-tournaments';
+import { today } from '@/utils/event-date';
 
 // Cards shown in the row. The fetch pulls more than this so that collapsing
 // per-game duplicates still leaves a full row.
@@ -50,49 +51,7 @@ export default {
             });
 
             const rows = (response.data && response.data.tournaments) || [];
-            this.tournaments = this.dedupeByEvent(rows).slice(0, DISPLAY_LIMIT);
-        },
-
-        // A multi-game major is stored as one record per game (CEO/2026/SF6,
-        // CEO/2026/T8, …), so the raw list repeats the same event — CEO 2026
-        // appears 12 times, Ultimate Fighting Arena 8. Collapse them to one
-        // card per event, keeping the record with the most games so the card
-        // links somewhere representative.
-        dedupeByEvent(rows) {
-            const groups = new Map();
-
-            rows.forEach((t) => {
-                const day = eventDay(t.EventDate) || 'undated';
-                const key = `${(t.Name || '').trim().toLowerCase()}|${day}`;
-                if (!groups.has(key)) groups.set(key, []);
-                groups.get(key).push(t);
-            });
-
-            return Array.from(groups.values()).map((group) => {
-                const best = group.reduce((a, b) =>
-                    ((b.Games || []).length > (a.Games || []).length ? b : a)
-                );
-
-                // Union of every game across the grouped records.
-                const gamesById = new Map();
-                group.forEach((t) => {
-                    (t.Games || []).forEach((g) => {
-                        if (g) gamesById.set(String(g._id || g), g);
-                    });
-                    if (t.GameId) gamesById.set(String(t.GameId._id || t.GameId), t.GameId);
-                });
-
-                return {
-                    id: best._id,
-                    name: best.Name,
-                    logoUrl: best.Image || best.LogoUrl,
-                    games: Array.from(gamesById.values()),
-                    location: best.Location,
-                    eventDate: formatEventDay(best.EventDate, 'MM.DD.YY'),
-                    bracketUrl: best.BracketUrl,
-                    isFinished: false,
-                };
-            });
+            this.tournaments = dedupeByEvent(rows, { isFinished: false }).slice(0, DISPLAY_LIMIT);
         },
 
         navigate(id) {

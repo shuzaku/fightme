@@ -60,7 +60,11 @@ export default {
     methods: {
         navigate(id) {
             if (this.tournament.isFinished) {
-                this.$router.push(`/tournament/${id}`);
+                // /tournament/:id is the older clip-feed view. /tournaments/:id
+                // is the detail page that shows standings, sets and entrants
+                // from the ingestion pipelines *and* the clips, so completed
+                // events belong there — same destination as an upcoming card.
+                this.$router.push(`/tournaments/${id}`);
                 return;
             }
 
