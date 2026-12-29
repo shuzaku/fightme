@@ -3,7 +3,6 @@ Allow: /
 
 # Block admin and internal tools
 Disallow: /admin/
-Disallow: /channel-scrapper
 Disallow: /youtube-generator
 Disallow: /tournament-matches-import
 Disallow: /merge-players

@@ -9,7 +9,6 @@ import Games from './views/games.vue';
 import Game from './views/game.vue';
 import Home from './views/home.vue';
 
-import ChannelScrapper from './views/channel-scrapper.vue';
 import FavoriteMatches from './views/favorites.vue';
 import FavoriteCombos from './views/favorite-combos.vue';
 import Montages from './views/montages.vue';
@@ -196,7 +195,6 @@ const routes = [
     { path: '/c/:slug/matchups', name: 'Character Slug Matchups Tab', component: Character },
     { path: '/c/:slug/matchups/:character2', name: 'Character Slug Matchups Versus Tab', component: Character },
     { path: '/collection/:id', name: 'Collection', component: Collection },
-    { path: '/channel-scrapper', name: 'ChannelScrapper', component: ChannelScrapper },
     {
         path: '/favorite-matches',
         name: 'Favorites Matches',
