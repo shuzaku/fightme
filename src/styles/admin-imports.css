@@ -1,0 +1,117 @@
+.admin-imports {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 200px 20px 60px; /* clears the fixed top bars */
+    color: #fff;
+}
+
+.admin-imports .admin-header {
+    margin-bottom: 24px;
+}
+
+.admin-imports h1 {
+    color: #3eb489;
+}
+
+.admin-imports section {
+    margin-bottom: 32px;
+}
+
+.admin-imports h2,
+.admin-imports h3 {
+    font-size: 18px;
+}
+
+.admin-imports a {
+    color: #3eb489;
+}
+
+.admin-imports p {
+    margin-bottom: 8px;
+}
+
+.admin-imports .panel {
+    margin-bottom: 20px;
+    padding: 20px;
+    border: 1px solid #4a4a58;
+    border-radius: 10px;
+}
+
+.admin-imports .hint,
+.admin-imports .empty {
+    color: #b8b8c4;
+    font-size: 14px;
+}
+
+.admin-imports .game-search {
+    margin-bottom: 16px;
+}
+
+.admin-imports .message {
+    color: #7fdcb8;
+}
+
+/* Vuetify's own .error paints the background red. */
+.admin-imports .message.error {
+    background: none !important;
+    color: #ff9b9b;
+}
+
+.admin-imports .channel,
+.admin-imports .clip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-imports .channel-details,
+.admin-imports .clip-details {
+    flex: 1 1 320px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-imports .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-imports .clip {
+    padding: 12px 0;
+    border-top: 1px solid #4a4a58;
+}
+
+.admin-imports .new-player {
+    white-space: nowrap;
+    padding: 1px 6px;
+    border: 1px solid #e0b354;
+    border-radius: 4px;
+    color: #f0c978;
+    font-size: 12px;
+}
+
+.admin-imports .reasons {
+    padding-left: 18px;
+    color: #b8b8c4;
+    font-size: 14px;
+}
+
+/* The site doesn't load Vuetify's theme colours, so its coloured buttons come
+   out white on white. */
+.admin-imports .v-btn.primary:not(.v-btn--disabled) {
+    background-color: #3eb489 !important;
+    color: #11131a !important;
+}
+
+.admin-imports .v-btn.error:not(.v-btn--disabled) {
+    background-color: #b3363f !important;
+    color: #fff !important;
+}
+
+.admin-imports .v-btn.v-btn--disabled {
+    background-color: #353844 !important;
+    color: #9a9aa8 !important;
+}

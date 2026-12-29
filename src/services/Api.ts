@@ -57,7 +57,7 @@ function waitForAuth(): Promise<void> {
 
 // Reads the server only answers in full for a signed-in user. Other reads are public
 // and go out without a token, so they never wait on the login check.
-const PRIVATE_READS = /^\/?(accounts\/|video-validate|matchLog|notes|noteQuery|gameplans|player-link-requests)/
+const PRIVATE_READS = /^\/?(accounts\/|video-validate|matchLog|notes|noteQuery|gameplans|player-link-requests|import-channels|import-review)/
 
 function needsToken(config: AxiosRequestConfig): boolean {
     return (config.method || 'get').toLowerCase() !== 'get' || PRIVATE_READS.test(config.url || '')

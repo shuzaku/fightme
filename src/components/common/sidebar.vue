@@ -24,6 +24,12 @@
             >
                 Link requests
             </a>
+            <a v-if="isAdmin" class="menu-item admin-link" href="/admin/import-review"
+                >Import review</a
+            >
+            <a v-if="isAdmin" class="menu-item admin-link" href="/admin/import-channels"
+                >Import channels</a
+            >
             <a v-if="account" class="menu-item" @click="logOut()">Log Out</a>
             <a v-if="!account" class="menu-item" @click="logIn()">Log In</a>
             <a v-if="!account" class="menu-item" @click="signUp()">Sign Up</a>

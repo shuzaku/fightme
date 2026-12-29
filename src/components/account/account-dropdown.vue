@@ -18,6 +18,9 @@
                     <a v-if="isAdmin" class="menu-item admin-link" href="/admin/video-approval"
                         >Admin Panel</a
                     >
+                    <a v-if="isAdmin" class="menu-item admin-link" href="/admin/import-review"
+                        >Import review</a
+                    >
                     <a class="menu-item" @click="logOut()">Log Out</a>
                 </div>
                 <div v-else class="not-logged-in-buttons">

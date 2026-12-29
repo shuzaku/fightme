@@ -34,6 +34,8 @@ import LinkUserToPlayer from './views/link-user-to-player-view.vue';
 import DeviceAuth from './views/device-auth.vue';
 import MatchReview from './views/match-review.vue';
 import AdminVideoApproval from './views/admin-video-approval.vue';
+import AdminImportChannels from './views/admin-import-channels.vue';
+import AdminImportReview from './views/admin-import-review.vue';
 import AdminPlayerLinkApproval from './views/admin-player-link-approval.vue';
 import TierListMaker from './views/tier-list-maker.vue';
 import TierListGallery from './views/tier-list-gallery.vue';
@@ -285,6 +287,8 @@ const routes = [
     },
     { path: '/tournaments/:id', name: 'TournamentDetail', component: TournamentDetail },
     { path: '/admin/video-approval', name: 'AdminVideoApproval', component: AdminVideoApproval },
+    { path: '/admin/import-channels', name: 'AdminImportChannels', component: AdminImportChannels },
+    { path: '/admin/import-review', name: 'AdminImportReview', component: AdminImportReview },
     { path: '/admin/player-link-requests', name: 'AdminPlayerLinkApproval', component: AdminPlayerLinkApproval },
     {
         path: '/tier-list-maker',
