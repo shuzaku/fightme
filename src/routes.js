@@ -43,6 +43,7 @@ import ComboGenerator from './views/combo-generator.vue';
 import HowItWorks from './views/how-it-works.vue';
 import UseCases from './views/use-cases.vue';
 import Landing from './views/landing.vue';
+import NotFound from './views/not-found.vue';
 import MultiStream from './views/multi-stream.vue';
 import MatchLogs from './views/match-logs.vue';
 import GameplanMaker from './views/gameplan-maker.vue';
@@ -352,8 +353,16 @@ const routes = [
             description: 'See how players, coaches, and content creators use Fighters Edge for tournament prep, matchup study, and content sourcing.',
         },
     },
-    // Catch-all — must be last. Renders the landing page for any unmatched path.
-    { path: '*', name: 'NotFound', component: Landing },
+    // Catch-all — must be last.
+    {
+        path: '*',
+        name: 'NotFound',
+        component: NotFound,
+        meta: {
+            title: 'Page not found',
+            description: 'This page does not exist on Fighters Edge.',
+        },
+    },
 ]
 
 export default routes;

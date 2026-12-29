@@ -68,7 +68,8 @@ export function setOgMeta({ title, description, imageUrl, pageUrl, ogType }: OgO
     const url   = pageUrl  || (SITE_URL + window.location.pathname);
     const type  = ogType   || 'website';
 
-    document.title = `${title} | Fighters Edge`;
+    // Some page titles already end with the site name.
+    document.title = / \| Fighters Edge$/.test(title) ? title : `${title} | Fighters Edge`;
 
     setMeta('og:type',         type);
     setMeta('og:title',        title);
