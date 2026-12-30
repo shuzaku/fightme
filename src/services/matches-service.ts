@@ -15,6 +15,11 @@ export default {
     return Api().get('matches')
   },
 
+  // The week's most viewed matches, picked daily by the channel importer
+  fetchTrendingMatches(limit: number) {
+    return Api().get(`trending-matches?limit=${limit}`)
+  },
+
   patchMatch(params: Params) {
     return Api().put('matches/' + params.id, params)
   },

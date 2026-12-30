@@ -81,14 +81,14 @@
                 </div>
 
                 <!-- Trending this week -->
-                <div class="trending-matches home-section">
+                <div v-if="!trendingLoaded || trendingMatches.length" class="trending-matches home-section">
                     <div class="home-section-header">
                         <h2 class="home-section-h2">Trending this week</h2>
                         <a href="/matches" class="home-view-all">View all →</a>
                     </div>
                     <div class="home-trending-grid">
                         <a
-                            v-for="match in featuredMatches"
+                            v-for="match in trendingMatches"
                             :key="match.id"
                             :href="`/match/${match.id}`"
                             class="home-match-card"
@@ -96,7 +96,7 @@
                             <div class="home-match-thumb">
                                 <img
                                     :src="`https://img.youtube.com/vi/${match.url}/hqdefault.jpg`"
-                                    :alt="match.title || 'Featured match'"
+                                    :alt="match.title"
                                     loading="lazy"
                                 />
                                 <div class="home-match-play-btn">
@@ -104,11 +104,11 @@
                                 </div>
                             </div>
                             <div class="home-match-meta">
-                                <p class="home-match-title">{{ match.title || 'Featured match' }}</p>
-                                <p class="home-match-event">{{ match.subtitle || 'Fighters Edge' }}</p>
+                                <p class="home-match-title">{{ match.title }}</p>
+                                <p class="home-match-event">{{ match.subtitle }}</p>
                             </div>
                         </a>
-                        <template v-if="!featuredMatches || featuredMatches.length === 0">
+                        <template v-if="!trendingLoaded">
                             <div v-for="i in 6" :key="'sk' + i" class="home-match-card home-match-card--skeleton">
                                 <div class="home-match-thumb home-sk-box"></div>
                                 <div class="home-match-meta">
@@ -193,8 +193,7 @@ import CompletedTournaments from '@/components/explore/completed-tournaments.vue
 import ExploreUpdates from '@/components/explore/explore-updates.vue';
 import CharacterSlideshow from '@/components/common/character-slideshow.vue';
 import CharactersService from '@/services/characters-service';
-import FeaturedMatchesService from '@/services/featured-matches-service';
-import MatchesService from '@/services/matches-service';
+import { loadTrendingMatches } from '@/utils/trending-matches';
 import GeneralService from '@/services/general-service';
 import ExploreGames from '@/components/explore/explore-games.vue';
 import BlueskyIcon from '@/components/svg/bluesky-icon';
@@ -221,7 +220,8 @@ export default {
         return {
             notes: null,
             recentCharacters: null,
-            featuredMatches: [],
+            trendingMatches: [],
+            trendingLoaded: false,
             weeklyCount: null,
             weeklyCountInterval: null,
             counts: {
@@ -244,7 +244,7 @@ export default {
     mounted() {
         this.getCounts();
         this.getRecentCharacters();
-        this.getFeaturedMatches();
+        this.getTrendingMatches();
         this.getWeeklyCount();
         this.weeklyCountInterval = setInterval(this.getWeeklyCount, 60000);
     },
@@ -312,32 +312,16 @@ export default {
             });
         },
 
-        getFeaturedMatches() {
-            FeaturedMatchesService.fetchFeaturedMatches({ limit: 6 }).then((response) => {
-                this.featuredMatches = (response.data.video || []).slice(0, 6).map((m) => ({
-                    id: m._id,
-                    url: m.VideoUrl,
-                    title: null,
-                    subtitle: null,
-                }));
-
-                this.featuredMatches.forEach((match, i) => {
-                    MatchesService.getMatch(match.id)
-                        .then((mr) => {
-                            var m = mr.data.match;
-                            if (!m) return;
-                            var t1 = m.Team1 && m.Team1[0] ? m.Team1[0].Name : null;
-                            var t2 = m.Team2 && m.Team2[0] ? m.Team2[0].Name : null;
-                            var game = m.Game && m.Game[0] ? m.Game[0].Title : null;
-                            this.$set(this.featuredMatches, i, {
-                                ...this.featuredMatches[i],
-                                title: t1 && t2 ? `${t1} vs ${t2}` : null,
-                                subtitle: game || null,
-                            });
-                        })
-                        .catch(() => {});
+        // The section is left out if this fails or there is nothing to show.
+        getTrendingMatches() {
+            loadTrendingMatches()
+                .then((matches) => {
+                    this.trendingMatches = matches;
+                })
+                .catch(() => {})
+                .then(() => {
+                    this.trendingLoaded = true;
                 });
-            });
         },
 
         openLoginModal() {
