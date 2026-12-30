@@ -20,7 +20,7 @@
             />
             <v-radio-group v-model="form.kind" dark row label="The channel posts">
                 <v-radio label="Tournament videos" value="tournaments" />
-                <v-radio label="Replays, one match each" value="replays" />
+                <v-radio label="Replays" value="replays" />
                 <v-radio label="Montages" value="montages" />
             </v-radio-group>
             <p class="hint">{{ kindHelp }}</p>
@@ -171,7 +171,7 @@ export default {
 
         kindHelp() {
             if (this.form.kind === 'replays')
-                return 'Players and characters are read from each title.';
+                return 'Players and characters are read from each title. Compilations are split into matches using the timestamps in their description.';
             if (this.form.kind === 'montages') {
                 return 'A montage goes live by itself only if the channel is named after a player on the site. The rest wait for review.';
             }
