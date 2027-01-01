@@ -64,6 +64,10 @@
                             <span v-if="entry.setCount" class="meta-item">
                                 {{ entry.setCount }} set{{ entry.setCount === 1 ? '' : 's' }}
                             </span>
+                            <span v-if="entry.videoCount" class="meta-item meta-item--videos">
+                                <i class="fas fa-play-circle"></i>{{ entry.videoCount }}
+                                {{ entry.videoCount === 1 ? 'video' : 'videos' }}
+                            </span>
                         </div>
                     </div>
                     <div v-if="entry.placementLabel" class="history-placement">{{ entry.placementLabel }}</div>
@@ -85,7 +89,11 @@
                             <span class="round-name">{{ round.roundText }}</span>
                         </div>
                         <div class="sets-list">
-                            <div v-for="set in round.sets" :key="set.id" class="set-row">
+                            <div
+                                v-for="set in round.sets"
+                                :key="set.id"
+                                :class="['set-row', { 'set-row--videos': entry.videoCount }]"
+                            >
                                 <div class="set-entrant" :class="{ winner: set.result === 'win' }">{{ entry.playerName }}</div>
                                 <div class="set-score" :class="'set-score--' + set.result">
                                     {{ set.entrantScore != null ? set.entrantScore : '-' }}
@@ -110,6 +118,14 @@
                                 >
                                     {{ set.opponentName }}
                                 </div>
+                                <router-link
+                                    v-if="set.videoLink"
+                                    :to="set.videoLink"
+                                    class="set-watch"
+                                    :aria-label="`Watch ${entry.playerName} vs ${set.opponentName}`"
+                                >
+                                    <i class="fas fa-play"></i><span class="set-watch-label">Watch</span>
+                                </router-link>
                             </div>
                         </div>
                     </div>
@@ -225,7 +241,7 @@ export default {
             }
             const gameNames = gamesList.map((g) => g.Title).filter(Boolean).join(', ');
             const gameLogo = gamesList.length ? gamesList[0].LogoUrl : null;
-            const setCount = (entry.rounds || []).reduce((sum, round) => sum + (round.sets || []).length, 0);
+            const sets = (entry.rounds || []).flatMap((round) => round.sets || []);
 
             return {
                 id: t._id,
@@ -239,7 +255,8 @@ export default {
                 // (their start.gg tag at the time) — not the site profile Name,
                 // so it matches what the opponent's name is shown as too.
                 playerName: (entry.entrant && entry.entrant.rawName) || 'You',
-                setCount,
+                setCount: sets.length,
+                videoCount: sets.filter((set) => set.videoId).length,
                 rounds: (entry.rounds || []).map((round) => ({
                     phaseName: round.phaseName,
                     roundText: round.roundText,
@@ -250,6 +267,7 @@ export default {
                         opponentScore: set.opponentScore,
                         opponentName: (set.opponent && set.opponent.rawName) || 'TBD',
                         opponentLink: this.opponentLink(set.opponent),
+                        videoLink: set.videoId ? `/tournament-match/${set.videoId}` : null,
                     })),
                 })),
             };
@@ -412,6 +430,11 @@ export default {
     gap: 5px;
 }
 
+.history-card-meta .meta-item--videos {
+    color: #3eb489;
+    font-weight: 600;
+}
+
 .history-placement {
     flex-shrink: 0;
     color: #ffd77a;
@@ -468,6 +491,41 @@ export default {
     font-size: 13px;
 }
 
+/* The last column is kept on every row of the card so scores stay lined up. */
+.set-row--videos {
+    grid-template-columns: 1fr auto 1fr 84px;
+}
+
+.set-watch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 28px;
+    /* Reach into the row's padding so the row is no taller than the others. */
+    margin: -6px 0;
+    border: 1px solid rgba(62, 180, 137, 0.5);
+    border-radius: 14px;
+    color: #3eb489;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.set-watch i {
+    font-size: 9px;
+}
+
+.set-watch:hover {
+    background: rgba(62, 180, 137, 0.15);
+}
+
+.set-watch:focus-visible {
+    outline: 2px solid #3eb489;
+    outline-offset: 2px;
+}
+
 .set-entrant {
     color: rgba(255, 255, 255, 0.6);
     overflow: hidden;
@@ -510,5 +568,14 @@ export default {
     color: rgba(255, 255, 255, 0.3);
     font-size: 13px;
     padding: 20px 0;
+}
+
+@media (max-width: 600px) {
+    .set-row--videos {
+        grid-template-columns: 1fr auto 1fr 36px;
+    }
+    .set-watch-label {
+        display: none;
+    }
 }
 </style>
