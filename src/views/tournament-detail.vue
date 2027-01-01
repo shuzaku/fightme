@@ -92,7 +92,17 @@
                  then a top 8); a single-bracket event would just be one
                  pointless panel wrapping everything. -->
             <div v-if="bracketStages.length" class="section">
-                <h2>Bracket</h2>
+                <div class="section-heading">
+                    <h2>Bracket</h2>
+                    <router-link
+                        v-if="videoCount"
+                        :to="{ query: { ...$route.query, tab: 'matches' } }"
+                        class="ext-link"
+                    >
+                        <i class="fas fa-play-circle"></i>
+                        {{ videoCount === 1 ? 'View match video' : `View all ${videoCount} match videos` }}
+                    </router-link>
+                </div>
                 <div class="stages-list">
                     <div
                         v-for="stage in bracketStages"
@@ -130,13 +140,22 @@
                                 >
                                     <i class="fas fa-chevron-right round-chevron"></i>
                                     <span class="round-name">{{ round.roundText }}</span>
+                                    <span v-if="round.videoCount" class="round-videos">
+                                        <i class="fas fa-play-circle"></i>
+                                        {{ round.videoCount }}
+                                        {{ round.videoCount === 1 ? 'video' : 'videos' }}
+                                    </span>
                                     <span class="round-count">
                                         {{ round.sets.length }}
                                         {{ round.sets.length === 1 ? 'set' : 'sets' }}
                                     </span>
                                 </button>
                                 <div v-show="isRoundOpen(stage.name, round)" class="sets-list">
-                                    <div v-for="set in round.sets" :key="set.id" class="set-row">
+                                    <div
+                                        v-for="set in round.sets"
+                                        :key="set.id"
+                                        :class="['set-row', { 'set-row--videos': round.videoCount }]"
+                                    >
                                         <router-link
                                             v-if="set.entrant1Link"
                                             :to="set.entrant1Link"
@@ -162,6 +181,14 @@
                                         <div v-else :class="['set-entrant', 'set-entrant--right', { winner: set.winnerId && set.winnerId === set.entrant2Id }]">
                                             {{ set.entrant2Name || 'TBD' }}
                                         </div>
+                                        <router-link
+                                            v-if="set.videoLink"
+                                            :to="set.videoLink"
+                                            class="set-watch"
+                                            :aria-label="`Watch ${set.entrant1Name} vs ${set.entrant2Name}`"
+                                        >
+                                            <i class="fas fa-play"></i><span class="set-watch-label">Watch</span>
+                                        </router-link>
                                     </div>
                                 </div>
                             </div>
@@ -290,6 +317,9 @@ export default {
             tournament: {},
             topStandings: [],
             rounds: [],
+            // All of the tournament's match videos, including any that could
+            // not be tied to one set.
+            videoCount: 0,
             // Stage names the user has explicitly toggled, name -> bool. Stages
             // absent from this map fall back to `defaultOpenStage`, so the
             // sensible default survives until the user overrides it.
@@ -473,7 +503,8 @@ export default {
 
                 this.tournament = this.hydrateTournament(data.tournament);
                 this.topStandings = (data.topStandings || []).map(this.hydrateStanding);
-                this.rounds = (data.rounds || []).map(this.hydrateRound);
+                this.videoCount = data.videoCount || 0;
+                this.rounds = (data.rounds || []).map((r) => this.hydrateRound(r, data.setVideos || {}));
                 // Stage and round names don't carry across tournaments, and a
                 // stale override would collapse the new event's default-open
                 // stage or misapply to a same-named round.
@@ -557,10 +588,13 @@ export default {
             return playerPagePath(player) || null;
         },
 
-        hydrateRound(r) {
+        // setVideos maps a set's id to the match video that shows it. Those sets
+        // go first: an early round can be 60+ sets with only a few on video.
+        hydrateRound(r, setVideos) {
             return {
                 phaseName: r.phaseName,
                 roundText: r.roundText,
+                videoCount: (r.sets || []).filter((set) => setVideos[set._id]).length,
                 sets: (r.sets || []).map((set) => {
                     const e1 = set.Entrant1Id && typeof set.Entrant1Id === 'object' ? set.Entrant1Id : null;
                     const e2 = set.Entrant2Id && typeof set.Entrant2Id === 'object' ? set.Entrant2Id : null;
@@ -579,8 +613,9 @@ export default {
                         entrant1Score: set.Entrant1Score,
                         entrant2Score: set.Entrant2Score,
                         winnerId: winner,
+                        videoLink: setVideos[set._id] ? `/tournament-match/${setVideos[set._id]}` : null,
                     };
-                }),
+                }).sort((a, b) => Boolean(b.videoLink) - Boolean(a.videoLink)),
             };
         },
     },
@@ -756,6 +791,19 @@ export default {
     margin: 0 0 14px;
 }
 
+.section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-bottom: 14px;
+}
+
+.section-heading h2 {
+    margin: 0;
+}
+
 .empty-note {
     color: rgba(255, 255, 255, 0.35);
     font-size: 14px;
@@ -924,6 +972,13 @@ export default {
     min-width: 0;
 }
 
+.round-videos {
+    color: #3eb489;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .round-count {
     color: rgba(255, 255, 255, 0.35);
     font-size: 11px;
@@ -948,6 +1003,41 @@ export default {
     border-radius: 8px;
     padding: 8px 14px;
     font-size: 13px;
+}
+
+/* The last column is kept on every row of the round so scores stay lined up. */
+.set-row--videos {
+    grid-template-columns: 1fr auto 1fr 84px;
+}
+
+.set-watch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 28px;
+    /* Reach into the row's padding so the row is no taller than the others. */
+    margin: -6px 0;
+    border: 1px solid rgba(62, 180, 137, 0.5);
+    border-radius: 14px;
+    color: #3eb489;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.set-watch i {
+    font-size: 9px;
+}
+
+.set-watch:hover {
+    background: rgba(62, 180, 137, 0.15);
+}
+
+.set-watch:focus-visible {
+    outline: 2px solid #3eb489;
+    outline-offset: 2px;
 }
 
 .set-entrant {
@@ -991,6 +1081,12 @@ export default {
     .header-meta,
     .header-links {
         justify-content: center;
+    }
+    .set-row--videos {
+        grid-template-columns: 1fr auto 1fr 36px;
+    }
+    .set-watch-label {
+        display: none;
     }
 }
 </style>
