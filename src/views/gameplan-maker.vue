@@ -54,14 +54,14 @@
             :class="{ active: canvasMode === 'connect' }"
             @click="canvasMode = 'connect'"
           >
-            <i class="fas fa-arrow-right"></i> Draw Arrow
+            <i class="fas fa-arrow-right"></i> <span><span class="gp-wide-only">Draw </span>Arrow</span>
           </button>
         </div>
         <button class="gp-tool-btn" title="Reset zoom" @click="resetViewport">
           <i class="fas fa-compress-arrows-alt"></i>
         </button>
         <button class="gp-tool-btn gp-note-btn" title="Add a comment card to the canvas" @click="addComment">
-          <i class="fas fa-sticky-note"></i> Note
+          <i class="fas fa-sticky-note"></i> <span class="gp-wide-only">Note</span>
         </button>
         <button class="gp-tool-btn" title="Clear canvas" @click="clearCanvas">
           <i class="fas fa-trash-alt"></i>
@@ -87,7 +87,9 @@
     <transition name="banner-fade">
       <div v-if="canvasMode === 'connect'" class="gp-connect-banner">
         <i class="fas fa-arrow-right"></i>
-        <strong>Draw Arrow mode</strong> — click a move node to start an arrow, then click another node to connect them.
+        <span>
+          <strong>Draw Arrow mode</strong> — click a move node to start an arrow, then click another node to connect them.
+        </span>
         <button class="gp-banner-dismiss" @click="canvasMode = 'select'">
           <i class="fas fa-times"></i> Done
         </button>
@@ -526,9 +528,9 @@ export default {
 .gp-toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  height: 48px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 2px 16px;
   min-height: 48px;
   background: #1c1c24;
   border-bottom: 1px solid #2e2e3a;
@@ -638,6 +640,8 @@ export default {
 
 .gp-banner-dismiss {
   margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
   background: none;
   border: 1px solid #3eb48970;
   border-radius: 4px;
@@ -995,4 +999,81 @@ export default {
 .toast-fade-leave-active { transition: opacity 0.3s; }
 .toast-fade-enter,
 .toast-fade-leave-to { opacity: 0; }
+
+/* ── Phones ──────────────────────────────────────────────────────────────── */
+/* Three rows: game + name, characters, then the buttons. */
+@media (max-width: 819px) {
+  .gp-toolbar {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  /* Let the name field sit in the same row as the game picker. */
+  .gp-toolbar-left {
+    display: contents;
+  }
+
+  .gp-brand,
+  .gp-char-vs,
+  .gp-wide-only {
+    display: none;
+  }
+
+  .gp-select,
+  .gp-toolbar-center {
+    order: 1;
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+
+  .gp-select {
+    height: 36px;
+  }
+
+  .gp-name-input {
+    width: 100%;
+  }
+
+  .gp-char-search-wrap {
+    order: 2;
+    flex: 1 1 40%;
+    width: auto;
+    min-width: 0;
+  }
+
+  .gp-char-search-wrap:empty {
+    display: none;
+  }
+
+  .gp-toolbar-right {
+    order: 3;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .gp-tool-btn,
+  .gp-save-btn,
+  .gp-mode-group .gp-mode-btn {
+    height: 36px;
+  }
+
+  .gp-tool-btn {
+    box-sizing: border-box;
+    width: 34px;
+    padding: 0;
+  }
+
+  .gp-mode-group .gp-mode-btn {
+    padding: 0 8px;
+  }
+
+  .gp-mode-group .gp-mode-btn i {
+    display: none;
+  }
+
+  .gp-save-btn {
+    padding: 0 10px;
+  }
+}
 </style>

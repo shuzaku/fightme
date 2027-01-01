@@ -19,6 +19,7 @@
             :key="'edge-' + edge.id"
             :config="edgeArrowConfig(edge)"
             @click="selectEdge(edge)"
+            @tap="selectEdge(edge)"
           />
           <!-- Pill label -->
           <v-group
@@ -26,6 +27,7 @@
             :key="'edge-lbl-' + edge.id"
             :config="edgeLabelGroupConfig(edge)"
             @click="selectEdge(edge)"
+            @tap="selectEdge(edge)"
           >
             <v-rect :config="edgeLabelRectConfig(edge)" />
             <v-text :config="edgeLabelTextConfig(edge)" />
@@ -44,7 +46,9 @@
             :config="nodeGroupConfig(node)"
             @dragend="onNodeDragEnd($event, node)"
             @click="onNodeClick(node)"
+            @tap="onNodeClick(node)"
             @dblclick="startEditComment(node)"
+            @dbltap="startEditComment(node)"
             @mouseenter="onNodeMouseEnter(node)"
             @mouseleave="onNodeMouseLeave(node)"
           >
@@ -71,6 +75,7 @@
             :config="nodeGroupConfig(node)"
             @dragend="onNodeDragEnd($event, node)"
             @click="onNodeClick(node)"
+            @tap="onNodeClick(node)"
             @mouseenter="onNodeMouseEnter(node)"
             @mouseleave="onNodeMouseLeave(node)"
           >
@@ -98,6 +103,7 @@
             :config="nodeGroupConfig(node)"
             @dragend="onNodeDragEnd($event, node)"
             @click="onNodeClick(node)"
+            @tap="onNodeClick(node)"
             @mouseenter="onNodeMouseEnter(node)"
             @mouseleave="onNodeMouseLeave(node)"
           >
