@@ -219,6 +219,12 @@ export default {
             default: '',
         },
 
+        /** Tab the page opened on; set again when it opens another player. */
+        openedView: {
+            type: String,
+            default: 'all',
+        },
+
         account: {
             type: Object,
             default: null,
@@ -233,7 +239,7 @@ export default {
             requestLoading: false,
             linkRequest: null,
             activeFilter: null,
-            activeView: 'all',
+            activeView: this.openedView,
             // Which game tab is expanded. null = none open, so the section
             // collapses to a single wrapping row of game chips.
             openGameId: null,
@@ -337,6 +343,9 @@ export default {
     },
 
     watch: {
+        openedView(val) {
+            this.activeView = val;
+        },
         playerId(val) {
             if (val) this.getPlayer();
         },

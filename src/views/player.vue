@@ -5,6 +5,7 @@
             :playerId="playerId"
             :account="account"
             :playerSlug="playerSlug"
+            :openedView="openedView"
             @player-filter:update="filterQuery($event)"
             @query-tournament-matches="queryTournamentMatches()"
             @query-online-matches="queryVideos()"
@@ -129,6 +130,8 @@ export default {
             filter: null,
             sort: null,
             isTournament: false,
+            // Tab the page opened on, for player-nav to highlight.
+            openedView: 'all',
             isLast: false,
             loading: false,
             suggestedGameId: null,
@@ -188,8 +191,9 @@ export default {
             this.historyGameId = null;
             this.historyYears = [];
             this.historyGames = [];
+            this.openedView = 'all';
             window.scrollTo(0, 0);
-            this.queryVideos();
+            this.openVideos();
         },
     },
 
@@ -197,7 +201,7 @@ export default {
         if (this.account) {
             this.updateFavorites();
         }
-        this.queryVideos();
+        this.openVideos();
         this.setPlayerMeta();
         window.addEventListener('scroll', this.handleScroll);
         eventbus.$on('newVideoPosted', this.addedNewVideo);
@@ -280,6 +284,24 @@ export default {
             this.videos = [];
             this.isLast = false;
             this.queryVideos(newQuery);
+        },
+
+        // Many players only have tournament videos, so a page with nothing under
+        // All opens on Tournaments instead of looking empty.
+        async openVideos() {
+            const player = this.routeParam;
+            await this.queryVideos();
+            const isEmpty = this.isLast && this.videos.length === 0;
+            const hasMovedOn = player !== this.routeParam || this.isTournament || this.isHistory || this.filter;
+            if (!isEmpty || hasMovedOn || !this.resolvedPlayerId) return;
+
+            await this.queryTournamentMatches();
+            if (player !== this.routeParam || !this.isTournament) return;
+            if (this.videos.length > 0) {
+                this.openedView = 'tournaments';
+            } else {
+                this.isTournament = false;
+            }
         },
 
         async queryVideos(newQuery) {
