@@ -197,6 +197,8 @@ const COMMENT_BG = '#2d2a1e';
 const COMMENT_BORDER = '#a08c40';
 const COMMENT_TEXT = '#e8d88a';
 const ACCENT = '#3eb489';
+const MIN_SCALE = 0.2;
+const MAX_SCALE = 4;
 const ARROW_COLOR = '#e8a84a';
 const ARROW_COLOR_SEL = '#f0c060';
 
@@ -412,6 +414,8 @@ export default {
     },
   },
   created() {
+    this.isPinching = false;
+    this.pinchStart = null;
     this.COMMENT_W = COMMENT_W;
     this.COMMENT_H = COMMENT_H;
     this.ARROW_COLOR = ARROW_COLOR;
@@ -424,6 +428,12 @@ export default {
     // Also catches the side panel opening and the toolbar wrapping.
     this.sizeObserver = new ResizeObserver(this.measureStage);
     this.sizeObserver.observe(this.$el);
+    // Capture phase, so a pinch never reaches Konva as a drag or a tap.
+    const options = { capture: true, passive: false };
+    this.$el.addEventListener('touchstart', this.onPinchTouch, options);
+    this.$el.addEventListener('touchmove', this.onPinchTouch, options);
+    this.$el.addEventListener('touchend', this.onPinchTouch, options);
+    this.$el.addEventListener('touchcancel', this.onPinchTouch, options);
     this.loadImages();
   },
   beforeDestroy() {
@@ -829,6 +839,64 @@ export default {
         this.cancelConnect();
       }
     },
+    // ── Pinch to zoom ─────────────────────────────────────────────────────
+
+    onPinchTouch(event) {
+      const touches = [...event.touches].filter((t) => this.$el.contains(t.target));
+      if (event.type === 'touchstart' && touches.length === 1) this.isPinching = false;
+      if (!this.isPinching) {
+        if (touches.length < 2) return;
+        this.isPinching = true;
+        this.stopDrags();
+      }
+
+      // Once pinching, keep every touch from Konva until all fingers are up.
+      event.stopPropagation();
+      if (event.cancelable) event.preventDefault();
+
+      if (touches.length < 2) {
+        this.pinchStart = null;
+        if (!touches.length) {
+          this.isPinching = false;
+          this.emitChange();
+        }
+      } else if (event.type === 'touchmove' && this.pinchStart) {
+        this.movePinch(touches);
+      } else {
+        this.startPinch(touches);
+      }
+    },
+    pinchPosition([a, b]) {
+      const rect = this.$el.getBoundingClientRect();
+      return {
+        x: (a.clientX + b.clientX) / 2 - rect.left,
+        y: (a.clientY + b.clientY) / 2 - rect.top,
+        distance: Math.max(Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), 1),
+      };
+    },
+    startPinch(touches) {
+      const { x, y, distance } = this.pinchPosition(touches);
+      const { scale, offsetX, offsetY } = this.viewport;
+      this.pinchStart = {
+        distance,
+        scale,
+        // The spot on the canvas between the fingers, which stays between them.
+        canvasX: (x - offsetX) / scale,
+        canvasY: (y - offsetY) / scale,
+      };
+    },
+    movePinch(touches) {
+      const { x, y, distance } = this.pinchPosition(touches);
+      const start = this.pinchStart;
+      const scale = start.scale * (distance / start.distance);
+      this.viewport.scale = Math.min(Math.max(scale, MIN_SCALE), MAX_SCALE);
+      this.viewport.offsetX = x - start.canvasX * this.viewport.scale;
+      this.viewport.offsetY = y - start.canvasY * this.viewport.scale;
+    },
+    stopDrags() {
+      const stage = this.$refs.stage.getStage();
+      [stage, ...stage.find('Group')].forEach((item) => item.stopDrag());
+    },
     onWheel(e) {
       e.evt.preventDefault();
       const scaleBy = 1.05;
@@ -840,7 +908,7 @@ export default {
         y: (pointer.y - this.viewport.offsetY) / oldScale,
       };
       const newScale = e.evt.deltaY < 0 ? oldScale * scaleBy : oldScale / scaleBy;
-      this.viewport.scale = Math.min(Math.max(newScale, 0.2), 4);
+      this.viewport.scale = Math.min(Math.max(newScale, MIN_SCALE), MAX_SCALE);
       this.viewport.offsetX = pointer.x - mousePointTo.x * this.viewport.scale;
       this.viewport.offsetY = pointer.y - mousePointTo.y * this.viewport.scale;
       this.emitChange();
@@ -1146,6 +1214,11 @@ export default {
   background-image:
     radial-gradient(circle, #2e2e3a 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Two fingers zoom the canvas, not the page. */
+.gameplan-canvas-wrap :deep(canvas) {
+  touch-action: none;
 }
 
 .color-palette {
