@@ -659,6 +659,7 @@ export default {
             if (matchedEntry && matchedEntry.CharacterIds && matchedEntry.CharacterIds.length > 0) {
                 const charId = matchedEntry.CharacterIds[0];
                 const charObj = teamChars && teamChars.find((c) => String(c._id) === String(charId));
+                if (teamChars && !charObj) return;
                 this.suggestedCharacterId = charObj ? String(charObj._id) : String(charId);
                 this.suggestedCharacterSlug = charObj && charObj.Slug ? charObj.Slug : null;
             }
@@ -668,11 +669,13 @@ export default {
             var playerCharacters = [];
 
             characterIds.forEach((id) => {
-                var filteredCharacter = characters.filter((character) => character._id === id);
+                // A video can list a character that isn't in the database.
+                var filteredCharacter = characters.find((character) => character._id === id);
+                if (!filteredCharacter) return;
                 playerCharacters.push({
-                    name: filteredCharacter[0].Name ? filteredCharacter[0].Name : null,
-                    id: filteredCharacter[0]._id,
-                    imageUrl: filteredCharacter[0].AvatarUrl,
+                    name: filteredCharacter.Name || null,
+                    id: filteredCharacter._id,
+                    imageUrl: filteredCharacter.AvatarUrl,
                 });
             });
             return playerCharacters;

@@ -208,11 +208,13 @@ export default {
             var playerCharacters = [];
 
             characterIds.forEach((id) => {
-                var filteredCharacter = characters.filter((character) => character._id === id);
+                // A video can list a character that isn't in the database.
+                var filteredCharacter = characters.find((character) => character._id === id);
+                if (!filteredCharacter) return;
                 playerCharacters.push({
-                    name: filteredCharacter[0].Name ? filteredCharacter[0].Name : null,
-                    id: filteredCharacter[0]._id,
-                    imageUrl: filteredCharacter[0].AvatarUrl,
+                    name: filteredCharacter.Name || null,
+                    id: filteredCharacter._id,
+                    imageUrl: filteredCharacter.AvatarUrl,
                 });
             });
             return playerCharacters;
