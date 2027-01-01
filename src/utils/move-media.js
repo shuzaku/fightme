@@ -79,7 +79,7 @@ export function playVideo(element) {
 }
 
 export function pauseVideo(element, resetTime = 0.1) {
-  if (!element) return;
+  if (!element || !element.pause) return; // still images land here too
   element.pause();
   VueSafeSetCurrentTime(element, resetTime);
 }

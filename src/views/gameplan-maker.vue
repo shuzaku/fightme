@@ -99,14 +99,14 @@
     <!-- Main workspace -->
     <div class="gp-workspace">
       <!-- Left sidebar — move palette OR arrow properties -->
-      <div class="gp-sidebar">
+      <div class="gp-sidebar" :class="{ 'gp-sidebar--closed': !isPanelOpen }">
 
         <!-- ── Arrow properties panel ─────────────────────── -->
         <template v-if="activeEdge">
           <div class="gp-sidebar-header gp-arrow-header">
             <i class="fas fa-arrow-right" style="color:#e8a84a"></i>
             <span>Arrow Properties</span>
-            <button class="gp-arrow-close" title="Deselect" @click="onEdgeSelect(null)">
+            <button class="gp-arrow-close" title="Deselect" @click="deselectEdge">
               <i class="fas fa-times"></i>
             </button>
           </div>
@@ -208,6 +208,7 @@
               :search="paletteSearch"
               :accent-color="CHAR1_COLOR"
               :player="1"
+              @add-move="onAddMove"
             />
           </template>
 
@@ -221,6 +222,7 @@
               :search="paletteSearch2"
               :accent-color="CHAR2_COLOR"
               :player="2"
+              @add-move="onAddMove"
             />
           </template>
 
@@ -237,6 +239,14 @@
 
       <!-- Canvas -->
       <div class="gp-canvas-container">
+        <button
+          class="gp-panel-toggle"
+          :aria-label="isPanelOpen ? 'Hide side panel' : 'Show side panel'"
+          :aria-expanded="isPanelOpen ? 'true' : 'false'"
+          @click="togglePanel"
+        >
+          <i :class="['fas', isPanelOpen ? 'fa-chevron-left' : 'fa-chevron-right']"></i>
+        </button>
         <div v-if="!selectedCharacterId" class="gp-canvas-placeholder">
           <i class="fas fa-chess-knight"></i>
           <p>Select a character to start building your gameplan</p>
@@ -291,12 +301,17 @@ export default {
       paletteSearch2: '',
       activePaletteTab: 1,
       activeEdge: null,
+      panelClosed: false, // phones only; wider screens always show the panel
       saving: false,
       editingId: this.$route.query.id || null,
       toastMessage: '',
     };
   },
   computed: {
+    // A selected arrow is edited in the panel, so it opens for that.
+    isPanelOpen() {
+      return !this.panelClosed || Boolean(this.activeEdge);
+    },
     // The search boxes take a list of ids.
     selectedCharacterIds() {
       return this.selectedCharacterId ? [this.selectedCharacterId] : [];
@@ -362,6 +377,15 @@ export default {
     onEdgeSelect(edge) {
       this.activeEdge = edge;
     },
+    deselectEdge() {
+      // Clear it in the canvas too, or selecting the same arrow again does nothing.
+      if (this.$refs.canvas) this.$refs.canvas.selectEdge(null);
+      this.activeEdge = null;
+    },
+    togglePanel() {
+      this.panelClosed = this.isPanelOpen;
+      if (this.panelClosed) this.deselectEdge();
+    },
     applyEdgeType(type) {
       if (!this.activeEdge) return;
       this.$set(this.activeEdge, 'label', type.abbr);
@@ -421,6 +445,10 @@ export default {
       const cx = (el.clientWidth / 2 - this.$refs.canvas.viewport.offsetX) / this.$refs.canvas.viewport.scale;
       const cy = (el.clientHeight / 2 - this.$refs.canvas.viewport.offsetY) / this.$refs.canvas.viewport.scale;
       this.$refs.canvas.addCommentNode(cx - 90, cy - 50);
+    },
+    onAddMove(move) {
+      if (!this.$refs.canvas) return;
+      this.$refs.canvas.addMoveNodeAtCenter(move);
     },
     onAddInput(input) {
       if (!this.$refs.canvas) return;
@@ -1000,6 +1028,10 @@ export default {
 .toast-fade-enter,
 .toast-fade-leave-to { opacity: 0; }
 
+.gp-panel-toggle {
+  display: none;
+}
+
 /* ── Phones ──────────────────────────────────────────────────────────────── */
 /* Three rows: game + name, characters, then the buttons. */
 @media (max-width: 819px) {
@@ -1074,6 +1106,29 @@ export default {
 
   .gp-save-btn {
     padding: 0 10px;
+  }
+
+  .gp-sidebar--closed {
+    display: none;
+  }
+
+  .gp-panel-toggle {
+    position: absolute;
+    top: 8px;
+    left: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 32px;
+    height: 44px;
+    padding: 0;
+    background: #1c1c24;
+    border: 1px solid #2e2e3a;
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+    color: #3eb489;
   }
 }
 </style>

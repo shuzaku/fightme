@@ -11,6 +11,8 @@
       @mousemove="onStageMouseMove"
       @mouseup="onStageMouseUp"
       @wheel="onWheel"
+      @tap="onStageTap"
+      @dragend="onStageDragEnd"
     >
       <v-layer ref="edgeLayer">
         <!-- Committed edges -->
@@ -46,7 +48,7 @@
             :config="nodeGroupConfig(node)"
             @dragend="onNodeDragEnd($event, node)"
             @click="onNodeClick(node)"
-            @tap="onNodeClick(node)"
+            @tap="onNodeTap(node)"
             @dblclick="startEditComment(node)"
             @dbltap="startEditComment(node)"
             @mouseenter="onNodeMouseEnter(node)"
@@ -54,12 +56,12 @@
           >
             <v-rect :config="commentRectConfig(node)" />
             <v-text :config="commentTextConfig(node)" />
-            <template v-if="hoveredNodeId === node.id && mode === 'select'">
-              <v-group :config="deleteButtonGroupConfig(node)" @click="deleteNode(node)">
-                <v-circle :config="deleteCircleConfig()" />
-                <v-text :config="deleteIconConfig()" />
+            <template v-if="showNodeButtons(node)">
+              <v-group :config="deleteButtonGroupConfig(node)" @click="deleteNode(node)" @tap="onDeleteTap($event, node)">
+                <v-circle :config="deleteCircleConfig(node)" />
+                <v-text :config="deleteIconConfig(node)" />
               </v-group>
-              <v-circle :config="colorButtonConfig(node)" @click="openNodeColorPicker($event, node)" />
+              <v-circle :config="colorButtonConfig(node)" @click="openNodeColorPicker($event, node)" @tap="onColorTap($event, node)" />
             </template>
             <v-rect v-if="connectingFrom === node.id" :config="connectingRingConfig(node)" />
             <v-circle
@@ -75,19 +77,19 @@
             :config="nodeGroupConfig(node)"
             @dragend="onNodeDragEnd($event, node)"
             @click="onNodeClick(node)"
-            @tap="onNodeClick(node)"
+            @tap="onNodeTap(node)"
             @mouseenter="onNodeMouseEnter(node)"
             @mouseleave="onNodeMouseLeave(node)"
           >
             <v-rect :config="inputRectConfig(node)" />
             <v-image v-if="nodeImages[node.id]" :key="'input-img-' + node.id + '-' + (nodeMediaKeys[node.id] || 0)" :config="inputImageConfig(node)" />
             <v-text v-else :config="inputTextConfig(node)" />
-            <template v-if="hoveredNodeId === node.id && mode === 'select'">
-              <v-group :config="deleteButtonGroupConfig(node)" @click="deleteNode(node)">
-                <v-circle :config="deleteCircleConfig()" />
-                <v-text :config="deleteIconConfig()" />
+            <template v-if="showNodeButtons(node)">
+              <v-group :config="deleteButtonGroupConfig(node)" @click="deleteNode(node)" @tap="onDeleteTap($event, node)">
+                <v-circle :config="deleteCircleConfig(node)" />
+                <v-text :config="deleteIconConfig(node)" />
               </v-group>
-              <v-circle :config="colorButtonConfig(node)" @click="openNodeColorPicker($event, node)" />
+              <v-circle :config="colorButtonConfig(node)" @click="openNodeColorPicker($event, node)" @tap="onColorTap($event, node)" />
             </template>
             <v-rect v-if="connectingFrom === node.id" :config="connectingRingConfig(node)" />
             <v-circle
@@ -103,7 +105,7 @@
             :config="nodeGroupConfig(node)"
             @dragend="onNodeDragEnd($event, node)"
             @click="onNodeClick(node)"
-            @tap="onNodeClick(node)"
+            @tap="onNodeTap(node)"
             @mouseenter="onNodeMouseEnter(node)"
             @mouseleave="onNodeMouseLeave(node)"
           >
@@ -111,12 +113,12 @@
             <v-image v-if="nodeImages[node.id]" :key="'move-img-' + node.id + '-' + (nodeMediaKeys[node.id] || 0)" :config="nodeImageConfig(node)" />
             <v-rect v-else :config="nodePlaceholderRectConfig(node)" />
             <v-text :config="nodeLabelConfig(node)" />
-            <template v-if="hoveredNodeId === node.id && mode === 'select'">
-              <v-group :config="deleteButtonGroupConfig(node)" @click="deleteNode(node)">
-                <v-circle :config="deleteCircleConfig()" />
-                <v-text :config="deleteIconConfig()" />
+            <template v-if="showNodeButtons(node)">
+              <v-group :config="deleteButtonGroupConfig(node)" @click="deleteNode(node)" @tap="onDeleteTap($event, node)">
+                <v-circle :config="deleteCircleConfig(node)" />
+                <v-text :config="deleteIconConfig(node)" />
               </v-group>
-              <v-circle :config="colorButtonConfig(node)" @click="openNodeColorPicker($event, node)" />
+              <v-circle :config="colorButtonConfig(node)" @click="openNodeColorPicker($event, node)" @tap="onColorTap($event, node)" />
             </template>
             <v-rect v-if="connectingFrom === node.id" :config="connectingRingConfig(node)" />
             <v-circle
@@ -296,6 +298,7 @@ export default {
       nodeMediaKeys: {}, // nodeId → version key to force v-image refresh
       videoAnims: {}, // nodeId → Konva.Animation
       hoveredNodeId: null,
+      tappedNodeId: null, // touch has no hover, so a tap shows the card's buttons
       selectedEdge: null,
       editingComment: null, // { node, text } while editing
       // connection in progress
@@ -418,11 +421,13 @@ export default {
   },
   mounted() {
     this.measureStage();
-    window.addEventListener('resize', this.measureStage);
+    // Also catches the side panel opening and the toolbar wrapping.
+    this.sizeObserver = new ResizeObserver(this.measureStage);
+    this.sizeObserver.observe(this.$el);
     this.loadImages();
   },
   beforeDestroy() {
-    window.removeEventListener('resize', this.measureStage);
+    this.sizeObserver.disconnect();
     Object.values(this.videoAnims).forEach((anim) => anim.stop());
     Object.values(this.nodeImages).forEach((el) => {
       pauseVideo(el);
@@ -572,16 +577,24 @@ export default {
         verticalAlign: 'middle',
       };
     },
+    showNodeButtons(node) {
+      return this.mode === 'select' &&
+        (this.hoveredNodeId === node.id || this.tappedNodeId === node.id);
+    },
+    // Tapped cards get bigger buttons, kept off the card itself so a
+    // double-tap on the card can't hit them.
     deleteButtonGroupConfig(node) {
       const size = getNodeSize(node);
+      if (this.tappedNodeId === node.id) return { x: size.w - 14, y: -16 };
       return { x: size.w - 14, y: -6 };
     },
     colorButtonConfig(node) {
       const size = getNodeSize(node);
+      const tapped = this.tappedNodeId === node.id;
       return {
-        x: 8,
-        y: size.h - 10,
-        radius: 6,
+        x: tapped ? 14 : 8,
+        y: tapped ? size.h + 16 : size.h - 10,
+        radius: tapped ? 14 : 6,
         fill: node.color || ACCENT,
         stroke: '#fff',
         strokeWidth: 1,
@@ -590,10 +603,13 @@ export default {
         shadowOpacity: 0.4,
       };
     },
-    deleteCircleConfig() {
-      return { x: 0, y: 0, radius: 8, fill: '#e55', strokeWidth: 0 };
+    deleteCircleConfig(node) {
+      return { x: 0, y: 0, radius: this.tappedNodeId === node.id ? 14 : 8, fill: '#e55', strokeWidth: 0 };
     },
-    deleteIconConfig() {
+    deleteIconConfig(node) {
+      if (this.tappedNodeId === node.id) {
+        return { x: -6, y: -10, text: '×', fontSize: 20, fill: '#fff', fontStyle: 'bold' };
+      }
       return { x: -4, y: -5, text: '×', fontSize: 12, fill: '#fff', fontStyle: 'bold' };
     },
     connectHandleConfig(node) {
@@ -756,6 +772,32 @@ export default {
         }
       }
     },
+    onNodeTap(node) {
+      this.tappedNodeId = node.id;
+      this.onNodeClick(node);
+    },
+    onDeleteTap(event, node) {
+      event.cancelBubble = true;
+      this.tappedNodeId = null;
+      this.deleteNode(node);
+    },
+    onColorTap(event, node) {
+      event.cancelBubble = true;
+      this.openNodeColorPicker(event, node);
+    },
+    onStageTap(event) {
+      if (event.target !== event.target.getStage()) return;
+      this.tappedNodeId = null;
+      if (this.mode === 'select') this.selectedEdge = null;
+    },
+    onStageDragEnd(event) {
+      // Card drags bubble up to here as well.
+      const stage = event.target;
+      if (stage !== stage.getStage()) return;
+      this.viewport.offsetX = stage.x();
+      this.viewport.offsetY = stage.y();
+      this.emitChange();
+    },
     onNodeMouseEnter(node) {
       this.hoveredNodeId = node.id;
       document.body.style.cursor = this.mode === 'connect' ? 'crosshair' : 'pointer';
@@ -853,10 +895,25 @@ export default {
       this.emitChange();
     },
     addInputNodeAtCenter(input) {
+      const spot = this.freeSpotAtCenter(INPUT_W, INPUT_H);
+      this.addInputNode({ input, x: spot.x + INPUT_W / 2, y: spot.y + INPUT_H / 2 });
+    },
+    addMoveNodeAtCenter(move) {
+      this.addNode({ move, ...this.freeSpotAtCenter(NODE_W, NODE_H) });
+    },
+    // Top-left for a card in the middle of the view, stepped down and right
+    // past any card already there so new ones don't hide each other.
+    freeSpotAtCenter(width, height) {
       const el = this.$el;
-      const cx = (el.clientWidth / 2 - this.viewport.offsetX) / this.viewport.scale;
-      const cy = (el.clientHeight / 2 - this.viewport.offsetY) / this.viewport.scale;
-      this.addInputNode({ input, x: cx, y: cy });
+      const { scale, offsetX, offsetY } = this.viewport;
+      let x = Math.round((el.clientWidth / 2 - offsetX) / scale - width / 2);
+      let y = Math.round((el.clientHeight / 2 - offsetY) / scale - height / 2);
+      const isTaken = (n) => Math.abs(n.x - x) < 12 && Math.abs(n.y - y) < 12;
+      while (this.nodes.some(isTaken)) {
+        x += 24;
+        y += 24;
+      }
+      return { x, y };
     },
     addCommentNode(x, y) {
       const node = {
@@ -930,6 +987,7 @@ export default {
     },
     selectEdge(edge) {
       this.selectedEdge = edge;
+      this.tappedNodeId = null;
     },
     deleteEdge(edge) {
       this.edges = this.edges.filter((e) => e.id !== edge.id);
@@ -942,12 +1000,15 @@ export default {
     openNodeColorPicker(evt, node) {
       // Get screen coords from the Konva event
       const nativeEvt = evt.evt || evt;
+      const touch = nativeEvt.changedTouches && nativeEvt.changedTouches[0];
+      const point = touch || nativeEvt;
       this.colorPicker = {
         visible: true,
         target: { type: 'node', item: node },
         current: node.color || null,
-        screenX: nativeEvt.clientX - 10,
-        screenY: nativeEvt.clientY + 14,
+        // Keep the palette (about 144 x 100) on screen.
+        screenX: Math.max(8, Math.min(point.clientX - 10, window.innerWidth - 152)),
+        screenY: Math.min(point.clientY + 14, window.innerHeight - 108),
       };
       this._bindColorPickerClose();
     },
@@ -978,9 +1039,13 @@ export default {
         if (this.$refs.colorPalette && !this.$refs.colorPalette.contains(e.target)) {
           this.closeColorPicker();
           document.removeEventListener('mousedown', close);
+          document.removeEventListener('touchstart', close);
         }
       };
-      this.$nextTick(() => document.addEventListener('mousedown', close));
+      this.$nextTick(() => {
+        document.addEventListener('mousedown', close);
+        document.addEventListener('touchstart', close);
+      });
     },
     applyArrowType(type) {
       if (!this.selectedEdge) return;

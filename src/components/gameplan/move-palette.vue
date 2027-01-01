@@ -8,14 +8,20 @@
       <p v-if="!characterId" class="palette-hint">Select a character to see their moves.</p>
       <p v-else class="palette-hint">Moves are scraped from the character's wiki page. Run the scraper to populate them.</p>
     </div>
-    <div v-else class="palette-grid">
+    <template v-else>
+    <p class="palette-hint palette-add-hint">Tap or drag a move to add it.</p>
+    <div class="palette-grid">
       <div
         v-for="move in filteredMoves"
         :key="move._id"
         class="palette-item"
         draggable="true"
+        role="button"
+        tabindex="0"
         :title="move.MoveName"
         @dragstart="onDragStart($event, move)"
+        @click="addMove(move)"
+        @keydown.enter="addMove(move)"
       >
         <div class="palette-img-wrap">
           <move-media v-if="move.ImageUrl" :src="move.ImageUrl" :alt="move.MoveName" />
@@ -26,6 +32,7 @@
         <span class="palette-name">{{ move.MoveName }}</span>
       </div>
     </div>
+    </template>
   </div>
 </template>
 
@@ -77,8 +84,14 @@ export default {
         this.loading = false;
       }
     },
+    buildPayload(move) {
+      return { ...move, _player: this.player };
+    },
+    addMove(move) {
+      this.$emit('add-move', this.buildPayload(move));
+    },
     onDragStart(event, move) {
-      event.dataTransfer.setData('application/json', JSON.stringify({ ...move, _player: this.player }));
+      event.dataTransfer.setData('application/json', JSON.stringify(this.buildPayload(move)));
       event.dataTransfer.effectAllowed = 'copy';
     },
   },
@@ -104,6 +117,11 @@ export default {
   margin-top: 6px;
   color: #666;
   font-size: 11px;
+}
+
+.palette-add-hint {
+  margin: 0 0 8px;
+  text-align: center;
 }
 
 .palette-grid {
