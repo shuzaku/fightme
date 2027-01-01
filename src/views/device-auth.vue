@@ -145,7 +145,7 @@
 import firebase from 'firebase/app';
 import 'firebase/auth';
 
-const API_BASE = process.env.VUE_APP_API_URL || 'https://fightmeserver.fly.dev';
+const API_BASE = import.meta.env.VUE_APP_API_URL || 'https://fightmeserver.fly.dev';
 
 export default {
     name: 'DeviceAuth',

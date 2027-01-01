@@ -1,4 +1,11 @@
 import Vue from 'vue';
+
+// Library styles load before the site's own, which override them.
+import vuetify from '@/plugins/vuetify' // path to vuetify export
+import 'quill/dist/quill.core.css' // import styles
+import 'quill/dist/quill.snow.css' // for snow theme
+import 'quill/dist/quill.bubble.css' // for bubble theme
+
 import App from './App.vue';
 import VueRouter from 'vue-router';
 
@@ -6,7 +13,6 @@ import routes from './routes.js';
 import VueWaypoint from 'vue-waypoint'
 import Multiselect from 'vue-multiselect'
 import VueYouTubeEmbed from 'vue-youtube-embed'
-import vuetify from '@/plugins/vuetify' // path to vuetify export
 import VueClipboard from 'vue-clipboard2'
 import axios from 'axios'
 import VueAxios from 'vue-axios'
@@ -29,9 +35,6 @@ import VTooltip from 'v-tooltip'
 import VueQuillEditor from 'vue-quill-editor'
 import VueGtag from "vue-gtag";
 
-import 'quill/dist/quill.core.css' // import styles
-import 'quill/dist/quill.snow.css' // for snow theme
-import 'quill/dist/quill.bubble.css' // for bubble theme
 
 library.add(faTwitter,faDiscord,faTiktok,faYoutube,faInstagram,faTwitch,faBars)
 

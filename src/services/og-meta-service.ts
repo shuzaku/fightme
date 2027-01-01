@@ -1,6 +1,6 @@
 import { resolveApiBaseURL } from '@/services/Api';
 
-// `process.env.VUE_APP_API_URL` is baked in at build time and the repo's
+// `import.meta.env.VUE_APP_API_URL` is baked in at build time and the repo's
 // .env points at localhost, which would leak `http://localhost/api/og/...`
 // URLs into production share previews. resolveApiBaseURL() rewrites those
 // to the live origin when running on fighters-edge.com.

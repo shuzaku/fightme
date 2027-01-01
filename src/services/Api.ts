@@ -6,12 +6,12 @@ import 'firebase/auth'
  * Resolves the API base URL to use for requests.
  * Exported so non-axios callers (e.g. `<video src>` builders that need an
  * absolute URL) can pick up the same fallback logic instead of reading
- * `process.env.VUE_APP_API_URL` directly — that value is baked in at build
+ * `import.meta.env.VUE_APP_API_URL` directly — that value is baked in at build
  * time and is `http://localhost:...` in the repo's `.env`, which would
  * otherwise leak into production bundles.
  */
 export function resolveApiBaseURL(): string {
-    const envUrl = process.env.VUE_APP_API_URL
+    const envUrl = import.meta.env.VUE_APP_API_URL
     const host = typeof window !== 'undefined' ? window.location.hostname : ''
 
     const isLiveSite =

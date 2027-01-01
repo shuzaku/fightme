@@ -15,9 +15,9 @@ npm run serve
 npm run build
 ```
 
-### Run your tests
+### Check types
 ```
-npm run test
+npm run type-check
 ```
 
 ### Lints and fixes files
@@ -26,5 +26,5 @@ npm run lint
 ```
 
 ### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+The site is built with Vite: see `vite.config.mjs` and the [Vite docs](https://vite.dev/config/).
 #fightme

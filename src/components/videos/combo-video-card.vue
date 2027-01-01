@@ -459,7 +459,7 @@ export default {
                     console.log('[twitter-video] response:', tvResponse.data);
                     if (tvResponse.data.videoUrl) {
                         // Use resolveApiBaseURL() so we pick the right host
-                        // at runtime — `process.env.VUE_APP_API_URL` is baked
+                        // at runtime — `import.meta.env.VUE_APP_API_URL` is baked
                         // in at build time and points at localhost in the
                         // repo's .env, which leaks into production bundles.
                         this.twitterVideoUrl =
