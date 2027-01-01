@@ -46,6 +46,7 @@
 
 <script>
 import NotesService from '@/services/notes-service';
+import { cleanOwnNoteHtml } from '@/utils/clean-note-html';
 import CharacterMatchupNote from '@/components/note/character-matchup-note';
 import CharacterNote from '@/components/note/character-note';
 import PlayerNote from '@/components/note/player-note';
@@ -110,7 +111,7 @@ export default {
                     type: note.Type,
                     target1: note.Target1,
                     target2: note.Target2,
-                    content: note.Content,
+                    content: cleanOwnNoteHtml(note.Content),
                     authorId: note.AuthorId,
                     heading: note.Heading,
                     gameId: note.GameId,

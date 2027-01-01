@@ -30,3 +30,22 @@ export function cleanNoteHtml(html) {
         ALLOWED_URI_REGEXP: /^(?:https?:|mailto:)/i,
     });
 }
+
+// A user's own notes keep everything the full editor can add (colours, alignment,
+// images, videos) but nothing that can run. Hooks belong to one purifier, so
+// this needs its own.
+const ownNotePurifier = DOMPurify(window);
+const VIDEO_EMBED = /^https:\/\/(?:www\.youtube(?:-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/)/i;
+
+ownNotePurifier.addHook('uponSanitizeElement', (node, { tagName }) => {
+    if (tagName === 'iframe' && !VIDEO_EMBED.test(node.getAttribute('src') || '')) node.remove();
+});
+
+export function cleanOwnNoteHtml(html) {
+    return ownNotePurifier.sanitize(typeof html === 'string' ? html : '', {
+        USE_PROFILES: { html: true },
+        ADD_TAGS: ['iframe'],
+        ADD_ATTR: ['target', 'allowfullscreen', 'frameborder'],
+        FORBID_TAGS: ['style', 'form'],
+    });
+}

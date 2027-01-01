@@ -91,6 +91,7 @@ import GameSearch from '@/components/games/game-search';
 import CharacterSearch from '@/components/character/character-search';
 import PlayerSearch from '@/components/players/player-search';
 import NotesService from '@/services/notes-service';
+import { cleanOwnNoteHtml } from '@/utils/clean-note-html';
 import Loading from '@/components/common/loading';
 import { eventbus } from '@/main';
 
@@ -169,7 +170,7 @@ export default {
 
         hydrateNotes(note) {
             this.note.selectedType = note.Type;
-            this.note.noteContent = note.Content;
+            this.note.noteContent = cleanOwnNoteHtml(note.Content);
             this.note.selectedGameId = note.GameId;
             this.note.heading = note.Heading;
 
