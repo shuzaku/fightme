@@ -518,7 +518,8 @@ export default {
   background: #13131b;
   color: #fff;
   overflow: hidden;
-  padding-top: 140px;
+  /* Clear the two fixed bars; the follows bar's height is set in follows.vue */
+  padding-top: calc(var(--app-top-bar-height, 84px) + var(--app-follows-height, 56px));
 }
 
 /* ── Toolbar ──────────────────────────────────────────────────────────────── */

@@ -66,6 +66,8 @@ export default {
 
     beforeDestroy() {
         eventbus.$off('account:update', this.getFollows);
+        this.heightObserver.disconnect();
+        document.documentElement.style.removeProperty('--app-follows-height');
     },
 
     mounted() {
@@ -75,9 +77,21 @@ export default {
             this.getDefaultFollows();
         }
         this.isOpen = this.initialOpen;
+
+        this.heightObserver = new ResizeObserver(this.publishHeight);
+        this.heightObserver.observe(this.$el);
     },
 
     methods: {
+        // The bar is taller when logged out (guest line) and on some screen
+        // sizes, so pages that sit right under it read its height from here.
+        publishHeight() {
+            document.documentElement.style.setProperty(
+                '--app-follows-height',
+                `${this.$el.offsetHeight}px`
+            );
+        },
+
         getFollows(response) {
             this.follows = [];
             var account = response || this.account;

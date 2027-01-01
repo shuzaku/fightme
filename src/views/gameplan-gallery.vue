@@ -110,7 +110,7 @@ export default {
 .gameplan-gallery-view {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 140px 20px;
+  padding: calc(var(--app-top-bar-height, 84px) + var(--app-follows-height, 56px) + 20px) 20px 140px;
   color: #fff;
 }
 
