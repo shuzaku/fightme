@@ -119,3 +119,17 @@ test('tournaments can be filtered by tier', async ({ page }) => {
     await search;
     await expect(page.locator('#tier-filter-anchor .v-chip')).toContainText('Tier 2');
 });
+
+for (const [status, message] of [
+    [404, 'This tweet is no longer available'],
+    [500, "This video couldn't be loaded"],
+] as const) {
+    test(`a tweet video that answers ${status} says so instead of loading forever`, async ({ page }) => {
+        const tweet = { ...combo, VideoType: 'twitter', Url: '123' };
+        await page.route('**/comboClip/*', (route) => route.fulfill({ json: { comboClip: [tweet] } }));
+        await page.route('**/twitter-video?*', (route) => route.fulfill({ status, json: {} }));
+        await page.goto(`/combo/${combo._id}`);
+        await expect(page.getByText(message)).toBeVisible();
+        await page.screenshot({ path: test.info().outputPath('tweet.png') });
+    });
+}

@@ -48,7 +48,8 @@
                 ></video>
 
                 <div v-else-if="video.combo.videoType === 'twitter' && !twitterVideoUrl" class="twitter-loading">
-                    <loading></loading>
+                    <p v-if="twitterError" class="twitter-error">{{ twitterError }}</p>
+                    <loading v-else></loading>
                 </div>
 
                 <video v-else ref="videoRef" controls muted
@@ -326,6 +327,7 @@ export default {
             isPlaying: false,
             _timerId: null,
             twitterVideoUrl: null,
+            twitterError: null,
             twitterPosterUrl: null,
             twitterText: null,
             twitterAuthor: null,
@@ -474,7 +476,12 @@ export default {
                         this.twitterAuthorHandle = tvResponse.data.authorHandle || null;
                     }
                 } catch (e) {
-                    console.error('Failed to fetch Twitter video URL', e);
+                    // 404 means the tweet, or the video in it, is gone.
+                    this.twitterError =
+                        e.response && e.response.status === 404
+                            ? 'This tweet is no longer available'
+                            : "This video couldn't be loaded";
+                    console.warn('Failed to fetch Twitter video URL', e);
                 }
             }
 
@@ -1220,6 +1227,19 @@ export default {
     height: 100%;
     object-fit: cover;
     display: block;
+}
+
+.combo-video-card .combo-card .twitter-error {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 16px;
+    color: #fff;
+    font-size: 14px;
+    text-align: center;
 }
 
 .combo-video-card .combo-card .tweet-message {
