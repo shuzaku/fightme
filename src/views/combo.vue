@@ -16,6 +16,7 @@
                     }"
                     :comboClipId="video.comboClipId"
                     :account="account"
+                    :favoriteVideos="account ? account.favoriteVideos : null"
                     @video:delete="$router.push('/combos')"
                 />
             </div>

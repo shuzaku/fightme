@@ -4,9 +4,9 @@
         <div class="players-container">
             <h3>Players</h3>
             <player-search @update:player="addPlayerToMontage($event)" />
-            <div v-if="montage.players.length" class="montage-tags">
+            <div v-if="draft.players.length" class="montage-tags">
                 <span
-                    v-for="playerId in montage.players"
+                    v-for="playerId in draft.players"
                     :key="playerId"
                     class="montage-tag"
                 >
@@ -34,6 +34,12 @@
 import CharacterSearch from '@/components/character/character-search';
 import PlayerSearch from '@/components/players/player-search';
 
+const copy = ({ type, players, characters }) => ({
+    type,
+    players: [...(players || [])],
+    characters: [...(characters || [])],
+});
+
 export default {
     name: 'MontageVideoSettings',
 
@@ -60,44 +66,49 @@ export default {
     data() {
         return {
             playerNames: {},
+            // Edited here and sent up whole, so several changes before the
+            // parent re-renders can't overwrite each other.
+            draft: copy(this.montage),
         };
     },
 
     computed: {
         montageCharacterIds() {
-            return (this.montage.characters || []).map((c) => c.id).filter(Boolean);
+            return this.draft.characters.map((c) => c.id).filter(Boolean);
+        },
+    },
+
+    watch: {
+        montage(montage) {
+            this.draft = copy(montage);
         },
     },
 
     methods: {
-        emitUpdate() {
-            this.$emit('update:montage', {
-                type: this.montage.type,
-                players: [...this.montage.players],
-                characters: [...this.montage.characters],
-            });
+        emitUpdate(changes) {
+            Object.assign(this.draft, changes);
+            this.$emit('update:montage', copy(this.draft));
         },
 
         addPlayerToMontage(player) {
             if (!player || !player.id) return;
             this.playerNames[player.id] = player.playerName || player.name || 'Player';
-            if (!this.montage.players.includes(player.id)) {
-                this.montage.players.push(player.id);
+            if (!this.draft.players.includes(player.id)) {
+                this.emitUpdate({ players: [...this.draft.players, player.id] });
             }
-            this.emitUpdate();
         },
 
         removePlayer(playerId) {
-            this.montage.players = this.montage.players.filter((id) => id !== playerId);
-            this.emitUpdate();
+            this.emitUpdate({ players: this.draft.players.filter((id) => id !== playerId) });
         },
 
         setMontageCharacters(characters) {
             const list = Array.isArray(characters) ? characters : characters ? [characters] : [];
-            this.montage.characters = list
-                .filter((c) => c && c.id)
-                .map((c) => ({ id: c.id, name: c.name }));
-            this.emitUpdate();
+            this.emitUpdate({
+                characters: list
+                    .filter((c) => c && c.id)
+                    .map((c) => ({ id: c.id, name: c.name })),
+            });
         },
 
         playerLabel(playerId) {

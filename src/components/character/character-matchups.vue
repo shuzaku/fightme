@@ -15,7 +15,6 @@
 
 <script>
 import CharacterMatchupService from '@/services/character-matchup-service';
-import CharactersService from '@/services/characters-service';
 import { isNearDocumentBottom } from '@/utils/is-near-document-bottom';
 
 import MatchVideoCard from '@/components/videos/match-video-card';
@@ -33,6 +32,11 @@ export default {
     props: {
         account: {
             type: Object,
+            default: null,
+        },
+
+        characterId: {
+            type: String,
             default: null,
         },
 
@@ -59,18 +63,12 @@ export default {
         skip: function () {
             return this.videos.length;
         },
-
-        characterId: function () {
-            return this.$route.params.id;
-        },
     },
 
     watch: {
-        character2Id: function () {
-            this.videos = [];
-            this.isLast = false;
-            this.queryVideos();
-        },
+        character2Id: 'refreshQuery',
+        // Can load after the opponent is known.
+        characterId: 'refreshQuery',
     },
 
     mounted() {
@@ -96,10 +94,10 @@ export default {
             this.queryVideos();
         },
 
-        refreshQuery(newQuery) {
+        refreshQuery() {
             this.videos = [];
             this.isLast = false;
-            this.queryVideos(newQuery);
+            this.queryVideos();
         },
 
         filterQuery(filter) {
@@ -110,7 +108,7 @@ export default {
         },
 
         async queryVideos() {
-            if (!this.character2Id || !this.character2Id.length) {
+            if (!this.characterId || !this.character2Id || !this.character2Id.length) {
                 return;
             }
             if (this.isLast || this.loading) {
@@ -126,11 +124,6 @@ export default {
                     },
                 ];
 
-                if (this.character1Slug && this.character2Slug) {
-                    searchQuery[0].characters.character1 = this.character1Slug.toUpperCase();
-                    searchQuery[0].characters.character2 = this.character2Slug.toUpperCase();
-                }
-
                 var queryParameter = {
                     skip: this.skip,
                     sort: this.sort,
@@ -138,14 +131,7 @@ export default {
                     searchQuery: searchQuery,
                 };
 
-                var response = null;
-
-                if (this.character1Slug && this.character2Slug) {
-                    response = await CharacterMatchupService.querySlugMatchup(queryParameter);
-                    this.getCharacterId();
-                } else {
-                    response = await CharacterMatchupService.queryMatchup(queryParameter);
-                }
+                var response = await CharacterMatchupService.queryMatchup(queryParameter);
 
                 if (!response.data.matches || response.data.matches.length === 0) {
                     this.isLast = true;
@@ -173,32 +159,6 @@ export default {
             if (this.videos.length > 0) {
                 this.videos[0].isFirst = true;
             }
-        },
-
-        async getCharacterId() {
-            var searchQuery = [
-                {
-                    queryName: 'Slug',
-                    queryValue: this.character1Slug.toUpperCase(),
-                },
-                {
-                    queryName: 'Slug',
-                    queryValue: this.character2Slug.toUpperCase(),
-                },
-            ];
-
-            var queryParameter = {
-                searchQuery: searchQuery,
-            };
-
-            var response = await CharactersService.queryCharacters(queryParameter);
-            var characters = response.data.characters;
-            this.character1Id = characters.filter(
-                (c) => c.Slug === this.character1Slug.toUpperCase()
-            )[0]._id;
-            this.character2Id = characters.filter(
-                (c) => c.Slug === this.character2Slug.toUpperCase()
-            )[0]._id;
         },
 
         onWaypoint({ el, going, direction }) {

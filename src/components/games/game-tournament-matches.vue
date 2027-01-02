@@ -9,6 +9,7 @@
                     v-model="video.isPlaying"
                     :matchId="video.matchId"
                     :account="account"
+                    :favoriteVideos="account ? account.favoriteVideos : null"
                 />
                 <!-- normal: show full tournament card -->
                 <tournament-match-video-card

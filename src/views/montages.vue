@@ -12,6 +12,7 @@
                     v-model="video.isPlaying"
                     :montageId="video.montageId"
                     :account="account"
+                    :favoriteVideos="account ? account.favoriteVideos : null"
                     @video:delete="refreshDelete()"
                 />
             </div>

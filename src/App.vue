@@ -32,6 +32,7 @@ import Modal from '@/components/common/modal';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from '@/services/firebase';
 import AccountsService from '@/services/accounts-service';
+import { readFavorites, writeFavorites } from '@/utils/favorites';
 import moment from 'moment';
 import TopBar from '@/components/common/top-bar';
 import MoreInfoPanel from '@/components/common/more-info-panel';
@@ -84,11 +85,9 @@ export default {
             account: null,
             isLoading: true,
             showMobileMenu: false,
-            request: { FavoriteVideos: null },
-            followedPlayers: [],
-            followedGames: [],
-            followedCharacters: [],
-            collections: [],
+            // Saves sent so far, and the one still going.
+            saveCount: 0,
+            lastSave: Promise.resolve(),
         };
     },
 
@@ -110,6 +109,7 @@ export default {
         eventbus.$on('character:follow', this.followCharacter);
         eventbus.$on('character:unfollow', this.unfollowCharacter);
         eventbus.$on('video:unfavorite', this.removeFavoriteVideo);
+        eventbus.$on('collection:created', this.addCollection);
         eventbus.$on('account:logout', this.logout);
         eventbus.$on('account:loggedOut', this.resetAccount);
         eventbus.$on('account:loggedIn', this.getPersistantUser);
@@ -129,6 +129,7 @@ export default {
         eventbus.$off('character:follow', this.followCharacter);
         eventbus.$off('character:unfollow', this.unfollowCharacter);
         eventbus.$off('video:unfavorite', this.removeFavoriteVideo);
+        eventbus.$off('collection:created', this.addCollection);
         eventbus.$off('account:logout', this.logout);
         eventbus.$off('account:loggedOut', this.resetAccount);
         eventbus.$off('account:loggedIn', this.getPersistantUser);
@@ -181,10 +182,15 @@ export default {
             // eventbus.$emit('screen-size:update', this.screenWidth);
         },
 
-        async fetchAccount(user) {
-            this.isLoading = true;
+        // In the background the page stays as it is instead of being redrawn.
+        async fetchAccount(user, { background = false } = {}) {
+            if (!background) this.isLoading = true;
+            const saveCount = this.saveCount;
             if (user.emailVerified) {
                 const response = await AccountsService.getAccount({ id: user.uid });
+                // Logged out meanwhile, or changed again: that save reloads the account itself.
+                if (background && (!this.account || !this.account.id)) return;
+                if (background && saveCount !== this.saveCount) return;
                 if (response.data.account[0]) {
                     this.account = {
                         id: response.data.account[0]._id,
@@ -192,14 +198,7 @@ export default {
                         displayName: response.data.account[0].DisplayName,
                         email: response.data.account[0].Email,
                         emailVerified: response.data.account[0].IsEmailVerified,
-                        favoriteVideos: response.data.account[0].FavoriteVideos
-                            ? response.data.account[0].FavoriteVideos.map((video) => {
-                                  return {
-                                      contentType: video.ContentType,
-                                      id: video.Id,
-                                  };
-                              })
-                            : [],
+                        favoriteVideos: readFavorites(response.data.account[0].FavoriteVideos),
                         followedPlayers:
                             response.data.account[0].FollowedPlayersDetails.map((player) => {
                                 return {
@@ -297,7 +296,7 @@ export default {
         refetchCurrentAccount() {
             const user = auth.currentUser;
             if (user) {
-                this.fetchAccount(user);
+                this.fetchAccount(user, { background: true });
             }
         },
 
@@ -313,199 +312,82 @@ export default {
             this.$router.push('/');
         },
 
-        getRequest() {
-            this.request = {
-                id: this.account.id,
-                FavoriteVideos: this.account.favoriteVideos,
-                Collections: this.mapCollections(),
-                FollowedPlayers: this.mapPlayers(),
-                FollowedGames: this.mapGames(),
-                FollowedCharacters: this.mapCharacters(),
+        addFavoriteVideo({ contentType, id }) {
+            trackMatchSaved({ content_type: contentType, video_id: id });
+            this.changeList('favoriteVideos', id, { contentType, id });
+        },
+
+        removeFavoriteVideo({ id }) {
+            this.changeList('favoriteVideos', id);
+        },
+
+        followPlayer(id) {
+            this.changeList('followedPlayers', id, { id, addedDate: moment().format() });
+        },
+
+        unfollowPlayer(id) {
+            this.changeList('followedPlayers', id);
+        },
+
+        followCharacter(id) {
+            this.changeList('followedCharacters', id, { id, addedDate: moment().format() });
+        },
+
+        unfollowCharacter(id) {
+            this.changeList('followedCharacters', id);
+        },
+
+        followGame(id) {
+            this.changeList('followedGames', id, { id, addedDate: moment().format() });
+        },
+
+        unfollowGame(id) {
+            this.changeList('followedGames', id);
+        },
+
+        // Adds `entry` to one of the account's lists, or takes `id` out without one.
+        changeList(list, id, entry) {
+            // Saving a list that hasn't loaded would wipe it.
+            if (!this.account || !this.account[list]) return;
+            const others = this.account[list].filter((other) => other.id !== id);
+            this.account[list] = entry ? [...others, entry] : others;
+            this.saveAccount();
+        },
+
+        addCollection(collection) {
+            this.account.collections = [...(this.account.collections || []), collection];
+        },
+
+        // The server keeps any list that is left out.
+        accountRequest() {
+            const { id, favoriteVideos, followedPlayers, followedGames, followedCharacters, collections } =
+                this.account;
+            const follows = (list, idField) =>
+                list && list.map((entry) => ({ [idField]: entry.id, AddedDate: entry.addedDate }));
+            return {
+                id,
+                FavoriteVideos: favoriteVideos && writeFavorites(favoriteVideos),
+                Collections: collections && collections.map((entry) => entry.id || entry._id),
+                FollowedPlayers: follows(followedPlayers, 'PlayerId'),
+                FollowedGames: follows(followedGames, 'GameId'),
+                FollowedCharacters: follows(followedCharacters, 'CharacterId'),
             };
         },
 
-        addFavoriteVideo(video) {
-            var targetId = null;
-
-            if (video.contentType === 'Combo') {
-                targetId = video.combo.id;
-            } else {
-                targetId = video.id;
-            }
-
-            trackMatchSaved({ content_type: video.contentType, video_id: targetId });
-
-            var favoriteVideos = this.createFavoriteVideoRequest(targetId, video);
-            this.account.favoriteVideos = favoriteVideos;
-            this.cloneFollowed();
-            this.patchAccount();
-        },
-
-        followPlayer(playerId) {
-            this.cloneFollowed();
-            var newFollowPlayer = { id: playerId, addedDate: moment().format() };
-
-            if (this.followedPlayers.length == 0) {
-                this.followedPlayers = [newFollowPlayer];
-            } else {
-                this.followedPlayers.push(newFollowPlayer);
-            }
-
-            this.patchAccount();
-        },
-
-        followCharacter(characterId) {
-            this.cloneFollowed();
-            var newFollowCharacter = { id: characterId, addedDate: moment().format() };
-
-            if (this.followedCharacters.length == 0) {
-                this.followedCharacters = [newFollowCharacter];
-            } else {
-                this.followedCharacters.push(newFollowCharacter);
-            }
-
-            this.patchAccount();
-        },
-
-        followGame(gameId) {
-            this.cloneFollowed();
-            var newFollowedGame = { id: gameId, addedDate: moment().format() };
-
-            if (this.followedGames.length == 0) {
-                this.followedGames = [newFollowedGame];
-            } else {
-                this.followedGames.push(newFollowedGame);
-            }
-
-            this.patchAccount();
-        },
-
-        createFavoriteVideoRequest(targetId, video) {
-            if (this.account.favoriteVideos.length == 0) {
-                return [
-                    {
-                        ContentType: video.contentType,
-                        Id: targetId,
-                    },
-                ];
-            } else {
-                var favoriteVideos = this.account.favoriteVideos.map((video) => {
-                    return {
-                        ContentType: video.contentType,
-                        Id: video.id,
-                    };
-                });
-
-                favoriteVideos.push({
-                    ContentType: video.contentType,
-                    Id: targetId,
-                });
-
-                return favoriteVideos;
-            }
-        },
-
-        removeFavoriteVideo(video) {
-            var targetId = null;
-
-            if (video.contentType === 'Combo') {
-                targetId = video.combo.id;
-            } else {
-                targetId = video.id;
-            }
-
-            for (var i = 0; i < this.account.favoriteVideos.length; i++) {
-                if (this.account.favoriteVideos[i].Id === targetId) {
-                    this.account.favoriteVideos.splice(i, -1);
-                }
-            }
-
-            this.patchAccount();
-        },
-
-        unfollowPlayer(playerId) {
-            this.cloneFollowed();
-
-            for (var i = 0; i < this.followedPlayers.length; i++) {
-                if (this.followedPlayers[i].id === playerId) {
-                    this.followedPlayers.splice(i, 1);
-                }
-            }
-
-            this.patchAccount();
-        },
-
-        unfollowCharacter(characterid) {
-            this.cloneFollowed();
-
-            for (var i = 0; i < this.followedCharacters.length; i++) {
-                if (this.followedCharacters[i].id === characterid) {
-                    this.followedCharacters.splice(i, 1);
-                }
-            }
-
-            this.patchAccount();
-        },
-
-        unfollowGame(game) {
-            this.cloneFollowed();
-            for (var i = 0; i < this.followedGames.length; i++) {
-                if (this.followedGames[i].id === game.id) {
-                    this.followedGames.splice(i, 1);
-                }
-            }
-
-            this.patchAccount();
-        },
-
-        mapPlayers() {
-            return this.followedPlayers.map((player) => {
-                return {
-                    PlayerId: player.id,
-                    AddedDate: player.addedDate,
-                };
-            });
-        },
-
-        mapCharacters() {
-            return this.followedCharacters.map((character) => {
-                return {
-                    CharacterId: character.id,
-                    AddedDate: character.addedDate,
-                };
-            });
-        },
-
-        mapGames() {
-            return this.followedGames.map((game) => {
-                return {
-                    GameId: game.id,
-                    AddedDate: game.addedDate,
-                };
-            });
-        },
-
-        mapCollections() {
-            return this.collections.map((collection) => {
-                return collection.id;
-            });
-        },
-
-        async patchAccount() {
-            this.getRequest();
-            await AccountsService.patchAccount(this.request);
-            this.fetchAccount(this.account);
-        },
-
-        cloneFollowed() {
-            this.followedPlayers = this.account.followedPlayers;
-            this.followedCharacters = this.account.followedCharacters;
-            this.followedGames = this.account.followedGames;
-            this.collections = this.account.collections;
+        async saveAccount() {
+            const saveCount = ++this.saveCount;
+            const request = this.accountRequest();
+            // One at a time, so an older list can't land on top of a newer one.
+            const save = this.lastSave.then(() => AccountsService.patchAccount(request));
+            this.lastSave = save.catch(() => {});
+            await save;
+            if (saveCount === this.saveCount) this.refetchCurrentAccount();
         },
 
         setAccount(account) {
-            this.account = account;
+            this.account = account.favoriteVideos
+                ? { ...account, favoriteVideos: readFavorites(account.favoriteVideos) }
+                : account;
         },
 
         toggleMobileMenu() {

@@ -525,12 +525,12 @@ export default {
         },
 
         favoriteVideo() {
-            eventbus.$emit('video:favorite', this.video);
+            eventbus.$emit('video:favorite', { contentType: 'Match', id: this.matchId });
             this.video.isFavorited = true;
         },
 
         unfavoriteVideo() {
-            eventbus.$emit('video:unfavorite', this.video);
+            eventbus.$emit('video:unfavorite', { contentType: 'Match', id: this.matchId });
             this.video.isFavorited = false;
         },
 

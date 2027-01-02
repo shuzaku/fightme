@@ -82,6 +82,7 @@
                         v-model="video.isPlaying"
                         :matchId="video.matchId"
                         :account="account"
+                        :favoriteVideos="account ? account.favoriteVideos : null"
                         @video:delete="refreshDelete()"
                     />
                 </div>

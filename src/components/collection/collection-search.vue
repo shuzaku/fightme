@@ -91,12 +91,14 @@ export default {
             this.newCollectionId = response.data.collections._id;
             trackCollectionCreated({ collection_id: this.newCollectionId });
 
-            this.account.collections.push(this.newCollectionId);
-
+            var collectionIds = (this.account.collections || []).map(
+                collection => collection.id || collection._id || collection
+            );
             var accountRequest = {
                 id: this.account.id,
-                Collections: this.account.collections
+                Collections: [...collectionIds, this.newCollectionId]
             };
+            eventbus.$emit('collection:created', { id: this.newCollectionId, title: newCollection });
 
             await AccountsService.patchAccount(accountRequest);
         },

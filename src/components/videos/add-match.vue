@@ -4,96 +4,75 @@
         <!--- players --->
         <div class="players-container">
             <div class="team1">
-                <div v-for="(player, index) in match.team1Players" :key="index" class="player1">
+                <div v-for="(player, index) in draft.team1Players" :key="index" class="player1">
                     <div class="player-header">
                         <h3>Team 1 Player {{ index + 1 }}</h3>
                         <v-btn
-                            v-if="match.team1Players.length > 1"
+                            v-if="draft.team1Players.length > 1"
                             icon
                             small
                             class="remove-player-btn"
-                            @click="removeFromTeam1(index)"
+                            @click="removePlayer(draft.team1Players, index)"
                         >
                             <i class="fas fa-times"></i>
                         </v-btn>
                     </div>
                     <div class="player-container">
                         <player-search
-                            v-model="player.id"
-                            @update:player="addPlayerToTeam1($event, index)"
+                            :value="player.id"
+                            @update:player="setPlayer(player, $event)"
                         />
                     </div>
                     <div class="character-container">
                         <h3>Characters</h3>
                         <character-search
-                            v-model="player.characterIds"
+                            :value="player.characterIds"
                             :gameId="gameId"
                             multiple
-                            @update:character="addCharacterToPlayer($event, player)"
+                            @update:character="setCharacters(player, $event)"
                         />
                     </div>
                 </div>
-                <v-btn v-if="match.team1Players.length < 2" @click="addToTeam1()"
+                <v-btn v-if="draft.team1Players.length < 2" @click="addPlayer(draft.team1Players)"
                     >Add player to team 1</v-btn
                 >
             </div>
             <div class="versus">Vs.</div>
             <div class="team2">
-                <div v-for="(player, index) in match.team2Players" :key="index" class="player2">
+                <div v-for="(player, index) in draft.team2Players" :key="index" class="player2">
                     <div class="player-header">
                         <h3>Team 2 Player {{ index + 1 }}</h3>
                         <v-btn
-                            v-if="match.team2Players.length > 1"
+                            v-if="draft.team2Players.length > 1"
                             icon
                             small
                             class="remove-player-btn"
-                            @click="removeFromTeam2(index)"
+                            @click="removePlayer(draft.team2Players, index)"
                         >
                             <i class="fas fa-times"></i>
                         </v-btn>
                     </div>
                     <div class="player-container">
                         <player-search
-                            v-model="player.id"
+                            :value="player.id"
                             multiple
-                            @update:player="addPlayerToTeam2($event, index)"
+                            @update:player="setPlayer(player, $event)"
                         />
                     </div>
                     <div class="character-container">
                         <h3>Characters</h3>
                         <character-search
-                            v-model="player.characterIds"
+                            :value="player.characterIds"
                             :gameId="gameId"
                             multiple
-                            @update:character="addCharacterToPlayer($event, player)"
+                            @update:character="setCharacters(player, $event)"
                         />
                     </div>
                 </div>
-                <v-btn v-if="match.team2Players.length < 2" @click="addToTeam2()"
+                <v-btn v-if="draft.team2Players.length < 2" @click="addPlayer(draft.team2Players)"
                     >Add player to team 2</v-btn
                 >
             </div>
-            <!-- <div class="match-details">
-                <multiselect
-                    v-model="winningTeam"
-                    :options="teams"
-                    :multiple="false"
-                    :close-on-select="true"
-                    :clear-on-select="false"
-                    :preserve-search="true"
-                    :taggable="true"
-                    placeholder="Match Winner"
-                    label="name"
-                    @input="selectWinner($event)"
-                >
-                    <template #option="props">
-                        {{ props.option.name }}:
-                        <span v-for="player in props.option.players" :key="player.id">
-                            {{ player.name }}
-                        </span>
-                    </template>
-                </multiselect>
-            </div> -->
         </div>
     </div>
 </template>
@@ -102,8 +81,21 @@
 import PlayerSearch from '@/components/players/player-search';
 import CharacterSearch from '@/components/character/character-search';
 
+const blankPlayer = () => ({
+    id: null,
+    name: null,
+    characterIds: [],
+    slot: null,
+    characterCount: 1,
+});
+
+const copy = (match) =>
+    match
+        ? JSON.parse(JSON.stringify(match))
+        : { team1Players: [blankPlayer()], team2Players: [blankPlayer()], winningPlayers: null };
+
 export default {
-    name: 'MatchVideoSettings',
+    name: 'AddMatch',
 
     components: {
         'player-search': PlayerSearch,
@@ -115,150 +107,53 @@ export default {
             type: String,
             default: null,
         },
-        value: {
-            type: Object,
-            default: null,
-        },
-        savedMatch: {
-            type: Object,
-            default: null,
-        },
-
         match: {
             type: Object,
-            default: {
-                team1Players: [
-                    {
-                        id: null,
-                        name: null,
-                        characterIds: [],
-                        slot: null,
-                        characterCount: 1,
-                    },
-                ],
-                team2Players: [
-                    {
-                        id: null,
-                        name: null,
-                        characterIds: [],
-                        slot: null,
-                        characterCount: 1,
-                    },
-                ],
-                winningPlayers: null,
-            },
+            default: null,
         },
     },
 
     data() {
         return {
-            winningTeam: null,
+            // Edited here and sent up whole, so several changes before the
+            // parent re-renders can't overwrite each other.
+            draft: copy(this.match),
         };
     },
 
-    computed: {
-        teams: function () {
-            var teams = [
-                { name: 'Team1', players: this.match.team1Players },
-                { name: 'Team2', players: this.match.team2Players },
-            ];
-
-            return teams;
-        },
-    },
-
     watch: {
-        value() {
-            this.setDefaultValues();
+        match(match) {
+            // Our own change coming back down needs no work.
+            if (JSON.stringify(match) !== JSON.stringify(this.draft)) {
+                this.draft = copy(match);
+            }
         },
-    },
-
-    mounted() {
-        if (this.savedMatch) {
-            this.match = this.savedMatch;
-        }
     },
 
     methods: {
-        setDefaultValues() {
-            this.match.team1Players = this.value.team1Players;
-            this.match.team2Players = this.value.team2Players;
-            this.match.winningPlayers = this.value.winningPlayers;
-            this.match.losingPlayers = this.value.losingPlayers;
+        update() {
+            this.$emit('update:match', copy(this.draft));
         },
 
-        addCharacterToPlayer(characters, player) {
+        setPlayer(player, choice) {
+            player.id = choice ? choice.id : null;
+            player.name = choice ? choice.playerName : null;
+            this.update();
+        },
+
+        setCharacters(player, characters) {
             player.characterIds = characters.map((character) => character.id);
-            this.$emit('update:match', this.match);
+            this.update();
         },
 
-        addCharacter(player) {
-            player.characterCount++;
+        addPlayer(team) {
+            team.push(blankPlayer());
+            this.update();
         },
 
-        addPlayerToTeam1(item, index) {
-            this.match.team1Players[index].id = item.id;
-            this.match.team1Players[index].name = item.playerName;
-
-            this.$emit('update:match', this.match);
-        },
-
-        addPlayerToTeam2(item, index) {
-            this.match.team2Players[index].id = item.id;
-            this.match.team2Players[index].name = item.playerName;
-
-            this.$emit('update:match', this.match);
-        },
-
-        selectWinner(team) {
-            if (team === this.teams[0]) {
-                this.match.winningPlayers = this.teams[0].players.map((player) => {
-                    return player.id;
-                });
-                this.match.losingPlayers = this.teams[1].players.map((player) => {
-                    return player.id;
-                });
-            } else {
-                this.match.winningPlayers = this.teams[1].players.map((player) => {
-                    return player.id;
-                });
-                this.match.losingPlayers = this.teams[0].players.map((player) => {
-                    return player.id;
-                });
-            }
-
-            this.winningTeam = team;
-            this.$emit('update:match', this.match);
-        },
-
-        addToTeam2() {
-            this.match.team2Players.push({
-                id: null,
-                name: null,
-                characterIds: [],
-                slot: null,
-                characterCount: 1,
-            });
-        },
-
-        addToTeam1() {
-            this.match.team1Players.push({
-                id: null,
-                name: null,
-                characterIds: [],
-                slot: null,
-                characterCount: 1,
-            });
-        },
-
-        removeFromTeam1(index) {
-            this.match.team1Players.splice(index, 1);
-            this.$emit('update:match', this.match);
-        },
-
-        removeFromTeam2(index) {
-            this.match.team2Players.splice(index, 1);
-            this.$emit('update:match', this.match);
+        removePlayer(team, index) {
+            team.splice(index, 1);
+            this.update();
         },
     },
 };

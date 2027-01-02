@@ -286,10 +286,12 @@ export default {
 
         unfollowCharacter() {
             eventbus.$emit('character:unfollow', this.character.id);
+            this.isFollowed = false;
         },
 
         followCharacter() {
             eventbus.$emit('character:follow', this.character.id);
+            this.isFollowed = true;
         },
 
         isCharacterFollowed(response) {

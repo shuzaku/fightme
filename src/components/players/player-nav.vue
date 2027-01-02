@@ -349,6 +349,10 @@ export default {
         playerId(val) {
             if (val) this.getPlayer();
         },
+        // Known only once the player has loaded, on pages opened by name.
+        resolvedPlayerId() {
+            this.isPlayerFollowed();
+        },
         playerSlug(val) {
             if (val) {
                 this.player = { id: null, name: null, imageUrl: null, accountId: null, gamesPlayed: [] };
@@ -609,28 +613,22 @@ export default {
         },
 
         unfollowPlayer() {
-            eventbus.$emit('player:unfollow', this.playerId);
-            var player = this.account.followedPlayers.filter((p) => p.id === this.playerId);
-            var index = this.account.followedPlayers.indexOf(player);
-            this.account.followedPlayers.splice(index, 1);
+            if (!this.resolvedPlayerId) return;
+            eventbus.$emit('player:unfollow', this.resolvedPlayerId);
             this.isFollowed = false;
         },
 
         followPlayer() {
-            eventbus.$emit('player:follow', this.playerId);
-            this.account.followedPlayers.push({
-                id: this.playerId,
-                name: this.player.name,
-                type: 'player',
-            });
+            if (!this.resolvedPlayerId) return;
+            eventbus.$emit('player:follow', this.resolvedPlayerId);
             this.isFollowed = true;
         },
 
         isPlayerFollowed(response) {
             if (this.account) {
                 var account = response || this.account;
-                this.isFollowed = account.followedPlayers.some(
-                    (player) => player.id === this.playerId
+                this.isFollowed = (account.followedPlayers || []).some(
+                    (player) => player.id === this.resolvedPlayerId
                 );
             }
         },

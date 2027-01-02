@@ -279,6 +279,9 @@ export default {
             this.video.isPlaying = false;
             this.video.montage.id = this.montageId;
             this.video.contentType = 'Montage';
+            this.video.isFavorited = (this.favoriteVideos || []).some(
+                (favorite) => favorite.id === this.montageId
+            );
             this.isLoading = false;
         },
 
@@ -374,12 +377,12 @@ export default {
         },
 
         favoriteVideo() {
-            eventbus.$emit('video:favorite', this.video);
+            eventbus.$emit('video:favorite', { contentType: 'Montage', id: this.montageId });
             this.video.isFavorited = true;
         },
 
         unfavoriteVideo() {
-            eventbus.$emit('video:unfavorite', this.video);
+            eventbus.$emit('video:unfavorite', { contentType: 'Montage', id: this.montageId });
             this.video.isFavorited = false;
         },
 

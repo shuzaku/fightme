@@ -108,6 +108,7 @@
                     v-else-if="editing === clip.id"
                     :game-id="video.GameId && video.GameId._id"
                     :match="clip.match"
+                    @update:match="clip.match = $event"
                 />
             </div>
 
