@@ -17,7 +17,6 @@ import VueClipboard from 'vue-clipboard2'
 import axios from 'axios'
 import VueAxios from 'vue-axios'
 
-import firebase from 'firebase/app'
 import AuthService from '@/services/auth-service'
 import { setPageTitle, setCanonicalForRoute } from '@/services/og-meta-service'
 
@@ -53,14 +52,6 @@ Vue.use(VueAxios, axios)
 
 
 Vue.config.productionTip = false;
-const configOptions = {
-  apiKey: "AIzaSyCBxK55DQsogeGPMEr2TEWw5xsG6_HZtrg",
-  authDomain: "fightmelogin.firebaseapp.com",
-  projectId: "fightmelogin",
-  storageBucket: "fightmelogin.appspot.com",
-  messagingSenderId: "1047017532667",
-  appId: "1:1047017532667:web:67f9ee065d0b56909a545e"
-};
 
 const router = new VueRouter({
   mode: 'history',
@@ -75,7 +66,6 @@ const router = new VueRouter({
 });
 
 export const eventbus = new Vue();
-firebase.initializeApp(configOptions);
 
 // Apply static route meta + full OG tags. Dynamic pages call setOgMeta/setPageTitle themselves.
 router.afterEach((to) => {

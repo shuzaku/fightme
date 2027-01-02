@@ -142,8 +142,14 @@
 </template>
 
 <script>
-import firebase from 'firebase/app';
-import 'firebase/auth';
+import { markRaw } from 'vue';
+import {
+    onAuthStateChanged,
+    sendEmailVerification,
+    signInWithEmailAndPassword,
+    signOut,
+} from 'firebase/auth';
+import { auth, authErrorMessage } from '@/services/firebase';
 
 const API_BASE = import.meta.env.VUE_APP_API_URL || 'https://fightmeserver.fly.dev';
 
@@ -209,7 +215,7 @@ export default {
         if (deviceName) this.deviceName = deviceName;
 
         // Check Firebase auth state
-        const unsubscribe = firebase.auth().onAuthStateChanged((user) => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
             unsubscribe();
             if (user) {
                 this.useAccount(user);
@@ -228,19 +234,17 @@ export default {
             this.working = true;
             this.loginError = null;
             try {
-                const cred = await firebase
-                    .auth()
-                    .signInWithEmailAndPassword(this.email, this.password);
+                const cred = await signInWithEmailAndPassword(auth, this.email, this.password);
                 await this.useAccount(cred.user);
             } catch (err) {
-                this.loginError = this.friendlyFirebaseError(err);
+                this.loginError = authErrorMessage(err, 'Something went wrong. Please try again.');
             } finally {
                 this.working = false;
             }
         },
 
         async useAccount(user) {
-            this.firebaseUser = user;
+            this.firebaseUser = markRaw(user);
             this.displayName = user.displayName || '';
             this.userEmail = user.email || '';
             // A saved login doesn't notice that the email was verified since.
@@ -257,7 +261,7 @@ export default {
                 if (this.firebaseUser.emailVerified) this.step = 'consent';
                 else this.authError = 'Not verified yet. Open the link in the email, then try again.';
             } catch (err) {
-                this.authError = this.friendlyFirebaseError(err);
+                this.authError = authErrorMessage(err, 'Something went wrong. Please try again.');
             } finally {
                 this.working = false;
             }
@@ -268,10 +272,10 @@ export default {
             this.authError = null;
             this.verifyNotice = '';
             try {
-                await this.firebaseUser.sendEmailVerification();
+                await sendEmailVerification(this.firebaseUser);
                 this.verifyNotice = 'Email sent. Check your spam folder if it does not arrive.';
             } catch (err) {
-                this.authError = this.friendlyFirebaseError(err);
+                this.authError = authErrorMessage(err, 'Something went wrong. Please try again.');
             } finally {
                 this.working = false;
             }
@@ -319,10 +323,7 @@ export default {
                 window.location.href = `${this.redirectUri}?error=denied`;
                 return;
             }
-            firebase
-                .auth()
-                .signOut()
-                .catch(() => {});
+            signOut(auth).catch(() => {});
             this.firebaseUser = null;
             this.step = 'login';
             this.loginError = 'Authorization was cancelled.';
@@ -337,20 +338,6 @@ export default {
                 }, 2000);
             } catch {
                 this.copied = false;
-            }
-        },
-
-        friendlyFirebaseError(err) {
-            switch (err.code) {
-                case 'auth/user-not-found':
-                case 'auth/wrong-password':
-                    return 'Incorrect email or password.';
-                case 'auth/invalid-email':
-                    return 'Please enter a valid email address.';
-                case 'auth/too-many-requests':
-                    return 'Too many attempts. Please wait a moment and try again.';
-                default:
-                    return err.message || 'Login failed. Please try again.';
             }
         },
     },

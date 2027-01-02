@@ -30,8 +30,8 @@ import './scripts/filters';
 import { eventbus } from '@/main';
 import { trackMatchSaved } from '@/services/analytics-service';
 import Modal from '@/components/common/modal';
-import firebase from 'firebase/app';
-import 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth } from '@/services/firebase';
 import AccountsService from '@/services/accounts-service';
 import moment from 'moment';
 import TopBar from '@/components/common/top-bar';
@@ -284,7 +284,7 @@ export default {
 
         getPersistantUser() {
             var globalScope = this;
-            firebase.auth().onAuthStateChanged(function (user) {
+            onAuthStateChanged(auth, function (user) {
                 if (user) {
                     globalScope.fetchAccount(user);
                 } else {
@@ -294,16 +294,14 @@ export default {
         },
 
         refetchCurrentAccount() {
-            const user = firebase.auth().currentUser;
+            const user = auth.currentUser;
             if (user) {
                 this.fetchAccount(user);
             }
         },
 
         logout() {
-            firebase
-                .auth()
-                .signOut()
+            signOut(auth)
                 .then(() => {
                     this.account = null;
                     eventbus.$emit('account:loggedOut', this.account);

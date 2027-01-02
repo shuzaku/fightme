@@ -112,8 +112,12 @@
 </template>
 
 <script>
-import firebase from 'firebase/app';
-import 'firebase/auth';
+import {
+    createUserWithEmailAndPassword,
+    sendEmailVerification,
+    updateProfile,
+} from 'firebase/auth';
+import { auth, authErrorMessage } from '@/services/firebase';
 import AccountsService from '@/services/accounts-service';
 
 export default {
@@ -134,17 +138,11 @@ export default {
             this.isLoading = true;
             this.error = null;
 
-            firebase
-                .auth()
-                .createUserWithEmailAndPassword(this.form.email, this.form.password)
+            createUserWithEmailAndPassword(auth, this.form.email, this.form.password)
                 .then((data) => {
-                    data.user
-                        .updateProfile({
-                            displayName: this.form.name,
-                            email: this.form.email,
-                        })
+                    updateProfile(data.user, { displayName: this.form.name })
                         .then(() => {
-                            data.user.sendEmailVerification();
+                            sendEmailVerification(data.user);
                             var newUser = {
                                 DisplayName: data.user.displayName,
                                 Email: data.user.email,
@@ -160,7 +158,7 @@ export default {
                         });
                 })
                 .catch((err) => {
-                    this.error = err.message;
+                    this.error = authErrorMessage(err, 'Your account could not be created. Please try again.');
                     this.isLoading = false;
                 });
         },

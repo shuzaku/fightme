@@ -125,8 +125,12 @@
 </template>
 
 <script>
-import firebase from 'firebase/app';
-import 'firebase/auth';
+import {
+    sendEmailVerification,
+    sendPasswordResetEmail,
+    signInWithEmailAndPassword,
+} from 'firebase/auth';
+import { auth, authErrorMessage } from '@/services/firebase';
 import AccountsService from '@/services/accounts-service';
 import AuthService from '@/services/auth-service';
 import { eventbus } from '@/main';
@@ -195,7 +199,7 @@ export default {
             this.notice = null;
 
             try {
-                await firebase.auth().sendPasswordResetEmail(email);
+                await sendPasswordResetEmail(auth, email);
                 this.notice = this.resetNotice(email);
             } catch (error) {
                 if (error.code === 'auth/user-not-found') {
@@ -221,28 +225,21 @@ export default {
         },
 
         submitWithFirebase() {
-            firebase
-                .auth()
-                .setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-                .then(() => {
-                    return firebase
-                        .auth()
-                        .signInWithEmailAndPassword(this.form.email, this.form.password)
-                        .then((data) => {
-                            this.user = {
-                                id: data.user.uid,
-                                emailVerified: data.user.emailVerified,
-                            };
+            signInWithEmailAndPassword(auth, this.form.email, this.form.password)
+                .then((data) => {
+                    this.user = {
+                        id: data.user.uid,
+                        emailVerified: data.user.emailVerified,
+                    };
 
-                            if (this.user.emailVerified) {
-                                this.getAccount(this.user);
-                            } else {
-                                this.error = 'Email not verified.';
-                            }
-                        });
+                    if (this.user.emailVerified) {
+                        this.getAccount(this.user);
+                    } else {
+                        this.error = 'Email not verified.';
+                    }
                 })
                 .catch((error) => {
-                    this.error = error.message || 'Login failed. Please try again.';
+                    this.error = authErrorMessage(error, 'Login failed. Please try again.');
                 });
         },
 
@@ -293,11 +290,9 @@ export default {
         },
 
         resendVerification() {
-            firebase
-                .auth()
-                .signInWithEmailAndPassword(this.form.email, this.form.password)
+            signInWithEmailAndPassword(auth, this.form.email, this.form.password)
                 .then((data) => {
-                    data.user.sendEmailVerification();
+                    sendEmailVerification(data.user);
                 });
         },
 

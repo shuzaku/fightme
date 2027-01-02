@@ -1,6 +1,6 @@
 import axios, { AxiosRequestConfig } from 'axios'
-import firebase from 'firebase/app'
-import 'firebase/auth'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from '@/services/firebase'
 
 /**
  * Resolves the API base URL to use for requests.
@@ -46,7 +46,7 @@ let authReady: Promise<void> | null = null
 function waitForAuth(): Promise<void> {
     if (!authReady) {
         authReady = new Promise((resolve) => {
-            const unsubscribe = firebase.auth().onAuthStateChanged(() => {
+            const unsubscribe = onAuthStateChanged(auth, () => {
                 unsubscribe()
                 resolve()
             })
@@ -65,7 +65,7 @@ function needsToken(config: AxiosRequestConfig): boolean {
 
 async function getToken(forceRefresh = false): Promise<string | null> {
     await waitForAuth()
-    const user = firebase.auth().currentUser
+    const user = auth.currentUser
     return user ? user.getIdToken(forceRefresh) : null
 }
 
