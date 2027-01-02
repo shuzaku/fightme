@@ -9,7 +9,7 @@
         <v-alert
             v-if="!isAdmin"
             type="error"
-            outlined
+            variant="outlined"
             class="mb-4"
         >
             You do not have access to this page.
@@ -20,7 +20,7 @@
                 v-for="(row, index) in requests"
                 :key="row._id + '-' + index"
                 class="admin-plr__card"
-                dark
+                theme="dark"
             >
                 <v-card-text>
                     <p class="admin-plr__meta">
@@ -46,7 +46,7 @@
                         :disabled="row._approving || row._rejecting"
                         @click="approve(row)"
                     >
-                        <v-icon left>mdi-check</v-icon> Approve
+                        <v-icon start>mdi-check</v-icon> Approve
                     </v-btn>
                     <v-btn
                         color="error"
@@ -54,15 +54,15 @@
                         :disabled="row._approving || row._rejecting"
                         @click="openReject(row)"
                     >
-                        <v-icon left>mdi-close</v-icon> Reject
+                        <v-icon start>mdi-close</v-icon> Reject
                     </v-btn>
                 </v-card-actions>
             </v-card>
         </div>
 
-        <v-alert v-else-if="!loading" type="info" outlined> No pending player link requests. </v-alert>
+        <v-alert v-else-if="!loading" type="info" variant="outlined"> No pending player link requests. </v-alert>
 
-        <v-dialog v-model="rejectOpen" max-width="480" dark>
+        <v-dialog v-model="rejectOpen" max-width="480" theme="dark">
             <v-card v-if="rejectingRow">
                 <v-card-title>Reject request</v-card-title>
                 <v-card-text>
@@ -70,12 +70,12 @@
                         v-model="rejectNote"
                         label="Optional note to store with the request"
                         rows="3"
-                        dark
+                        theme="dark"
                     />
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn text @click="rejectOpen = false">Cancel</v-btn>
+                    <v-btn variant="text" @click="rejectOpen = false">Cancel</v-btn>
                     <v-btn color="error" @click="submitReject()">Reject</v-btn>
                 </v-card-actions>
             </v-card>

@@ -65,7 +65,7 @@ export default {
         eventbus.$on('newVideoPosted', this.loadClip);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('newVideoPosted', this.loadClip);
     },
 

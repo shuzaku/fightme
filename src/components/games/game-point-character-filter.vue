@@ -46,6 +46,8 @@ export default {
         gameId: { type: String, required: true },
     },
 
+    emits: ['change'],
+
     data() {
         return {
             characters: [],

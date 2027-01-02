@@ -16,7 +16,7 @@
             :placeholder="placeholder"
             label="name"
             @tag="addCreator($event)"
-            @input="setCreator"
+            @update:model-value="setCreator"
             @search-change="setSearch"
         >
             <template #option="{ option }">
@@ -59,6 +59,8 @@ export default {
             default: 'Search or add a Creator',
         },
     },
+
+    emits: ['update:creator'],
     data() {
         return {
             creators: [],
@@ -102,7 +104,7 @@ export default {
         eventbus.$on('add:new-creator', this.getCreators);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('add:new-creator', this.getCreators);
     },
 

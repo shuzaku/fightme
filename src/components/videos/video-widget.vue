@@ -28,11 +28,11 @@
                     Please Game
                 </p>
                 <div v-if="video" class="game-container">
-                    <game-search v-model="video.gameId" @update:game="setGame($event)" />
+                    <game-search :value="video.gameId" @update:game="setGame($event)" />
                 </div>
                 <!--- video --->
                 <div v-if="!videoId" class="video-container">
-                    <v-radio-group v-model="video.origin" dark :mandatory="false">
+                    <v-radio-group v-model="video.origin" theme="dark">
                         <v-radio label="From the web" value="web"></v-radio>
                         <v-radio label="From my computer" value="computer"></v-radio>
                     </v-radio-group>
@@ -40,7 +40,7 @@
                         <v-text-field
                             id="import-video"
                             v-model="importVideoUrl"
-                            dark
+                            theme="dark"
                             type="text"
                             placeholder="Video Url"
                         />
@@ -80,10 +80,10 @@
                 @update:tournament="updateTournament($event)"
             />
 
-            <v-btn v-if="currentStep === 'Video'" class="video-btn" rounded @click="nextStep()">
+            <v-btn v-if="currentStep === 'Video'" class="video-btn" rounded="pill" @click="nextStep()">
                 Next
             </v-btn>
-            <v-btn v-else class="submit-btn" rounded @click="submitVideo()">Submit</v-btn>
+            <v-btn v-else class="submit-btn" rounded="pill" @click="submitVideo()">Submit</v-btn>
         </div>
     </div>
 </template>
@@ -124,6 +124,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['closeModal'],
 
     data() {
         return {
@@ -584,7 +586,7 @@ export default {
     text-align: left;
 }
 
-.post-video .v-label--active {
+.post-video .v-field-label--floating {
     transform: translateY(-18px) scale(0.75) translateX(-20px);
 }
 
@@ -621,12 +623,12 @@ export default {
     margin-top: 0px;
 }
 
-.post-video .inputs-container .v-input__slot,
-.post-video .input-container .v-input__slot {
+.post-video .inputs-container .v-field,
+.post-video .input-container .v-field {
     background: #fff;
 }
 
-.post-video .inputs-container .v-input__slot {
+.post-video .inputs-container .v-field {
     padding: 10px;
 }
 

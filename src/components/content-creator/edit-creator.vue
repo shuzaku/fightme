@@ -13,11 +13,11 @@
             <template v-if="creator">
                 <div v-if="creator.logoUrl" class="logo-preview">
                     <img :src="creator.logoUrl" class="logo-img" />
-                    <v-btn small @click="creator.logoUrl = ''">Remove</v-btn>
+                    <v-btn size="small" @click="creator.logoUrl = ''">Remove</v-btn>
                 </div>
-                <v-text-field v-model="creator.name" dark type="text" label="Creator Name" />
-                <v-text-field v-model="creator.logoUrl" dark type="text" label="Logo URL" />
-                <v-text-field v-model="creator.youtubeUrl" dark type="text" label="YouTube Channel" />
+                <v-text-field v-model="creator.name" theme="dark" type="text" label="Creator Name" />
+                <v-text-field v-model="creator.logoUrl" theme="dark" type="text" label="Logo URL" />
+                <v-text-field v-model="creator.youtubeUrl" theme="dark" type="text" label="YouTube Channel" />
             </template>
 
             <div v-if="errorMessage" class="error-msg">{{ errorMessage }}</div>
@@ -26,13 +26,13 @@
             <v-btn
                 v-if="creator"
                 class="submit-btn"
-                rounded
+                rounded="pill"
                 :loading="isSaving"
                 @click="saveCreator()"
             >
                 Save Changes
             </v-btn>
-            <v-btn class="submit-btn" rounded :disabled="isSaving" @click="selectCreator(null)">
+            <v-btn class="submit-btn" rounded="pill" :disabled="isSaving" @click="selectCreator(null)">
                 Choose Another Creator
             </v-btn>
         </div>

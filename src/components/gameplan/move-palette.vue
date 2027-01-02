@@ -49,6 +49,8 @@ export default {
     accentColor: { type: String, default: '#3eb489' },
     player: { type: Number, default: 1 },
   },
+
+  emits: ['add-move'],
   data() {
     return {
       moves: [],

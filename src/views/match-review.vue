@@ -4,7 +4,7 @@
         <loading v-if="loading"></loading>
         <tournament-match-video-analysis-card-test
             v-if="!loading && video.contentType === 'Tournament Match'"
-            v-model="video.isPlaying"
+            :value="video.isPlaying"
             :video="video"
             :favoriteVideos="account ? account.favoriteVideos : null"
             :account="account"
@@ -68,7 +68,7 @@ export default {
 
     created() {},
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {
         async queryVideos() {

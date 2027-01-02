@@ -100,15 +100,14 @@
                                         'input-odd': getGlobalInputIndex(rowIndex, inputIndex) % 2 === 1,
                                     }"
                                 >
-                                    <template v-for="(part, partIndex) in getInputParts(input.text)">
+                                    <template v-for="(part, partIndex) in getInputParts(input.text)" :key="partIndex">
                                         <img
                                             v-if="part.type === 'icon'"
-                                            :key="'icon-' + partIndex"
                                             :src="part.value"
                                             :alt="part.label"
                                             class="input-icon"
                                         />
-                                        <span v-else :key="'text-' + partIndex" class="input-text">{{ part.value }}</span>
+                                        <span v-else class="input-text">{{ part.value }}</span>
                                     </template>                                </div>
                             </div>
                         </div>
@@ -134,7 +133,7 @@
                 <div class="admin-controls">
                     <collection-search
                         v-if="showCollections"
-                        v-model="video.collections"
+                        :value="video.collections"
                         :account="account"
                         multiple
                         @update:collection="updateCollections($event, video)"
@@ -144,26 +143,26 @@
                         class="favorite-button"
                         @click="showCollections = !showCollections"
                     >
-                        <v-icon light> mdi-plus </v-icon>
+                        <v-icon> mdi-plus </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="editVideo()">
-                        <v-icon dark> mdi-wrench </v-icon>
+                        <v-icon color="white"> mdi-wrench </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="deleteVideo">
-                        <v-icon dark> mdi-delete </v-icon>
+                        <v-icon color="white"> mdi-delete </v-icon>
                     </v-btn>
                     <v-btn
                         v-if="!video.isFavorited"
                         class="favorite-button"
                         @click="favoriteVideo()"
                     >
-                        <v-icon light> mdi-heart-outline </v-icon>
+                        <v-icon> mdi-heart-outline </v-icon>
                     </v-btn>
                     <v-btn v-else class="unfavorite-button" @click="unfavoriteVideo()">
                         <v-icon> mdi-heart </v-icon>
                     </v-btn>
                     <v-btn class="share-button" @click="copyLink()">
-                        <v-icon light> mdi-link </v-icon>
+                        <v-icon> mdi-link </v-icon>
                     </v-btn>
                 </div>
             </div>
@@ -276,7 +275,7 @@ export default {
             type: [String, Number, Object],
             default: null,
         },
-        value: {
+        modelValue: {
             type: Boolean,
             default: false,
         },
@@ -293,6 +292,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['video:delete', 'update:modelValue'],
 
     data() {
         return {
@@ -416,7 +417,7 @@ export default {
         eventbus.$on('newVideoPosted', this.resetEditing);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('newVideoPosted', this.resetEditing);
         this.clearTimer();
     },
@@ -654,7 +655,7 @@ export default {
 
             if (going === this.$waypointMap.GOING_OUT) {
                 this.isPlaying = false;
-                this.$emit('input', false);
+                this.$emit('update:modelValue', false);
                 pauseWaypointMedia({
                     videoType: this.video.combo.videoType,
                     videoRef: this.$refs.videoRef,

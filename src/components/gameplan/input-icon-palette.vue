@@ -84,6 +84,8 @@ export default {
   props: {
     gameAbbreviation: { type: String, default: 'sf6' },
   },
+
+  emits: ['add-input'],
   computed: {
     arrowButtons() {
       return ARROW_BUTTONS;

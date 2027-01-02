@@ -10,7 +10,7 @@
                 </div>
                 <v-text-field
                     v-model="game.title"
-                    dark
+                    theme="dark"
                     type="text"
                     name="title"
                     placeholder="Title"
@@ -18,21 +18,21 @@
                 <v-text-field
                     v-if="!game.logoUrl"
                     v-model="game.logoUrl"
-                    dark
+                    theme="dark"
                     type="text"
                     placeholder="Logo Url"
                 />
                 <div class="bulk-add-characters">
                     <v-text-field
                         v-model="unfilteredCharacters"
-                        dark
+                        theme="dark"
                         name="character"
                         placeholder="Character Names (separated by commas)"
                         type="text"
                     />
                 </div>
                 <div>
-                    <v-btn class="submit-btn" rounded @click="nextStep(step)">next</v-btn>
+                    <v-btn class="submit-btn" rounded="pill" @click="nextStep(step)">next</v-btn>
                 </div>
             </div>
         </div>
@@ -60,7 +60,7 @@
                     </li>
                 </ul>
             </div>
-            <v-btn class="submit-btn" rounded @click="nextStep(step)">next</v-btn>
+            <v-btn class="submit-btn" rounded="pill" @click="nextStep(step)">next</v-btn>
         </div>
         <div v-else class="character-detail-container">
             <div v-if="characterList" class="game-characters-lists-container">
@@ -76,14 +76,14 @@
                         <v-text-field
                             v-if="!character.imageUrl"
                             v-model="character.imageUrl"
-                            dark
+                            theme="dark"
                             type="text"
                             placeholder="image Url"
                         />
                     </li>
                 </ul>
             </div>
-            <v-btn class="submit-btn" rounded @click="addGame()">Save Game</v-btn>
+            <v-btn class="submit-btn" rounded="pill" @click="addGame()">Save Game</v-btn>
         </div>
     </div>
 </template>
@@ -95,6 +95,8 @@ import CharactersService from '@/services/characters-service';
 
 export default {
     name: 'NewGame',
+    emits: ['closeModal'],
+
     data() {
         return {
             game: {

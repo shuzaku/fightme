@@ -16,9 +16,8 @@
     >
       <v-layer ref="edgeLayer">
         <!-- Committed edges -->
-        <template v-for="edge in edges">
+        <template v-for="edge in edges" :key="edge.id">
           <v-arrow
-            :key="'edge-' + edge.id"
             :config="edgeArrowConfig(edge)"
             @click="selectEdge(edge)"
             @tap="selectEdge(edge)"
@@ -26,7 +25,6 @@
           <!-- Pill label -->
           <v-group
             v-if="edge.label"
-            :key="'edge-lbl-' + edge.id"
             :config="edgeLabelGroupConfig(edge)"
             @click="selectEdge(edge)"
             @tap="selectEdge(edge)"
@@ -40,11 +38,10 @@
       </v-layer>
 
       <v-layer ref="nodeLayer">
-        <template v-for="node in nodes">
+        <template v-for="node in nodes" :key="node.id">
           <!-- ── Comment card ── -->
           <v-group
             v-if="node.type === 'comment'"
-            :key="'comment-' + node.id"
             :config="nodeGroupConfig(node)"
             @dragend="onNodeDragEnd($event, node)"
             @click="onNodeClick(node)"
@@ -73,7 +70,6 @@
           <!-- ── Input icon ── -->
           <v-group
             v-else-if="node.type === 'input'"
-            :key="'input-' + node.id"
             :config="nodeGroupConfig(node)"
             @dragend="onNodeDragEnd($event, node)"
             @click="onNodeClick(node)"
@@ -101,7 +97,6 @@
           <!-- ── Move card ── -->
           <v-group
             v-else
-            :key="'move-' + node.id"
             :config="nodeGroupConfig(node)"
             @dragend="onNodeDragEnd($event, node)"
             @click="onNodeClick(node)"
@@ -175,15 +170,13 @@
 </template>
 
 <script>
-import Vue from 'vue';
-import VueKonva from 'vue-konva';
+import { markRaw } from 'vue';
+import { Stage, Layer, Group, Rect, Text, Line, Arrow, Circle, Image } from 'vue-konva';
 import Konva from 'konva';
 import { getInputIcon } from '@/utils/input-icon-maps';
 import {
   loadMoveMedia, playVideo, pauseVideo, disposeVideoElement, mediaDimensions,
 } from '@/utils/move-media';
-
-Vue.use(VueKonva);
 
 const NODE_W = 160;
 const NODE_H = 150;
@@ -269,8 +262,20 @@ function midpoint(nodes, edge) {
 
 export default {
   name: 'GameplanCanvas',
+  components: {
+    'v-stage': Stage,
+    'v-layer': Layer,
+    // A group handles its own events; without this Vue warns on every redraw.
+    'v-group': { ...Group, inheritAttrs: false },
+    'v-rect': Rect,
+    'v-text': Text,
+    'v-line': Line,
+    'v-arrow': Arrow,
+    'v-circle': Circle,
+    'v-image': Image,
+  },
   props: {
-    value: {
+    modelValue: {
       // { nodes, edges, viewport }
       type: Object,
       default: () => ({ nodes: [], edges: [], viewport: { scale: 1, offsetX: 0, offsetY: 0 } }),
@@ -284,11 +289,13 @@ export default {
       default: 'sf6',
     },
   },
+
+  emits: ['edge-select', 'update:modelValue'],
   data() {
-    const vp = (this.value && this.value.viewport) || {};
+    const vp = (this.modelValue && this.modelValue.viewport) || {};
     return {
-      nodes: (this.value && this.value.nodes) ? [...this.value.nodes] : [],
-      edges: (this.value && this.value.edges) ? [...this.value.edges] : [],
+      nodes: (this.modelValue && this.modelValue.nodes) ? [...this.modelValue.nodes] : [],
+      edges: (this.modelValue && this.modelValue.edges) ? [...this.modelValue.edges] : [],
       viewport: {
         scale: vp.scale || 1,
         offsetX: vp.offsetX || 0,
@@ -369,7 +376,7 @@ export default {
     },
   },
   watch: {
-    value(val) {
+    modelValue(val) {
       if (!val) return;
 
       const vp = val.viewport || {};
@@ -436,7 +443,7 @@ export default {
     this.$el.addEventListener('touchcancel', this.onPinchTouch, options);
     this.loadImages();
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.sizeObserver.disconnect();
     Object.values(this.videoAnims).forEach((anim) => anim.stop());
     Object.values(this.nodeImages).forEach((el) => {
@@ -1044,9 +1051,9 @@ export default {
     deleteNode(node) {
       this.stopNodeVideo(node.id);
       disposeVideoElement(this.nodeImages[node.id]);
-      Vue.delete(this.nodeImages, node.id);
-      Vue.delete(this.nodeVideoIds, node.id);
-      Vue.delete(this.nodeMediaKeys, node.id);
+      delete this.nodeImages[node.id];
+      delete this.nodeVideoIds[node.id];
+      delete this.nodeMediaKeys[node.id];
       this.nodes = this.nodes.filter((n) => n.id !== node.id);
       this.edges = this.edges.filter(
         (e) => e.fromNodeId !== node.id && e.toNodeId !== node.id,
@@ -1094,7 +1101,7 @@ export default {
     applyColor(color) {
       if (!this.colorPicker.target) return;
       const { type, item } = this.colorPicker.target;
-      this.$set(item, 'color', color);
+      item.color = color;
       this.colorPicker.current = color;
       this.emitChange();
     },
@@ -1117,14 +1124,14 @@ export default {
     },
     applyArrowType(type) {
       if (!this.selectedEdge) return;
-      this.$set(this.selectedEdge, 'label', type.abbr);
-      this.$set(this.selectedEdge, 'color', type.color);
-      this.$set(this.selectedEdge, 'arrowType', type.label);
+      this.selectedEdge.label = type.abbr;
+      this.selectedEdge.color = type.color;
+      this.selectedEdge.arrowType = type.label;
       this.emitChange();
     },
     applyArrowStyle(styleId) {
       if (!this.selectedEdge) return;
-      this.$set(this.selectedEdge, 'style', styleId);
+      this.selectedEdge.style = styleId;
       this.emitChange();
     },
 
@@ -1142,9 +1149,9 @@ export default {
     loadNodeMedia(node) {
       loadMoveMedia(node.imageUrl)
         .then(({ element, isVideo }) => {
-          Vue.set(this.nodeImages, node.id, element);
-          Vue.set(this.nodeMediaKeys, node.id, (this.nodeMediaKeys[node.id] || 0) + 1);
-          if (isVideo) Vue.set(this.nodeVideoIds, node.id, true);
+          this.nodeImages[node.id] = element;
+          this.nodeMediaKeys[node.id] = (this.nodeMediaKeys[node.id] || 0) + 1;
+          if (isVideo) this.nodeVideoIds[node.id] = true;
           this.$nextTick(() => {
             const layer = this.$refs.nodeLayer && this.$refs.nodeLayer.getNode();
             if (layer) layer.batchDraw();
@@ -1160,15 +1167,15 @@ export default {
       playVideo(video);
       const layer = this.$refs.nodeLayer && this.$refs.nodeLayer.getNode();
       if (!layer) return;
-      const anim = new Konva.Animation(() => {}, layer);
+      const anim = markRaw(new Konva.Animation(() => {}, layer));
       anim.start();
-      Vue.set(this.videoAnims, nodeId, anim);
+      this.videoAnims[nodeId] = anim;
     },
     stopNodeVideo(nodeId) {
       const anim = this.videoAnims[nodeId];
       if (anim) {
         anim.stop();
-        Vue.delete(this.videoAnims, nodeId);
+        delete this.videoAnims[nodeId];
       }
       pauseVideo(this.nodeImages[nodeId], 0.1);
       const layer = this.$refs.nodeLayer && this.$refs.nodeLayer.getNode();
@@ -1178,7 +1185,7 @@ export default {
     // ── Emit ──────────────────────────────────────────────────────────────
 
     emitChange() {
-      this.$emit('input', {
+      this.$emit('update:modelValue', {
         nodes: this.nodes,
         edges: this.edges,
         viewport: { ...this.viewport },

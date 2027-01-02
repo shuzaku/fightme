@@ -1,0 +1,182 @@
+/* Keeps the look the site had before Vuetify 4, whose defaults are different.
+   :where() lets any rule in a component override these. */
+
+/* Browser defaults that Vuetify 2 cleared and Vuetify 4 leaves alone. */
+@layer vuetify-core.reset {
+    * {
+        padding: 0;
+        margin: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        background-color: transparent;
+        border-style: none;
+    }
+
+    select {
+        appearance: none;
+    }
+
+    textarea {
+        overflow: auto;
+        resize: vertical;
+    }
+
+    small {
+        font-size: 80%;
+    }
+
+    sub,
+    sup {
+        position: relative;
+        font-size: 75%;
+        line-height: 0;
+        vertical-align: baseline;
+    }
+
+    sup {
+        top: -0.5em;
+    }
+
+    code,
+    kbd,
+    pre,
+    samp {
+        font-family: monospace, monospace;
+        font-size: 1em;
+    }
+}
+
+html {
+    overflow-y: scroll;
+}
+
+html,
+body {
+    line-height: normal;
+}
+
+:where(.v-btn) {
+    text-transform: uppercase;
+    letter-spacing: 0.0892857143em;
+    text-indent: 0;
+}
+
+:where(.v-btn--variant-elevated:not([class*='bg-'])) {
+    color: rgba(0, 0, 0, 0.87);
+    background-color: #f5f5f5;
+}
+
+:where(.v-icon--size-default) {
+    font-size: 24px;
+}
+
+:where(.v-icon--size-small) {
+    font-size: 16px;
+}
+
+:where(.v-btn .v-icon--start) {
+    font-size: 18px;
+}
+
+/* Buttons without a fill of their own share the site's button colours. */
+:where(.v-btn--variant-text, .v-btn--variant-outlined) {
+    color: #fff;
+    background-color: #191b24;
+}
+
+/* Disabled buttons fade into the page instead of turning light grey. */
+:where(.v-btn--disabled) {
+    opacity: 1;
+}
+
+:where(.v-btn--disabled) > .v-btn__overlay {
+    opacity: 0;
+}
+
+.v-btn--disabled {
+    color: rgba(0, 0, 0, 0.26) !important;
+}
+
+.v-btn--disabled.v-btn--variant-elevated {
+    background-color: rgba(0, 0, 0, 0.12) !important;
+}
+
+.v-btn--disabled.v-theme--dark {
+    color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.v-btn--disabled.v-theme--dark.v-btn--variant-elevated {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Dark fields: white text, and a white border while typing. */
+.v-input.v-theme--dark {
+    --v-theme-primary: 255, 255, 255;
+}
+
+:where(.v-input.v-theme--dark) {
+    color: #fff;
+}
+
+:where(.v-field--variant-outlined) {
+    --v-field-padding-end: 12px;
+}
+
+:where(.v-field--variant-outlined:not(.v-field--prepended)) {
+    --v-field-padding-start: 12px;
+}
+
+:where(.v-theme--dark.v-field--variant-outlined:not(.v-field--focused)) > .v-field__outline {
+    --v-field-border-opacity: 0.24;
+}
+
+:where(.v-theme--dark.v-field--variant-underlined:not(.v-field--focused)) > .v-field__outline {
+    --v-field-border-opacity: 0.7;
+}
+
+/* Puts the calendar button at the end of the field. */
+:where(input[type='date'].v-field__input) {
+    display: block;
+}
+
+:where(.v-switch__thumb) {
+    background-color: #bdbdbd;
+}
+
+/* A question and its choices on one line. */
+:where(.v-radio-group:has(.v-selection-control-group--inline)) > .v-input__control {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+:where(.v-radio-group) > .v-input__control > .v-label {
+    margin-inline-start: 0;
+    font-size: 14px;
+}
+
+:where(.v-radio-group) > .v-input__control > .v-label + .v-selection-control-group {
+    margin-top: 0;
+}
+
+:where(.v-card-title) {
+    padding: 16px;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 2rem;
+    letter-spacing: 0.0125em;
+}
+
+:where(.v-card-text) {
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    letter-spacing: 0.0071428571em;
+}
+
+:where(.v-theme--dark > .v-card-text) {
+    color: rgba(255, 255, 255, 0.7);
+}

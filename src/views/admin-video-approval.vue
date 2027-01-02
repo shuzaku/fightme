@@ -40,25 +40,23 @@
                     <div class="action-buttons">
                         <v-btn
                             color="success"
-                            dark
-                            large
+                            size="large"
                             :loading="video.approving"
                             :disabled="video.approving || video.rejecting"
                             @click="approveVideo(video)"
                         >
-                            <v-icon left>mdi-check</v-icon>
+                            <v-icon start>mdi-check</v-icon>
                             Approve
                         </v-btn>
 
                         <v-btn
                             color="error"
-                            dark
-                            large
+                            size="large"
                             :loading="video.rejecting"
                             :disabled="video.approving || video.rejecting"
                             @click="rejectVideo(video)"
                         >
-                            <v-icon left>mdi-close</v-icon>
+                            <v-icon start>mdi-close</v-icon>
                             Reject
                         </v-btn>
                     </div>
@@ -67,8 +65,8 @@
         </div>
 
         <div v-else-if="!loading" class="no-videos">
-            <v-alert type="info" outlined>
-                <v-icon left>mdi-information</v-icon>
+            <v-alert type="info" variant="outlined">
+                <v-icon start>mdi-information</v-icon>
                 No pending videos to review at this time.
             </v-alert>
         </div>
@@ -92,7 +90,7 @@
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="grey" text @click="rejectDialog = false"> Cancel </v-btn>
+                    <v-btn color="grey" variant="text" @click="rejectDialog = false"> Cancel </v-btn>
                     <v-btn
                         color="error"
                         :loading="currentVideo && currentVideo.rejecting"
@@ -176,7 +174,7 @@ export default {
         eventbus.$on('pendingVideo:updated', this.loadPendingVideos);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('pendingVideo:updated', this.loadPendingVideos);
     },
 

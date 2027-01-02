@@ -241,10 +241,14 @@ export default {
     },
 
     watch: {
-        streams() {
-            this.syncUrl();
-            this.scheduleTrayMounts();
-            this.$nextTick(this.measureTrayNow);
+        streams: {
+            handler() {
+                this.syncUrl();
+                this.scheduleTrayMounts();
+                this.$nextTick(this.measureTrayNow);
+            },
+            // Channels are added to and removed from the same list.
+            deep: true,
         },
         featuredIndex() {
             this.scheduleTrayMounts();
@@ -283,7 +287,7 @@ export default {
         }, 50);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this._resizeObserver) {
             this._resizeObserver.disconnect();
             this._resizeObserver = null;
@@ -391,7 +395,7 @@ export default {
             const STAGGER = 250;
             this.nonFeatured.forEach((s, i) => {
                 const t = setTimeout(() => {
-                    this.$set(this.mountedSet, s.channel, true);
+                    this.mountedSet[s.channel] = true;
                 }, FEATURED_HEADSTART + i * STAGGER);
                 this._trayMountTimers.push(t);
             });

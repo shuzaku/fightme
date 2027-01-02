@@ -418,7 +418,7 @@ export default {
         eventbus.$on('tournament:updated', this.onTournamentUpdated);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('tournament:updated', this.onTournamentUpdated);
     },
 
@@ -441,8 +441,7 @@ export default {
         },
 
         toggleStage(name) {
-            // Vue 2 can't observe plain key additions, hence $set.
-            this.$set(this.stageOverrides, name, !this.isStageOpen(name));
+            this.stageOverrides[name] = !this.isStageOpen(name);
         },
 
         roundKey(stageName, round) {
@@ -462,11 +461,7 @@ export default {
         },
 
         toggleRound(stageName, round) {
-            this.$set(
-                this.roundOverrides,
-                this.roundKey(stageName, round),
-                !this.isRoundOpen(stageName, round)
-            );
+            this.roundOverrides[this.roundKey(stageName, round)] = !this.isRoundOpen(stageName, round);
         },
 
         onTournamentUpdated(id) {

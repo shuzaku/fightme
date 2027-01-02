@@ -3,8 +3,8 @@
     <div class="sign-in-prompt">
         <h1>Log in to {{ purpose }}</h1>
         <div class="actions">
-            <v-btn class="log-in" rounded @click="open('login')">Log In</v-btn>
-            <v-btn rounded outlined dark @click="open('register')">Register</v-btn>
+            <v-btn class="log-in" rounded="pill" @click="open('login')">Log In</v-btn>
+            <v-btn rounded="pill" variant="outlined" @click="open('register')">Register</v-btn>
         </div>
     </div>
 </template>

@@ -5,14 +5,14 @@
             <h3>Combo Notation</h3>
             <div class="input-mode-toggle">
                 <v-btn
-                    small
+                    size="small"
                     :class="{ active: inputMode === 'text' }"
                     @click="inputMode = 'text'"
                 >
                     <i class="fas fa-keyboard"></i> Text
                 </v-btn>
                 <v-btn
-                    small
+                    size="small"
                     :class="{ active: inputMode === 'icons' }"
                     @click="inputMode = 'icons'"
                 >
@@ -25,10 +25,10 @@
         <div v-if="inputMode === 'text'" class="text-input-container">
             <v-textarea
                 v-model="notationText"
-                dark
+                theme="dark"
                 placeholder="Enter combo notation (e.g., 2M > 5H > 236S)"
                 rows="3"
-                @input="updateNotation"
+                @update:model-value="updateNotation"
             />
         </div>
 
@@ -52,7 +52,7 @@
                             class="notation-icon"
                         />
                         <span class="notation-text">{{ item }}</span>
-                        <v-icon small class="remove-btn" @click="removeNotationItem(index)"
+                        <v-icon size="small" class="remove-btn" @click="removeNotationItem(index)"
                             >mdi-close</v-icon
                         >
                     </div>
@@ -446,7 +446,7 @@ export default {
     name: 'ComboNotationInput',
 
     props: {
-        value: {
+        modelValue: {
             type: String,
             default: '',
         },
@@ -459,6 +459,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['update:modelValue'],
 
     data() {
         return {
@@ -624,7 +626,7 @@ export default {
     },
 
     watch: {
-        value(newVal) {
+        modelValue(newVal) {
             const currentString = this.inputMode === 'text' 
                 ? this.notationText 
                 : this.notationArray.join(' ');
@@ -640,9 +642,9 @@ export default {
     },
 
     mounted() {
-        if (this.value) {
-            this.notationText = this.value;
-            this.notationArray = this.value.split(' ').filter((item) => item.length > 0);
+        if (this.modelValue) {
+            this.notationText = this.modelValue;
+            this.notationArray = this.modelValue.split(' ').filter((item) => item.length > 0);
         }
     },
 
@@ -712,7 +714,7 @@ export default {
             } else {
                 notationString = this.notationArray.join(' ');
             }
-            this.$emit('input', notationString);
+            this.$emit('update:modelValue', notationString);
         },
     },
 };
@@ -764,13 +766,13 @@ export default {
     margin-top: 16px;
 }
 
-.text-input-container >>> .v-textarea .v-input__slot {
+.text-input-container :deep(.v-textarea .v-field) {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 8px !important;
 }
 
-.text-input-container >>> .v-textarea textarea {
+.text-input-container :deep(.v-textarea textarea) {
     color: #fff !important;
 }
 

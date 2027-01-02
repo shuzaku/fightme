@@ -79,7 +79,7 @@
                     <div class="ml-field">
                         <span>Game</span>
                         <game-search
-                            v-model="form.GameId"
+                            :value="form.GameId"
                             placeholder="Search game…"
                             @update:game="onGameSelected"
                         />

@@ -63,7 +63,7 @@
                     </div>
                 </div>
                 <div v-if="isAdmin" class="admin-edit-btn info-card" @click="openEditModal()">
-                    <span><v-icon small>mdi-pencil</v-icon> Edit</span>
+                    <span><v-icon size="small">mdi-pencil</v-icon> Edit</span>
                 </div>
             </div>
         </div>
@@ -113,6 +113,8 @@ export default {
         },
     },
 
+    emits: ['select-content-tab'],
+
     data() {
         return {
             game: null,
@@ -159,7 +161,7 @@ export default {
         this.isGameFollowed();
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('account:update', this.isGameFollowed);
     },
 

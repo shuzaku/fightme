@@ -361,7 +361,7 @@ const routes = [
     },
     // Catch-all — must be last.
     {
-        path: '*',
+        path: '/:pathMatch(.*)*',
         name: 'NotFound',
         component: NotFound,
         meta: {

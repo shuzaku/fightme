@@ -4,7 +4,7 @@
         <loading v-if="!gameResolveFailed && (resolvingGame || !resolvedGameId || loading)"></loading>
         <div v-else-if="gameResolveFailed" class="game-not-found">
             <p>We could not find that game. Check the link or browse all games.</p>
-            <v-btn text color="primary" :to="{ name: 'Games' }">Games</v-btn>
+            <v-btn variant="text" color="primary" :to="{ name: 'Games' }">Games</v-btn>
         </div>
         <div v-else class="character-container">
             <game-nav
@@ -49,19 +49,19 @@
                         <div class="cta-compact-actions">
                             <v-btn
                                 class="cta-compact-btn"
-                                rounded
-                                small
+                                rounded="pill"
+                                size="small"
                                 @click="openAddModal('match')"
                                 >Add Match</v-btn
                             >
                             <v-btn
                                 class="cta-compact-btn"
-                                rounded
-                                small
+                                rounded="pill"
+                                size="small"
                                 @click="openAddModal('combo')"
                                 >Add Combo</v-btn
                             >
-                            <v-btn class="cta-compact-btn" rounded small @click="createTierList"
+                            <v-btn class="cta-compact-btn" rounded="pill" size="small" @click="createTierList"
                                 >Create Tier List</v-btn
                             >
                         </div>
@@ -109,9 +109,9 @@
                     tournaments to help build the community!
                 </p>
                 <div class="cta-actions">
-                    <v-btn class="cta-btn" rounded @click="openAddModal('match')">Add Match</v-btn>
-                    <v-btn class="cta-btn" rounded @click="openAddModal('combo')">Add Combo</v-btn>
-                    <v-btn class="cta-btn" rounded @click="createTierList">Create Tier List</v-btn>
+                    <v-btn class="cta-btn" rounded="pill" @click="openAddModal('match')">Add Match</v-btn>
+                    <v-btn class="cta-btn" rounded="pill" @click="openAddModal('combo')">Add Combo</v-btn>
+                    <v-btn class="cta-btn" rounded="pill" @click="createTierList">Create Tier List</v-btn>
                 </div>
             </div>
 
@@ -419,7 +419,7 @@ export default {
         });
     },
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {
         commaDelimited,

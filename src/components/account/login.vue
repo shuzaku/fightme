@@ -54,11 +54,10 @@
                         type="email"
                         class="form-control"
                         placeholder="Email address"
-                        value
                         required
                         autofocus
-                        dark
-                        outlined
+                        theme="dark"
+                        variant="outlined"
                     />
                 </div>
 
@@ -70,10 +69,9 @@
                         type="password"
                         class="form-control"
                         placeholder="Password"
-                        value
                         required
-                        dark
-                        outlined
+                        theme="dark"
+                        variant="outlined"
                     />
                 </div>
             </div>
@@ -82,8 +80,8 @@
                 <v-btn
                     v-if="!isResetPassword"
                     class="submit-btn"
-                    rounded
-                    large
+                    rounded="pill"
+                    size="large"
                     block
                     :loading="isLoading"
                     :disabled="isLoading || !form.email || (!isResetPassword && !form.password)"
@@ -98,8 +96,8 @@
                 <v-btn
                     v-else
                     class="submit-btn"
-                    rounded
-                    large
+                    rounded="pill"
+                    size="large"
                     block
                     :disabled="!form.email || isLoading"
                     :loading="isLoading"
@@ -110,8 +108,8 @@
 
                 <v-btn
                     class="secondary-btn"
-                    rounded
-                    text
+                    rounded="pill"
+                    variant="text"
                     :disabled="isLoading"
                     @click="TogglePasswordReset()"
                 >
@@ -133,6 +131,8 @@ import {
 import { auth, authErrorMessage } from '@/services/firebase';
 
 export default {
+    emits: ['closeModal'],
+
     data() {
         return {
             form: {
@@ -423,11 +423,11 @@ export default {
     margin-bottom: 0;
 }
 
-.login-modal .v-text-field--outlined >>> .v-input__control {
+.login-modal .v-text-field :deep(.v-input__control) {
     min-height: 50px;
 }
 
-.login-modal .v-text-field--outlined >>> .v-input__slot {
+.login-modal .v-text-field :deep(.v-field) {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
@@ -435,24 +435,24 @@ export default {
     transition: all 0.3s ease;
 }
 
-.login-modal .v-text-field--outlined >>> .v-input__slot:hover {
+.login-modal .v-text-field :deep(.v-field:hover) {
     border-color: rgba(62, 180, 137, 0.5) !important;
     background: rgba(255, 255, 255, 0.08) !important;
 }
 
-.login-modal .v-text-field--outlined.v-input--is-focused >>> .v-input__slot {
+.login-modal .v-text-field.v-input--focused :deep(.v-field) {
     border-color: #3eb489 !important;
     background: rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 0 0 3px rgba(62, 180, 137, 0.1);
 }
 
-.login-modal .v-text-field--outlined >>> .v-input__slot input {
+.login-modal .v-text-field :deep(.v-field input) {
     color: #fff !important;
     font-size: 15px;
     padding-left: 8px;
 }
 
-.login-modal .v-text-field--outlined >>> .v-input__slot input::placeholder {
+.login-modal .v-text-field :deep(.v-field input::placeholder) {
     color: #ffffff60 !important;
     opacity: 1;
 }

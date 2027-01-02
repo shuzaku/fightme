@@ -32,7 +32,7 @@
                         </div>
                         <div class="game-container">
                             <game-search
-                                v-model="selectedGameId"
+                                :value="selectedGameId"
                                 :filteredGameIds="allowedGameIds"
                                 @update:game="setGame($event)"
                             />
@@ -57,7 +57,7 @@
                         </div>
                         <div class="character-container">
                             <character-search
-                                v-model="characterId"
+                                :value="characterId"
                                 :gameId="selectedGameId"
                                 @update:character="setCharacter($event)"
                             />
@@ -76,11 +76,11 @@
                                 <i class="fas fa-link input-icon"></i>
                                 <v-text-field
                                     v-model="videoUrl"
-                                    dark
+                                    theme="dark"
                                     type="text"
                                     placeholder="YouTube or Twitter Video URL"
-                                    outlined
-                                    @input="processVideoUrl"
+                                    variant="outlined"
+                                    @update:model-value="processVideoUrl"
                                 />
                             </div>
 
@@ -116,19 +116,19 @@
                             <div class="stat-input">
                                 <v-text-field
                                     v-model="comboDamage"
-                                    dark
+                                    theme="dark"
                                     type="number"
                                     placeholder="Damage"
-                                    outlined
+                                    variant="outlined"
                                 />
                             </div>
                             <div class="stat-input">
                                 <v-text-field
                                     v-model="comboHits"
-                                    dark
+                                    theme="dark"
                                     type="number"
                                     placeholder="Hits"
-                                    outlined
+                                    variant="outlined"
                                 />
                             </div>
                         </div>
@@ -138,8 +138,8 @@
                     <div class="form-actions">
                         <v-btn
                             class="submit-btn"
-                            rounded
-                            large
+                            rounded="pill"
+                            size="large"
                             block
                             :disabled="!isValidated"
                             :loading="isSubmitting"
@@ -1158,14 +1158,14 @@ export default {
     pointer-events: none;
 }
 
-.video-container >>> .v-text-field--outlined .v-input__slot {
+.video-container :deep(.v-text-field .v-field) {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
     padding-left: 45px !important;
 }
 
-.video-container >>> .v-text-field--outlined .v-input__slot input {
+.video-container :deep(.v-text-field .v-field input) {
     color: #fff !important;
 }
 
@@ -1183,13 +1183,13 @@ export default {
     margin-top: 16px;
 }
 
-.stat-input >>> .v-text-field--outlined .v-input__slot {
+.stat-input :deep(.v-text-field .v-field) {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
 }
 
-.stat-input >>> .v-text-field--outlined .v-input__slot input {
+.stat-input :deep(.v-text-field .v-field input) {
     color: #fff !important;
 }
 

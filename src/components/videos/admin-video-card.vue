@@ -165,26 +165,26 @@
                         class="favorite-button"
                         @click="showCollections = !showCollections"
                     >
-                        <v-icon light> mdi-plus </v-icon>
+                        <v-icon> mdi-plus </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="editVideo()">
-                        <v-icon dark> mdi-wrench </v-icon>
+                        <v-icon color="white"> mdi-wrench </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="deleteVideo()">
-                        <v-icon dark> mdi-delete </v-icon>
+                        <v-icon color="white"> mdi-delete </v-icon>
                     </v-btn>
                     <v-btn
                         v-if="!isFavorited"
                         class="favorite-button"
                         @click="favoriteVideo()"
                     >
-                        <v-icon light> mdi-heart-outline </v-icon>
+                        <v-icon> mdi-heart-outline </v-icon>
                     </v-btn>
                     <v-btn v-else class="unfavorite-button" @click="unfavoriteVideo()">
                         <v-icon> mdi-heart </v-icon>
                     </v-btn>
                     <v-btn class="share-button" @click="copyLink()">
-                        <v-icon light> mdi-link </v-icon>
+                        <v-icon> mdi-link </v-icon>
                     </v-btn>
                 </div>
             </div>
@@ -220,7 +220,7 @@ export default {
             type: String,
             required: true,
         },
-        value: {
+        modelValue: {
             type: Boolean,
             default: false,
         },
@@ -237,6 +237,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['video:delete', 'update:modelValue'],
 
     data() {
         return {
@@ -259,8 +261,8 @@ export default {
         },
 
         comboData() {
-            var combo = this.rawVideoData.Combos[0];
-            if (this.rawVideoData.ContentType === 'Combo' && this.rawVideoData.Combos[0]) {
+            var combo = this.rawVideoData.Combos && this.rawVideoData.Combos[0];
+            if (this.rawVideoData.ContentType === 'Combo' && combo) {
                 return {
                     id: combo._id,
                     character: {
@@ -283,22 +285,22 @@ export default {
 
     watch: {
         // The parent's v-model holds whether this video is playing.
-        value() {
+        modelValue() {
             if (this.video.videoType === 'uploaded') {
-                if (this.value === true) {
+                if (this.modelValue === true) {
                     this.$refs.videoRef.play();
                 } else {
                     this.$refs.videoRef.pause();
                 }
             } else if (this.video.videoType === 'youtube' && this.player) {
-                if (this.value === true) {
+                if (this.modelValue === true) {
                     this.player.playVideo();
                 } else {
                     this.player.pauseVideo();
                 }
             }
 
-            if (this.value === true && this.video.match.startTime) {
+            if (this.modelValue === true && this.video.match.startTime) {
                 this.setTimer();
             }
         },
@@ -338,11 +340,11 @@ export default {
 
         playVideo() {
             if (this.video.videoType === 'uploaded') {
-                if (this.value) {
+                if (this.modelValue) {
                     this.$refs.videoRef.play();
                 }
             } else if (this.video.videoType === 'youtube') {
-                if (this.value) {
+                if (this.modelValue) {
                     // this.player.playVideo();
                 }
             }
@@ -350,7 +352,7 @@ export default {
 
         ready(event) {
             this.player = event.target;
-            if (this.value) {
+            if (this.modelValue) {
                 this.player.playVideo();
                 if (this.video.startTime) {
                     this.setTimer();
@@ -448,7 +450,7 @@ export default {
             const isYoutube = typeof vt === 'string' && vt.toLowerCase() === 'youtube';
 
             if (going === this.$waypointMap.GOING_OUT) {
-                this.$emit('input', false);
+                this.$emit('update:modelValue', false);
                 pauseWaypointMedia({
                     videoType: this.video.videoType,
                     videoRef: this.$refs.videoRef,
@@ -460,7 +462,7 @@ export default {
                 return;
             }
             if (going === this.$waypointMap.GOING_IN && direction && !isYoutube) {
-                this.$emit('input', true);
+                this.$emit('update:modelValue', true);
             }
         },
 

@@ -1,4 +1,4 @@
-import Vue from 'vue';
+import { createApp } from 'vue';
 
 // Library styles load before the site's own, which override them.
 import vuetify from '@/plugins/vuetify' // path to vuetify export
@@ -6,10 +6,10 @@ import 'quill/dist/quill.core.css' // import styles
 import 'quill/dist/quill.snow.css' // for snow theme
 
 import App from './App.vue';
-import VueRouter from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 
 import routes from './routes.js';
-import VueWaypoint from 'vue-waypoint'
+import { waypoint, WAYPOINT_MAP } from '@/scripts/waypoint'
 import Multiselect from 'vue-multiselect'
 import YoutubePlayer from '@/components/media-player/youtube-player.vue'
 
@@ -26,31 +26,20 @@ import {faInstagram} from '@fortawesome/free-brands-svg-icons'
 import {faTwitch} from '@fortawesome/free-brands-svg-icons'
 import { faBars } from '@fortawesome/free-solid-svg-icons'
 
-import VueGtag from "vue-gtag";
+import { createGtag } from "vue-gtag";
 
 
 library.add(faTwitter,faDiscord,faTiktok,faYoutube,faInstagram,faTwitch,faBars)
 
 
-
-
-Vue.use(VueWaypoint)
-Vue.use(VueRouter);
-Vue.component('multiselect', Multiselect)
-Vue.component('font-awesome-icon', FontAwesomeIcon)
-Vue.component('youtube-media', YoutubePlayer)
-
-
-Vue.config.productionTip = false;
-
-const router = new VueRouter({
-  mode: 'history',
+const router = createRouter({
+  history: createWebHistory(),
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition;
     } else {
-      return { x: 0, y: 0 };
+      return { left: 0, top: 0 };
     }
   }
 });
@@ -73,15 +62,18 @@ router.afterEach((to) => {
 // Initialize authentication service
 AuthService.initializeAuth();
 
-// Configuration VueAnalytics
-Vue.use(VueGtag, {
-  config: { id: "GTM-WPH3J5K" }
-});
+const app = createApp(App);
 
+app.use(router);
+app.use(vuetify);
+app.use(createGtag({ tagId: "GTM-WPH3J5K" }));
 
-new Vue({
-  router,
-  vuetify,
-  components: { App },
-  render: h => h(App)
-}).$mount('#app');
+app.directive('waypoint', waypoint);
+app.config.globalProperties.$waypointMap = WAYPOINT_MAP;
+
+app.component('multiselect', Multiselect)
+app.component('font-awesome-icon', FontAwesomeIcon)
+app.component('youtube-media', YoutubePlayer)
+
+// Pages read the address as soon as they open, so wait until the router knows it.
+router.isReady().then(() => app.mount('#root'));

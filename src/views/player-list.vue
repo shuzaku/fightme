@@ -2,10 +2,12 @@
 <template>
     <div ref="videoViewRef" class="player-list-view">
         <table>
-            <tr v-for="player in players" :key="player.id">
-                <td>{{ player.appearance }}</td>
-                <td>{{ player.name }}</td>
-            </tr>
+            <tbody>
+                <tr v-for="player in players" :key="player.id">
+                    <td>{{ player.appearance }}</td>
+                    <td>{{ player.name }}</td>
+                </tr>
+            </tbody>
         </table>
     </div>
 </template>
@@ -32,7 +34,7 @@ export default {
         this.queryPlayers();
     },
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {
         async queryPlayers() {

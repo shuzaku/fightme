@@ -23,7 +23,7 @@
                 <rich-text-editor ref="myQuillEditor" v-model="content" />
             </div>
             <div>
-                <v-btn class="submit-btn" rounded @click="addArticle()">Submit</v-btn>
+                <v-btn class="submit-btn" rounded="pill" @click="addArticle()">Submit</v-btn>
             </div>
         </div>
     </div>
@@ -45,6 +45,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['closeModal'],
 
     data() {
         return {

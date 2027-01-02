@@ -52,6 +52,8 @@ export default {
         }
     },
 
+    emits: ['update:collection'],
+
     data() {
         return {
             collections: [],
@@ -71,7 +73,7 @@ export default {
         eventbus.$on('collection:update', this.getCollections);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('collection:update', this.getCollections);
     },
 

@@ -64,7 +64,7 @@ export default {
         eventbus.$on('account:update', this.getFollows);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('account:update', this.getFollows);
         this.heightObserver.disconnect();
         document.documentElement.style.removeProperty('--app-follows-height');

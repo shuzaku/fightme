@@ -84,7 +84,7 @@ export default {
         eventbus.$on('note:update', this.queryNotes);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('note:update', this.queryNotes);
     },
 

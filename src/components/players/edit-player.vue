@@ -6,18 +6,18 @@
         <div v-else class="form">
             <div v-if="player.imageUrl" class="player-img-container">
                 <img :src="player.imageUrl" class="player-img" />
-                <v-btn small @click="player.imageUrl = ''">Remove</v-btn>
+                <v-btn size="small" @click="player.imageUrl = ''">Remove</v-btn>
             </div>
-            <v-text-field v-model="player.imageUrl" dark type="text" placeholder="Image URL" />
-            <v-text-field v-model="player.name" dark type="text" placeholder="Player Name" />
-            <v-text-field v-model="player.twitter" dark type="text" placeholder="Twitter URL" />
-            <v-text-field v-model="player.stream" dark type="text" placeholder="Twitch URL" />
-            <v-text-field v-model="player.youtube" dark type="text" placeholder="YouTube URL" />
+            <v-text-field v-model="player.imageUrl" theme="dark" type="text" placeholder="Image URL" />
+            <v-text-field v-model="player.name" theme="dark" type="text" placeholder="Player Name" />
+            <v-text-field v-model="player.twitter" theme="dark" type="text" placeholder="Twitter URL" />
+            <v-text-field v-model="player.stream" theme="dark" type="text" placeholder="Twitch URL" />
+            <v-text-field v-model="player.youtube" theme="dark" type="text" placeholder="YouTube URL" />
 
             <div v-if="errorMessage" class="error-msg">{{ errorMessage }}</div>
             <div v-if="successMessage" class="success-msg">{{ successMessage }}</div>
 
-            <v-btn class="submit-btn" rounded :loading="isSaving" @click="savePlayer()">
+            <v-btn class="submit-btn" rounded="pill" :loading="isSaving" @click="savePlayer()">
                 Save Changes
             </v-btn>
         </div>

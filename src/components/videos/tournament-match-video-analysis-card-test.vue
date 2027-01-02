@@ -276,26 +276,28 @@
                 </div>
                 <div v-if="currentNav === 'stats'" class="stats">
                     <table>
-                        <tr>
-                            <th></th>
-                            <th>Player1</th>
-                            <th>Player2</th>
-                        </tr>
-                        <tr>
-                            <td>Counters</td>
-                            <td class="value">{{ player1Counter.length }}</td>
-                            <td class="value">{{ player2Counter.length }}</td>
-                        </tr>
-                        <tr>
-                            <td>Reversals</td>
-                            <td class="value">{{ player1Reversal.length }}</td>
-                            <td class="value">{{ player2Reversal.length }}</td>
-                        </tr>
-                        <tr>
-                            <td>Punishes</td>
-                            <td class="value">{{ player1Punish.length }}</td>
-                            <td class="value">{{ player2Punish.length }}</td>
-                        </tr>
+                        <tbody>
+                            <tr>
+                                <th></th>
+                                <th>Player1</th>
+                                <th>Player2</th>
+                            </tr>
+                            <tr>
+                                <td>Counters</td>
+                                <td class="value">{{ player1Counter.length }}</td>
+                                <td class="value">{{ player2Counter.length }}</td>
+                            </tr>
+                            <tr>
+                                <td>Reversals</td>
+                                <td class="value">{{ player1Reversal.length }}</td>
+                                <td class="value">{{ player2Reversal.length }}</td>
+                            </tr>
+                            <tr>
+                                <td>Punishes</td>
+                                <td class="value">{{ player1Punish.length }}</td>
+                                <td class="value">{{ player2Punish.length }}</td>
+                            </tr>
+                        </tbody>
                     </table>
                 </div>
                 <div class="admin-controls">
@@ -311,26 +313,26 @@
                         class="favorite-button"
                         @click="showCollections = !showCollections"
                     >
-                        <v-icon light> mdi-plus </v-icon>
+                        <v-icon> mdi-plus </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="editVideo()">
-                        <v-icon dark> mdi-wrench </v-icon>
+                        <v-icon color="white"> mdi-wrench </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="deleteVideo(video.match)">
-                        <v-icon dark> mdi-delete </v-icon>
+                        <v-icon color="white"> mdi-delete </v-icon>
                     </v-btn>
                     <v-btn
                         v-if="!isFavorited"
                         class="favorite-button"
                         @click="favoriteVideo()"
                     >
-                        <v-icon light> mdi-heart-outline </v-icon>
+                        <v-icon> mdi-heart-outline </v-icon>
                     </v-btn>
                     <v-btn v-else class="unfavorite-button" @click="unfavoriteVideo()">
                         <v-icon> mdi-heart </v-icon>
                     </v-btn>
                     <v-btn class="share-button" @click="copyLink()">
-                        <v-icon light> mdi-link </v-icon>
+                        <v-icon> mdi-link </v-icon>
                     </v-btn>
                 </div>
             </div>

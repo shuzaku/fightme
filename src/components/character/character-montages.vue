@@ -23,11 +23,11 @@
                     characters.
                 </p>
                 <div class="feed-end-actions">
-                    <v-btn small outlined class="feed-end-btn" @click="openAddMontage">+ Add Montage</v-btn>
-                    <v-btn small outlined class="feed-end-btn" @click="$router.push('/montages/')">
+                    <v-btn size="small" variant="outlined" class="feed-end-btn" @click="openAddMontage">+ Add Montage</v-btn>
+                    <v-btn size="small" variant="outlined" class="feed-end-btn" @click="$router.push('/montages/')">
                         Browse Montages
                     </v-btn>
-                    <v-btn small outlined class="feed-end-btn" @click="$router.push('/explore')">
+                    <v-btn size="small" variant="outlined" class="feed-end-btn" @click="$router.push('/explore')">
                         Explore Characters
                     </v-btn>
                 </div>
@@ -96,7 +96,7 @@ export default {
         window.addEventListener('scroll', this.handleScroll);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('scroll', this.handleScroll);
     },
 

@@ -26,6 +26,8 @@ export default {
         },
     },
 
+    emits: ['update:match'],
+
     data() {
         return {};
     },

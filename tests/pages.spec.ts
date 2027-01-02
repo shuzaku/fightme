@@ -1,4 +1,4 @@
-import { aya, boro, combo, matches, tournament } from './support/data';
+import { aya, boro, combo, matches, tierList, tournament } from './support/data';
 import { expect, test } from './support/test';
 
 const [match] = matches;
@@ -31,7 +31,9 @@ const PUBLIC_PAGES: [path: string, text: string][] = [
     ['/favorite-combos', 'Log in to see your favorite combos'],
     ['/tournaments', 'Test Cup 2026'],
     [`/tournaments/${tournament._id}`, 'Test Cup 2026'],
+    ['/tournament-bulk', 'Ann Example'],
     ['/tier-lists', 'Test tier list'],
+    [`/tier-lists/${tierList._id}`, 'Test tier list'],
     ['/tier-list-maker', 'Tier List Maker'],
     ['/gameplans', 'My Gameplans'],
     ['/gameplan-maker', 'Gameplan Maker'],
@@ -95,3 +97,25 @@ for (const path of ['/players/', '/notes']) {
         await heading.click({ trial: true, timeout: 5_000 });
     });
 }
+
+test('streams can be added to multistream and removed', async ({ page }) => {
+    await page.goto('/multistream');
+    const channel = page.getByPlaceholder('Twitch channel name');
+    for (const name of ['first_channel', 'second_channel']) {
+        await channel.fill(name);
+        await page.getByText('+ Add', { exact: true }).click();
+    }
+    await expect(page.locator('.ms-count')).toHaveText('2');
+    await expect(page).toHaveURL(/first_channel.*second_channel/);
+    await page.getByText('Clear All').click();
+    await expect(page.getByText('No streams added yet')).toBeVisible();
+});
+
+test('tournaments can be filtered by tier', async ({ page }) => {
+    await page.goto('/tournaments');
+    await page.locator('#tier-filter-anchor .v-select').click();
+    const search = page.waitForRequest((request) => /tournamentSearch.*tier=2/i.test(request.url()));
+    await page.locator('.v-list-item').getByText('Tier 2', { exact: true }).click();
+    await search;
+    await expect(page.locator('#tier-filter-anchor .v-chip')).toContainText('Tier 2');
+});

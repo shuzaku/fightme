@@ -41,8 +41,8 @@
                     type="text"
                     name="name"
                     placeholder="Player name"
-                    dark
-                    outlined
+                    theme="dark"
+                    variant="outlined"
                     hide-details
                 />
             </div>
@@ -56,8 +56,8 @@
                     v-model="player.imageUrl"
                     type="text"
                     placeholder="Profile image URL (optional)"
-                    dark
-                    outlined
+                    theme="dark"
+                    variant="outlined"
                     hide-details
                 />
             </div>
@@ -69,8 +69,8 @@
 
             <v-btn
                 class="add-player__submit"
-                rounded
-                large
+                rounded="pill"
+                size="large"
                 block
                 :disabled="!canSubmit"
                 :loading="isSaving"
@@ -89,6 +89,8 @@ import { eventbus } from '@/main';
 
 export default {
     name: 'NewPlayer',
+
+    emits: ['closeModal'],
 
     data() {
         return {
@@ -320,11 +322,11 @@ export default {
     min-width: 0;
 }
 
-.add-player >>> .v-text-field--outlined .v-input__control {
+.add-player :deep(.v-text-field .v-input__control) {
     min-height: 50px;
 }
 
-.add-player >>> .v-text-field--outlined .v-input__slot {
+.add-player :deep(.v-text-field .v-field) {
     background: var(--player-surface) !important;
     border: 1px solid var(--player-border) !important;
     border-radius: 12px !important;
@@ -332,23 +334,23 @@ export default {
     transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
-.add-player >>> .v-text-field--outlined .v-input__slot:hover {
+.add-player :deep(.v-text-field .v-field:hover) {
     border-color: rgba(62, 180, 137, 0.45) !important;
     background: rgba(255, 255, 255, 0.08) !important;
 }
 
-.add-player >>> .v-text-field--outlined.v-input--is-focused .v-input__slot {
+.add-player :deep(.v-text-field.v-input--focused .v-field) {
     border-color: var(--player-accent) !important;
     background: rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 0 0 3px rgba(62, 180, 137, 0.12);
 }
 
-.add-player >>> .v-text-field--outlined .v-input__slot input {
+.add-player :deep(.v-text-field .v-field input) {
     color: #fff !important;
     font-size: 15px;
 }
 
-.add-player >>> .v-text-field--outlined .v-input__slot input::placeholder {
+.add-player :deep(.v-text-field .v-field input::placeholder) {
     color: rgba(255, 255, 255, 0.38) !important;
     opacity: 1;
 }

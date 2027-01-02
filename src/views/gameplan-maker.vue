@@ -388,19 +388,19 @@ export default {
     },
     applyEdgeType(type) {
       if (!this.activeEdge) return;
-      this.$set(this.activeEdge, 'label', type.abbr);
-      this.$set(this.activeEdge, 'color', type.color);
-      this.$set(this.activeEdge, 'arrowType', type.label);
+      this.activeEdge.label = type.abbr;
+      this.activeEdge.color = type.color;
+      this.activeEdge.arrowType = type.label;
       if (this.$refs.canvas) this.$refs.canvas.emitChange();
     },
     applyEdgeStyle(styleId) {
       if (!this.activeEdge) return;
-      this.$set(this.activeEdge, 'style', styleId);
+      this.activeEdge.style = styleId;
       if (this.$refs.canvas) this.$refs.canvas.emitChange();
     },
     applyEdgeColor(color) {
       if (!this.activeEdge) return;
-      this.$set(this.activeEdge, 'color', color);
+      this.activeEdge.color = color;
       if (this.$refs.canvas) this.$refs.canvas.emitChange();
     },
     onEdgeFieldChange() {
@@ -689,7 +689,7 @@ export default {
 
 .banner-fade-enter-active,
 .banner-fade-leave-active { transition: opacity 0.2s, max-height 0.2s; max-height: 50px; overflow: hidden; }
-.banner-fade-enter,
+.banner-fade-enter-from,
 .banner-fade-leave-to { opacity: 0; max-height: 0; }
 
 .gp-tool-btn {
@@ -1025,7 +1025,7 @@ export default {
 
 .toast-fade-enter-active,
 .toast-fade-leave-active { transition: opacity 0.3s; }
-.toast-fade-enter,
+.toast-fade-enter-from,
 .toast-fade-leave-to { opacity: 0; }
 
 .gp-panel-toggle {

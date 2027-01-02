@@ -15,7 +15,7 @@
             label="playerName"
             track-by="id"
             @tag="addPlayer($event)"
-            @input="setPlayer"
+            @update:model-value="setPlayer"
             @search-change="isMatch($event)"
         >
             <template #selection="{ values, isOpen }">
@@ -62,6 +62,8 @@ export default {
         },
     },
 
+    emits: ['update:player'],
+
     data() {
         return {
             players: [],
@@ -91,7 +93,7 @@ export default {
         eventbus.$on('add:new-player', this.onPlayersChanged);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('add:new-player', this.onPlayersChanged);
         if (this.unsubscribeCache) {
             this.unsubscribeCache();

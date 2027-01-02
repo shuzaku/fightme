@@ -15,42 +15,44 @@
         </multiselect>
         <div v-if="selectedMoves" class="table-container">
             <table v-for="move in selectedMoves" :key="move.id">
-                <tr>
-                    <td class="label">Name</td>
-                    <td class="value">{{ move.name }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Command</td>
-                    <td class="value">{{ move.command }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Damage</td>
-                    <td class="value">{{ move.damage }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Guard</td>
-                    <td class="value">{{ move.guard }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Startup</td>
-                    <td class="value">{{ move.startUp }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Active</td>
-                    <td class="value">{{ move.active }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Recovery</td>
-                    <td class="value">{{ move.recovery }}</td>
-                </tr>
-                <tr>
-                    <td class="label">On Block</td>
-                    <td class="value">{{ move.onBlock }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Invulnability</td>
-                    <td class="value">{{ move.invulnerability }}</td>
-                </tr>
+                <tbody>
+                    <tr>
+                        <td class="label">Name</td>
+                        <td class="value">{{ move.name }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Command</td>
+                        <td class="value">{{ move.command }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Damage</td>
+                        <td class="value">{{ move.damage }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Guard</td>
+                        <td class="value">{{ move.guard }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Startup</td>
+                        <td class="value">{{ move.startUp }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Active</td>
+                        <td class="value">{{ move.active }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Recovery</td>
+                        <td class="value">{{ move.recovery }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">On Block</td>
+                        <td class="value">{{ move.onBlock }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Invulnability</td>
+                        <td class="value">{{ move.invulnerability }}</td>
+                    </tr>
+                </tbody>
             </table>
         </div>
     </div>

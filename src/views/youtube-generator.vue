@@ -21,7 +21,7 @@
                             <h2>Game Selection</h2>
                         </div>
                         <div class="input-wrapper">
-                            <game-search v-model="game.id" @update:game="updateGame($event)" />
+                            <game-search :value="game.id" @update:game="updateGame($event)" />
                         </div>
                     </div>
 
@@ -33,13 +33,13 @@
                             </div>
                             <div class="input-wrapper">
                                 <player-search
-                                    v-model="player1.id"
+                                    :value="player1.id"
                                     @update:player="addPlayer1($event)"
                                 />
                             </div>
                             <div v-if="game.id" class="input-wrapper">
                                 <character-search
-                                    v-model="player1.characters"
+                                    :value="player1.characters"
                                     :gameId="game.id"
                                     @update:character="setPlayer1Characters($event)"
                                 />
@@ -57,13 +57,13 @@
                             </div>
                             <div class="input-wrapper">
                                 <player-search
-                                    v-model="player2.id"
+                                    :value="player2.id"
                                     @update:player="addPlayer2($event)"
                                 />
                             </div>
                             <div v-if="game.id" class="input-wrapper">
                                 <character-search
-                                    v-model="player2.characters"
+                                    :value="player2.characters"
                                     :gameId="game.id"
                                     @update:character="setPlayer2Characters($event)"
                                 />
@@ -74,8 +74,8 @@
                     <div class="submit-section">
                         <v-btn
                             class="generate-btn"
-                            rounded
-                            large
+                            rounded="pill"
+                            size="large"
                             block
                             :disabled="
                                 !game.id ||
@@ -102,8 +102,8 @@
                             </div>
                             <v-btn
                                 class="copy-btn"
-                                icon
-                                small
+                                icon density="compact" variant="text"
+                                size="small"
                                 @click="copyToClipboard(title, 'Title')"
                             >
                                 <i class="fas fa-copy"></i>
@@ -123,8 +123,8 @@
                             </div>
                             <v-btn
                                 class="copy-btn"
-                                icon
-                                small
+                                icon density="compact" variant="text"
+                                size="small"
                                 @click="copyToClipboard(descriptionText(), 'Description')"
                             >
                                 <i class="fas fa-copy"></i>
@@ -142,8 +142,8 @@
                             </div>
                             <v-btn
                                 class="copy-btn"
-                                icon
-                                small
+                                icon density="compact" variant="text"
+                                size="small"
                                 @click="copyToClipboard(response, 'Tags')"
                             >
                                 <i class="fas fa-copy"></i>
@@ -551,16 +551,16 @@ export default {
     overflow-y: auto;
 }
 
-.description-output >>> p {
+.description-output :deep(p) {
     margin: 0 0 12px 0;
 }
 
-.description-output >>> ul {
+.description-output :deep(ul) {
     margin: 8px 0;
     padding-left: 24px;
 }
 
-.description-output >>> li {
+.description-output :deep(li) {
     margin: 4px 0;
 }
 

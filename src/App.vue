@@ -122,7 +122,7 @@ export default {
         window.addEventListener('resize', this.calculateScreenWidth);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('open:widget', this.openModal);
         eventbus.$off('video:favorite', this.addFavoriteVideo);
         eventbus.$off('game:follow', this.followGame);
@@ -412,7 +412,8 @@ h2 {
     margin-bottom: 24px;
 }
 
-button {
+/* Vuetify styles its own buttons. */
+button:where(:not(.v-btn)) {
     padding: 12px 24px;
     border-radius: 24px;
     background: #191b24;
@@ -434,8 +435,8 @@ p {
     padding: initial;
 }
 
-.v-input--selection-controls .v-input__slot > .v-label,
-.v-input--selection-controls .v-radio > .v-label {
+.v-radio-group .v-label,
+.v-switch .v-label {
     color: #fff;
 }
 

@@ -28,15 +28,15 @@
 
                     <div class="player-actions">
                         <div v-if="account && !isFollowed" class="action-btn follow-btn" @click="followPlayer()">
-                            <v-icon small>mdi-heart-outline</v-icon>
+                            <v-icon size="small">mdi-heart-outline</v-icon>
                             <span>Follow</span>
                         </div>
                         <div v-if="account && isFollowed" class="action-btn unfollow-btn" @click="unfollowPlayer()">
-                            <v-icon small>mdi-heart</v-icon>
+                            <v-icon size="small">mdi-heart</v-icon>
                             <span>Following</span>
                         </div>
                         <div v-if="isAdmin" class="action-btn edit-btn" @click="openEditModal()">
-                            <v-icon small>mdi-pencil</v-icon>
+                            <v-icon size="small">mdi-pencil</v-icon>
                             <span>Edit</span>
                         </div>
                     </div>
@@ -114,9 +114,8 @@
                 This is your player profile
                 <v-btn
                     v-if="canUnlink"
-                    x-small
-                    text
-                    dark
+                    size="x-small"
+                    variant="text"
                     class="ml-1 link-action-text-btn"
                     :disabled="linkLoading"
                     @click="unlinkFromAccount"
@@ -130,10 +129,9 @@
             <div v-else-if="canUseInstantLink" class="link-claim">
                 <p class="link-pill subtext">As an admin, you can link this profile directly.</p>
                 <v-btn
-                    small
+                    size="small"
                     color="primary"
-                    dark
-                    depressed
+                    variant="flat"
                     class="link-claim-primary"
                     :loading="linkLoading"
                     :disabled="!resolvedPlayerId"
@@ -148,9 +146,8 @@
                 </div>
                 <v-btn
                     v-if="linkRequest && linkRequest._id"
-                    x-small
-                    text
-                    dark
+                    size="x-small"
+                    variant="text"
                     class="mt-1 link-action-text-btn"
                     :disabled="requestLoading"
                     @click="cancelLinkRequest"
@@ -166,10 +163,9 @@
                     >.
                 </div>
                 <v-btn
-                    small
+                    size="small"
                     color="primary"
-                    dark
-                    depressed
+                    variant="flat"
                     class="link-claim-primary mt-1"
                     :loading="linkLoading"
                     :disabled="!resolvedPlayerId"
@@ -184,10 +180,9 @@
                     is created.
                 </p>
                 <v-btn
-                    small
+                    size="small"
                     color="primary"
-                    dark
-                    depressed
+                    variant="flat"
                     class="link-claim-primary"
                     :loading="linkLoading"
                     :disabled="!resolvedPlayerId"
@@ -230,6 +225,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['player-filter:update', 'query-tournament-matches', 'query-online-matches', 'query-tournament-history'],
 
     data() {
         return {
@@ -367,7 +364,7 @@ export default {
         eventbus.$on('account:update', this.onAccountUpdate);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('account:update', this.isPlayerFollowed);
         eventbus.$off('account:update', this.onAccountUpdate);
     },
@@ -1015,7 +1012,7 @@ export default {
     border-color: #2d8a6a !important;
 }
 
-.player-nav .link-claim .v-btn:not(.v-btn--text):not(.link-claim-primary) {
+.player-nav .link-claim .v-btn:not(.v-btn--variant-text):not(.link-claim-primary) {
     color: #f5f5ff !important;
     font-weight: 600;
 }

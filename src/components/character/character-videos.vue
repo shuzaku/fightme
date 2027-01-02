@@ -92,6 +92,8 @@ export default {
         },
     },
 
+    emits: ['update:pointOnly'],
+
     data() {
         return {};
     },
@@ -102,7 +104,7 @@ export default {
 
     mounted() {},
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {},
 };

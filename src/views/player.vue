@@ -38,7 +38,6 @@
 
                 <tournament-match-video-card
                     v-if="video.contentType === 'Tournament Match'"
-                    v-model="video.isPlaying"
                     :video="video"
                     :favoriteVideos="account ? account.favoriteVideos : null"
                     :account="account"
@@ -56,22 +55,22 @@
                     No more tournament matches for this player. Check out their online matches or explore related content.
                 </p>
                 <div class="feed-end-actions">
-                    <v-btn v-if="!isTournament" small outlined class="feed-end-btn" @click="queryTournamentMatches()">
+                    <v-btn v-if="!isTournament" size="small" variant="outlined" class="feed-end-btn" @click="queryTournamentMatches()">
                         Tournament Matches
                     </v-btn>
-                    <v-btn v-else small outlined class="feed-end-btn" @click="queryVideos()">
+                    <v-btn v-else size="small" variant="outlined" class="feed-end-btn" @click="queryVideos()">
                         Online Matches
                     </v-btn>
                     <v-btn
                         v-if="suggestedCharacterId"
-                        small outlined class="feed-end-btn"
+                        size="small" variant="outlined" class="feed-end-btn"
                         @click="$router.push(`/character/${suggestedCharacterSlug || suggestedCharacterId}`)"
                     >
                         Browse Character
                     </v-btn>
                     <v-btn
                         v-if="suggestedGameId"
-                        small outlined class="feed-end-btn"
+                        size="small" variant="outlined" class="feed-end-btn"
                         @click="$router.push(`/game/${suggestedGameId}`)"
                     >
                         Browse Game
@@ -210,7 +209,7 @@ export default {
         eventbus.$on('player-filter', this.refreshQuery);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('scroll', this.handleScroll);
         eventbus.$off('newVideoPosted', this.addedNewVideo);
         eventbus.$off('search', this.queryVideos);

@@ -5,7 +5,7 @@
     "strict": false,
     "jsx": "preserve",
     "importHelpers": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "experimentalDecorators": true,
     "allowJs": true,
     "skipLibCheck": true,
@@ -15,8 +15,7 @@
     "sourceMap": true,
     "baseUrl": ".",
     "types": [
-      "vite/client",
-      "vuetify"
+      "vite/client"
     ],
     "paths": {
       "@/*": [
@@ -42,7 +41,6 @@
   ],
   "typeRoots": [
     "./node_modules/@types",
-    "./node_modules/@types/moment",
-    "./node_modules/vuetify/types"
+    "./node_modules/@types/moment"
   ]
 }

@@ -182,6 +182,8 @@ export default {
         },
     },
 
+    emits: ['character2Id:update'],
+
     data() {
         return {};
     },
@@ -215,7 +217,7 @@ export default {
 
     mounted() {},
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {
         setCharacter2Id(character) {

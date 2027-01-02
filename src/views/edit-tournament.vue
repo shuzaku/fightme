@@ -9,13 +9,13 @@
                 <p>Update event details for <strong>{{ form.Name || 'this tournament' }}</strong>.</p>
             </div>
 
-            <v-card class="form-card" dark outlined>
+            <v-card class="form-card" theme="dark" border flat>
                 <v-card-text>
                     <v-text-field
                         v-model="form.Name"
                         label="Name *"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-details="auto"
                         class="mb-3"
                     />
@@ -37,8 +37,8 @@
                     <v-text-field
                         v-model="form.Location"
                         label="Location"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-details="auto"
                         class="mb-3"
                     />
@@ -47,8 +47,8 @@
                         v-model="form.EventDate"
                         label="Event date *"
                         type="date"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-details="auto"
                         class="mb-3"
                     />
@@ -77,8 +77,8 @@
                     <v-text-field
                         v-model="form.Image"
                         label="Image URL"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-details="auto"
                         class="mb-3"
                         placeholder="Cloudinary or external image URL"
@@ -87,8 +87,8 @@
                     <v-text-field
                         v-model="form.BracketUrl"
                         label="Bracket URL"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-details="auto"
                         class="mb-3"
                     />
@@ -97,8 +97,8 @@
                         v-model.number="form.Tier"
                         label="Tier"
                         type="number"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-details="auto"
                         class="mb-3"
                         placeholder="e.g. 1"
@@ -113,7 +113,7 @@
                         @keydown.space.prevent="toggleIsFinished"
                     >
                         <v-switch
-                            :input-value="form.IsFinished"
+                            :model-value="form.IsFinished"
                             label="Event finished"
                             readonly
                             hide-details
@@ -128,18 +128,17 @@
                         label="Pools, phases, etc."
                         multiple
                         chips
-                        small-chips
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-details="auto"
                         class="mb-4"
                     />
 
                     <div class="form-actions">
-                        <v-btn text @click="goBack">Cancel</v-btn>
+                        <v-btn variant="text" @click="goBack">Cancel</v-btn>
                         <v-btn
                             color="primary"
-                            large
+                            size="large"
                             :loading="loading"
                             :disabled="!isValid"
                             @click="submit"
@@ -150,8 +149,8 @@
                 </v-card-text>
             </v-card>
 
-            <v-alert v-if="error" type="error" outlined class="mt-4">{{ error }}</v-alert>
-            <v-alert v-if="success" type="success" outlined class="mt-4">{{ success }}</v-alert>
+            <v-alert v-if="error" type="error" variant="outlined" class="mt-4">{{ error }}</v-alert>
+            <v-alert v-if="success" type="success" variant="outlined" class="mt-4">{{ success }}</v-alert>
         </template>
     </div>
 </template>
@@ -393,18 +392,18 @@ export default {
     margin-top: 8px;
 }
 
-.multiselect-dark >>> .multiselect__tags {
+.multiselect-dark :deep(.multiselect__tags) {
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
-.multiselect-dark >>> .multiselect__input,
-.multiselect-dark >>> .multiselect__single {
+.multiselect-dark :deep(.multiselect__input),
+.multiselect-dark :deep(.multiselect__single) {
     background: transparent;
     color: #fff;
 }
 
-.multiselect-dark >>> .multiselect__content-wrapper {
+.multiselect-dark :deep(.multiselect__content-wrapper) {
     background: #1e1e1e;
     border: 1px solid rgba(255, 255, 255, 0.15);
 }

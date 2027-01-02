@@ -9,11 +9,11 @@
                     <h1 class="tnav-name">{{ tournament.name }}</h1>
                     <div class="tnav-meta">
                         <span v-if="tournament.eventDate" class="tnav-meta-item">
-                            <v-icon small class="tnav-meta-icon">mdi-calendar-range</v-icon>
+                            <v-icon size="small" class="tnav-meta-icon">mdi-calendar-range</v-icon>
                             {{ tournament.eventDate }}
                         </span>
                         <span v-if="tournament.location" class="tnav-meta-item">
-                            <v-icon small class="tnav-meta-icon">mdi-map-marker</v-icon>
+                            <v-icon size="small" class="tnav-meta-icon">mdi-map-marker</v-icon>
                             {{ tournament.location }}
                         </span>
                     </div>
@@ -22,12 +22,12 @@
 
             <div class="tnav-actions">
                 <router-link
-                    v-if="isAdmin"
+                    v-if="isAdmin && tournamentId"
                     :to="{ name: 'EditTournament', params: { id: tournamentId } }"
                     class="tnav-edit-btn"
                     title="Edit tournament details"
                 >
-                    <v-icon small>mdi-pencil</v-icon>
+                    <v-icon size="small">mdi-pencil</v-icon>
                     <span>Edit</span>
                 </router-link>
                 <a
@@ -120,6 +120,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['filter:game', 'filter:bracket'],
 
     data() {
         return {

@@ -35,9 +35,8 @@
                 </tr>
             </thead>
             <tbody>
-                <template v-for="row in rows">
+                <template v-for="row in rows" :key="row.playerId || row.rank">
                     <tr
-                        :key="(row.playerId || row.rank) + '-main'"
                         class="rankings-row"
                         :class="['rank-' + row.rank, { 'is-expanded': isExpanded(row) }]"
                         @click="goToPlayer(row)"
@@ -90,7 +89,6 @@
                     </tr>
                     <tr
                         v-if="isExpanded(row)"
-                        :key="(row.playerId || row.rank) + '-breakdown'"
                         class="breakdown-row"
                     >
                         <td colspan="7">

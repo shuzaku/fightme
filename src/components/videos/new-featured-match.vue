@@ -6,7 +6,7 @@
             <div>
                 <v-text-field
                     v-model="videoUrl"
-                    dark
+                    theme="dark"
                     type="text"
                     name="videoUrl"
                     label="YouTube URL or Video ID"
@@ -14,7 +14,7 @@
                 />
 
                 <creator-search
-                    v-model="creatorId"
+                    :value="creatorId"
                     class="mt-4"
                     @update:creator="setCreator"
                 />
@@ -33,7 +33,7 @@
             <div>
                 <v-btn
                     class="submit-btn"
-                    rounded
+                    rounded="pill"
                     :loading="isLoading"
                     :disabled="!videoUrl || isLoading"
                     @click="addFeaturedMatch()"

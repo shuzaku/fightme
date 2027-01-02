@@ -5,7 +5,6 @@
         <div v-else-if="cardVideo" class="videos-container">
             <tournament-match-video-card
                 ref="card"
-                v-model="cardVideo.isPlaying"
                 :video="cardVideo"
                 :raw-match="rawMatchRow"
                 :analysis="analyses[0] || null"

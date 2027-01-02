@@ -11,19 +11,19 @@
             </div>
 
             <h3 class="section-label">Details</h3>
-            <v-text-field v-model="form.Name" dark type="text" label="Name" />
+            <v-text-field v-model="form.Name" theme="dark" type="text" label="Name" />
             <div class="field-row">
-                <v-text-field v-model="form.EventDate" dark type="date" label="Event date" />
-                <v-text-field v-model="form.EndDate" dark type="date" label="End date" />
+                <v-text-field v-model="form.EventDate" theme="dark" type="date" label="Event date" />
+                <v-text-field v-model="form.EndDate" theme="dark" type="date" label="End date" />
             </div>
-            <v-text-field v-model="form.Location" dark type="text" label="Location" />
+            <v-text-field v-model="form.Location" theme="dark" type="text" label="Location" />
             <div class="field-row">
-                <v-text-field v-model.number="form.Tier" dark type="number" label="Tier (1-5)" />
-                <v-text-field v-model.number="form.EntrantCount" dark type="number" label="Entrant count" />
-                <v-text-field v-model.number="form.PrizePool" dark type="number" label="Prize pool (USD)" />
+                <v-text-field v-model.number="form.Tier" theme="dark" type="number" label="Tier (1-5)" />
+                <v-text-field v-model.number="form.EntrantCount" theme="dark" type="number" label="Entrant count" />
+                <v-text-field v-model.number="form.PrizePool" theme="dark" type="number" label="Prize pool (USD)" />
             </div>
-            <v-text-field v-model="form.Image" dark type="text" label="Image URL" />
-            <v-text-field v-model="form.BracketUrl" dark type="text" label="Bracket URL" />
+            <v-text-field v-model="form.Image" theme="dark" type="text" label="Image URL" />
+            <v-text-field v-model="form.BracketUrl" theme="dark" type="text" label="Bracket URL" />
 
             <h3 class="section-label">Game</h3>
             <p class="hint">
@@ -33,13 +33,13 @@
             <v-select
                 v-model="form.GameId"
                 :items="gameOptions"
-                item-text="title"
+                item-title="title"
                 item-value="id"
                 label="Game"
                 clearable
-                dark
-                outlined
-                dense
+                theme="dark"
+                variant="outlined"
+                density="compact"
                 hide-details
                 class="mb-4"
             />
@@ -50,21 +50,21 @@
                 Liquipedia backfill re-import this tournament — useful when it was matched to the
                 wrong event (a Last Chance Qualifier, for example).
             </p>
-            <v-text-field v-model="form.LiquipediaUrl" dark type="text" label="Liquipedia URL" />
-            <v-text-field v-model="form.LiquipediaPageTitle" dark type="text" label="Liquipedia page title" />
+            <v-text-field v-model="form.LiquipediaUrl" theme="dark" type="text" label="Liquipedia URL" />
+            <v-text-field v-model="form.LiquipediaPageTitle" theme="dark" type="text" label="Liquipedia page title" />
             <div class="field-row">
-                <v-text-field v-model="form.StartggId" dark type="number" label="start.gg tournament id" />
-                <v-text-field v-model="form.StartggEventId" dark type="number" label="start.gg event id" />
+                <v-text-field v-model="form.StartggId" theme="dark" type="number" label="start.gg tournament id" />
+                <v-text-field v-model="form.StartggEventId" theme="dark" type="number" label="start.gg event id" />
             </div>
-            <v-text-field v-model="form.StartggSlug" dark type="text" label="start.gg slug" />
+            <v-text-field v-model="form.StartggSlug" theme="dark" type="text" label="start.gg slug" />
             <v-select
                 v-model="form.SyncStatus"
                 :items="syncStatuses"
                 label="Sync status"
                 clearable
-                dark
-                outlined
-                dense
+                theme="dark"
+                variant="outlined"
+                density="compact"
                 hide-details
                 class="mb-4"
             />
@@ -72,7 +72,7 @@
             <div v-if="errorMessage" class="error-msg">{{ errorMessage }}</div>
             <div v-if="successMessage" class="success-msg">{{ successMessage }}</div>
 
-            <v-btn class="submit-btn" rounded :loading="isSaving" @click="save()">Save Changes</v-btn>
+            <v-btn class="submit-btn" rounded="pill" :loading="isSaving" @click="save()">Save Changes</v-btn>
         </div>
     </div>
 </template>

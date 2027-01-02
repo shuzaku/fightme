@@ -42,6 +42,9 @@ export default {
         },
     },
 
+    emits: ['edit:note', 'delete:note'],
+
+
     data() {
         return {
             character: {

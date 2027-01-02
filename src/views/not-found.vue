@@ -36,7 +36,7 @@ export default {
         document.head.appendChild(this.robotsTag);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.robotsTag.remove();
     },
 };

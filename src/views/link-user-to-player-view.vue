@@ -20,9 +20,9 @@
                 <v-text-field
                     v-model="accountId"
                     label="Account id (Mongo _id)"
-                    dark
-                    outlined
-                    dense
+                    theme="dark"
+                    variant="outlined"
+                    density="compact"
                 />
             </div>
         </div>
@@ -34,7 +34,7 @@
                 v-if="player.id && accountId"
                 :disabled="loading"
                 class="ml-2"
-                text
+                variant="text"
                 @click="unlink()"
             >
                 Unlink this pair

@@ -134,7 +134,7 @@ export default {
         eventbus.$on('matchup-character2', this.addCharacter2);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('scroll', this.handleScroll);
         eventbus.$off('account:update', this.updateFavorites);
         eventbus.$off('matchup-character1', this.addCharacter1);

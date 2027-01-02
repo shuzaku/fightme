@@ -1,5 +1,5 @@
 <template>
-    <div class="tier-list-details" >
+    <div v-if="tierList" class="tier-list-details">
         <div class="header">
             <div class="header-info">
                 <h1>{{ tierList.name }}</h1>
@@ -52,7 +52,7 @@ export default {
     data() {
         return {
             tierList: null,
-            characters: {}, // Map ID -> Character Data
+            characters: [],
         };
     },
     computed: {
@@ -133,11 +133,12 @@ export default {
             });
         },  
 
+        // Characters load after the tier list, so one may not be there yet.
         getCharacterImage(id) {
-            return this.characters.filter((character) => character.id === id)[0].imageUrl;
+            return this.characters.find((character) => character.id === id)?.imageUrl;
         },
         getCharacterName(id) {
-            return this.characters.filter((character) => character.id === id)[0].name;
+            return this.characters.find((character) => character.id === id)?.name;
         },
         async incrementView() {
             try {

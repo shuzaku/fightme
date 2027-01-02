@@ -79,6 +79,8 @@ export default {
         },
     },
 
+    emits: ['logout'],
+
     data() {
         return {};
     },

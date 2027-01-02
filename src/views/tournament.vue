@@ -33,7 +33,6 @@
             >
                 <tournament-match-video-card
                     v-if="video.contentType === 'Tournament Match'"
-                    v-model="video.isPlaying"
                     :video="video"
                     :favoriteVideos="account ? account.favoriteVideos : null"
                     :account="account"
@@ -147,7 +146,7 @@ export default {
         eventbus.$on('search', this.queryVideos);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('scroll', this.handleScroll);
         eventbus.$off('newVideoPosted', this.addedNewVideo);
         eventbus.$off('search', this.queryVideos);

@@ -2,7 +2,7 @@
 <template>
     <div class="tournament-video-settings-container">
         <!-- <tournament-search v-model="tournament.id" @update:tournament="addTournament($event)" /> -->
-        <v-radio-group v-model="tournament.isSingleMatch" :mandatory="false">
+        <v-radio-group v-model="tournament.isSingleMatch">
             <v-radio label="Single Match" :value="true"></v-radio>
             <v-radio label="Multiple Matches" :value="false"></v-radio>
         </v-radio-group>
@@ -45,7 +45,7 @@
                                 <v-btn @click="setEndTime(index)">Set End Time</v-btn>
                             </div>
                         </div>
-                        <v-btn class="add-match-btn" rounded @click="addMatch(index)">
+                        <v-btn class="add-match-btn" rounded="pill" @click="addMatch(index)">
                             Add More Matches
                         </v-btn>
                     </div>
@@ -77,6 +77,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['update:tournament'],
 
     data() {
         return {
@@ -202,8 +204,8 @@ export default {
     align-items: center;
 }
 
-.tournament-video-settings-container .start-time .v-text-field__slot,
-.tournament-video-settings-container .end-time .v-text-field__slot {
+.tournament-video-settings-container .start-time .v-field__field,
+.tournament-video-settings-container .end-time .v-field__field {
     display: flex;
     align-items: center;
 }

@@ -43,8 +43,8 @@
                                 type="text"
                                 name="name"
                                 placeholder="Character Name"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 hide-details
                             />
                         </div>
@@ -58,8 +58,8 @@
                                 type="text"
                                 name="slug"
                                 placeholder="URL slug (optional; defaults from name)"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 hide-details
                             />
                         </div>
@@ -69,7 +69,7 @@
                                 <i class="fas fa-gamepad"></i>
                             </div>
                             <div class="input-with-icon__field input-with-icon__field--search">
-                                <game-search v-model="game.id" @update:game="setGame($event)" />
+                                <game-search :value="game.id" @update:game="setGame($event)" />
                             </div>
                         </div>
 
@@ -82,8 +82,8 @@
                                 v-model="imageUrl"
                                 type="text"
                                 placeholder="Image URL (full art)"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 hide-details
                             />
                         </div>
@@ -97,8 +97,8 @@
                                 v-model="avatarUrl"
                                 type="text"
                                 placeholder="Avatar URL (portrait / thumbnail)"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 hide-details
                             />
                         </div>
@@ -112,8 +112,8 @@
                                 type="text"
                                 name="archetype"
                                 placeholder="Archetype (e.g. Power / Zoner / Boss)"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 hide-details
                             />
                         </div>
@@ -126,8 +126,8 @@
                                 v-model="gameplan"
                                 name="gameplan"
                                 placeholder="Gameplan"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 auto-grow
                                 rows="3"
                                 hide-details
@@ -142,8 +142,8 @@
                                 v-model="strengths"
                                 name="strengths"
                                 placeholder="Strengths"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 auto-grow
                                 rows="2"
                                 hide-details
@@ -158,8 +158,8 @@
                                 v-model="weakness"
                                 name="weakness"
                                 placeholder="Weakness"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 auto-grow
                                 rows="2"
                                 hide-details
@@ -180,8 +180,8 @@
                                     class="stacked-input-with-icon__input"
                                     type="date"
                                     name="releaseDate"
-                                    dark
-                                    outlined
+                                    theme="dark"
+                                    variant="outlined"
                                     hide-details
                                 />
                             </div>
@@ -196,8 +196,8 @@
                                 type="text"
                                 name="overviewUrl"
                                 placeholder="Overview video ID (YouTube)"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 hide-details
                             />
                         </div>
@@ -211,8 +211,8 @@
                                 type="text"
                                 name="wiki"
                                 placeholder="Wiki URL (required)"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                                 hide-details
                             />
                         </div>
@@ -221,8 +221,8 @@
                     <div class="buttons-container">
                         <v-btn
                             class="submit-btn"
-                            rounded
-                            large
+                            rounded="pill"
+                            size="large"
                             block
                             :disabled="!canSubmit"
                             @click="addCharacter()"
@@ -247,6 +247,8 @@ export default {
     components: {
         'game-search': GameSearch,
     },
+
+    emits: ['closeModal'],
 
     data() {
         return {
@@ -632,11 +634,11 @@ export default {
     width: 100%;
 }
 
-.character-modal .input-with-icon__field--search .game-search >>> .multiselect {
+.character-modal .input-with-icon__field--search .game-search :deep(.multiselect) {
     min-height: 50px;
 }
 
-.character-modal .input-with-icon__field--search .game-search >>> .multiselect__tags {
+.character-modal .input-with-icon__field--search .game-search :deep(.multiselect__tags) {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
@@ -645,35 +647,35 @@ export default {
     min-height: 50px;
 }
 
-.character-modal .input-with-icon__field--search .game-search >>> .multiselect__tags:hover {
+.character-modal .input-with-icon__field--search .game-search :deep(.multiselect__tags:hover) {
     border-color: rgba(62, 180, 137, 0.5) !important;
     background: rgba(255, 255, 255, 0.08) !important;
 }
 
-.character-modal .input-with-icon__field--search .game-search >>> .multiselect--active .multiselect__tags {
+.character-modal .input-with-icon__field--search .game-search :deep(.multiselect--active .multiselect__tags) {
     border-color: #3eb489 !important;
     background: rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 0 0 3px rgba(62, 180, 137, 0.1);
 }
 
-.character-modal .input-with-icon__field--search .game-search >>> .multiselect__input,
-.character-modal .input-with-icon__field--search .game-search >>> .multiselect__single {
+.character-modal .input-with-icon__field--search .game-search :deep(.multiselect__input),
+.character-modal .input-with-icon__field--search .game-search :deep(.multiselect__single) {
     background: transparent !important;
     color: #fff !important;
     font-size: 15px !important;
     padding-left: 0 !important;
 }
 
-.character-modal .input-with-icon__field--search .game-search >>> .multiselect__placeholder {
+.character-modal .input-with-icon__field--search .game-search :deep(.multiselect__placeholder) {
     color: #ffffff60 !important;
     padding-left: 0 !important;
 }
 
-.character-modal .v-text-field--outlined >>> .v-input__control {
+.character-modal .v-text-field :deep(.v-input__control) {
     min-height: 50px;
 }
 
-.character-modal .v-text-field--outlined >>> .v-input__slot {
+.character-modal .v-text-field :deep(.v-field) {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
@@ -681,44 +683,44 @@ export default {
     transition: all 0.3s ease;
 }
 
-.character-modal .v-text-field--outlined >>> .v-input__slot:hover {
+.character-modal .v-text-field :deep(.v-field:hover) {
     border-color: rgba(62, 180, 137, 0.5) !important;
     background: rgba(255, 255, 255, 0.08) !important;
 }
 
-.character-modal .v-text-field--outlined.v-input--is-focused >>> .v-input__slot {
+.character-modal .v-text-field.v-input--focused :deep(.v-field) {
     border-color: #3eb489 !important;
     background: rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 0 0 3px rgba(62, 180, 137, 0.1);
 }
 
-.character-modal .v-text-field--outlined >>> .v-input__slot input {
+.character-modal .v-text-field :deep(.v-field input) {
     color: #fff !important;
     font-size: 15px;
     padding-left: 8px;
 }
 
-.character-modal .v-text-field--outlined >>> .v-input__slot input::placeholder {
+.character-modal .v-text-field :deep(.v-field input::placeholder) {
     color: #ffffff60 !important;
     opacity: 1;
 }
 
-.character-modal .v-textarea.v-text-field--outlined >>> .v-input__control {
+.character-modal .v-textarea :deep(.v-input__control) {
     min-height: auto;
 }
 
-.character-modal .v-textarea.v-text-field--outlined >>> .v-input__slot {
+.character-modal .v-textarea :deep(.v-field) {
     padding: 8px 16px !important;
 }
 
-.character-modal .v-textarea.v-text-field--outlined >>> .v-input__slot textarea {
+.character-modal .v-textarea :deep(.v-field textarea) {
     color: #fff !important;
     font-size: 15px;
     line-height: 1.4;
     margin-top: 0;
 }
 
-.character-modal .v-textarea.v-text-field--outlined >>> .v-input__slot textarea::placeholder {
+.character-modal .v-textarea :deep(.v-field textarea::placeholder) {
     color: #ffffff60 !important;
     opacity: 1;
 }

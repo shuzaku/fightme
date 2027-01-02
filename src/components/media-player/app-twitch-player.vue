@@ -14,6 +14,8 @@
 </template>
 
 <script>
+import { markRaw } from 'vue';
+
 export default {
     name: 'TwitchPlayer',
 
@@ -70,7 +72,7 @@ export default {
     },
 
     mounted() {
-        this.player = new Twitch.Player(this.video.matchId, this.videoOptions);
+        this.player = markRaw(new Twitch.Player(this.video.matchId, this.videoOptions));
         if (this.isPlaying) {
             this.playVideo();
         } else {

@@ -4,7 +4,6 @@
         <div class="clip-list">
             <div v-for="video in videos" :key="video.matchId">
                 <tournament-match-video-card
-                    v-model="video.isPlaying"
                     :video="video"
                     :favoriteVideos="account ? account.favoriteVideos : null"
                     :account="account"
