@@ -24,7 +24,7 @@
                             <i class="fas fa-map-marker-alt"></i>{{ tournament.location }}
                         </span>
                         <span v-if="tournament.entrantCount" class="meta-item">
-                            <i class="fas fa-users"></i>{{ tournament.entrantCount | commaDelimited }} entrants
+                            <i class="fas fa-users"></i>{{ commaDelimited(tournament.entrantCount) }} entrants
                         </span>
                         <span v-if="tournament.tier" class="meta-item">
                             <i class="fas fa-medal"></i>Tier {{ tournament.tier }}
@@ -77,7 +77,7 @@
                             {{ s.name }}
                         </router-link>
                         <div v-else class="standing-name">{{ s.name }}</div>
-                        <div v-if="s.prizeAmount" class="standing-prize">${{ s.prizeAmount | commaDelimited }}</div>
+                        <div v-if="s.prizeAmount" class="standing-prize">${{ commaDelimited(s.prizeAmount) }}</div>
                     </div>
                 </div>
             </div>
@@ -302,13 +302,6 @@ export default {
         },
     },
 
-    filters: {
-        commaDelimited(value) {
-            if (value == null) return '';
-            return Number(value).toLocaleString();
-        },
-    },
-
     data() {
         return {
             tabs: TABS,
@@ -430,6 +423,11 @@ export default {
     },
 
     methods: {
+        commaDelimited(value) {
+            if (value == null) return '';
+            return Number(value).toLocaleString();
+        },
+
         selectTab(id) {
             if (id === this.activeTab) return;
             this.$router.replace({ query: { ...this.$route.query, tab: id } });

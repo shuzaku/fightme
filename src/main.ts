@@ -65,7 +65,7 @@ const router = new VueRouter({
   }
 });
 
-export const eventbus = new Vue();
+export { eventbus } from '@/scripts/event-bus';
 
 // Apply static route meta + full OG tags. Dynamic pages call setOgMeta/setPageTitle themselves.
 router.afterEach((to) => {

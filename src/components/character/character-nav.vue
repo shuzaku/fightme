@@ -130,10 +130,10 @@
                 :placeholder="'Featured Players'"
                 @input="goToPlayer($event)"
             >
-                <template slot="singleLabel" slot-scope="props">
+                <template #singleLabel="props">
                     <span class="option__name">{{ props.option.name }}</span>
                 </template>
-                <template slot="option" slot-scope="props">
+                <template #option="props">
                     <div class="option__desc">
                         <span class="option__name">{{ props.option.name }}</span>
                     </div>

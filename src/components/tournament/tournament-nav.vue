@@ -97,7 +97,6 @@
 </template>
 
 <script>
-import { eventbus } from '@/main';
 import GamesService from '@/services/games-service';
 import TournamentsService from '@/services/tournaments-service';
 import TournamentBracketSvg from '../svg/tournament-bracket-svg.vue';
@@ -155,12 +154,7 @@ export default {
     },
 
     created() {
-        eventbus.$on('account:update', () => {});
         this.getTournament();
-    },
-
-    beforeDestroy() {
-        eventbus.$off('account:update');
     },
 
     methods: {

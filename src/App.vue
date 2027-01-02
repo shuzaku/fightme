@@ -25,7 +25,6 @@
 </template>
 
 <script>
-import './scripts/filters';
 
 import { eventbus } from '@/main';
 import { trackMatchSaved } from '@/services/analytics-service';
@@ -131,8 +130,10 @@ export default {
         eventbus.$off('character:unfollow', this.unfollowCharacter);
         eventbus.$off('video:unfavorite', this.removeFavoriteVideo);
         eventbus.$off('account:logout', this.logout);
+        eventbus.$off('account:loggedOut', this.resetAccount);
         eventbus.$off('account:loggedIn', this.getPersistantUser);
         eventbus.$off('refetch:account', this.refetchCurrentAccount);
+        eventbus.$off('toggle:mobile-nav', this.toggleMobileMenu);
 
         window.removeEventListener('resize', this.calculateScreenWidth);
     },

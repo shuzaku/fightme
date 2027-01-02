@@ -160,7 +160,7 @@ export default {
     },
 
     beforeDestroy() {
-        eventbus.$off('account:update');
+        eventbus.$off('account:update', this.isGameFollowed);
     },
 
     methods: {

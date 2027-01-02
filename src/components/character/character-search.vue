@@ -16,11 +16,11 @@
             track-by="id"
             @input="setCharacter($event)"
         >
-            <template slot="singleLabel" slot-scope="props">
+            <template #singleLabel="props">
                 <img class="option__image" :src="props.option.avatarUrl" />
                 <span class="option__name">{{ props.option.name }}</span>
             </template>
-            <template slot="option" slot-scope="props">
+            <template #option="props">
                 <img class="option__image" :src="props.option.avatarUrl" />
                 <div class="option__desc">
                     <span class="option__name">{{ props.option.name }}</span>

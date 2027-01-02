@@ -48,14 +48,14 @@
                     <div class="lv-stat">
                         <span class="lv-stat-label">Matches indexed</span>
                         <span class="lv-stat-num">
-                            {{ counts && counts.matches ? (counts.matches | commaDelimited) : '12,400+' }}
+                            {{ counts && counts.matches ? commaDelimited(counts.matches) : '12,400+' }}
                         </span>
                     </div>
                     <div class="lv-stat-divider"></div>
                     <div class="lv-stat">
                         <span class="lv-stat-label">Pro players tracked</span>
                         <span class="lv-stat-num">
-                            {{ counts && counts.players ? (counts.players | commaDelimited) : '600+' }}
+                            {{ counts && counts.players ? commaDelimited(counts.players) : '600+' }}
                         </span>
                     </div>
                     <div class="lv-stat-divider"></div>
@@ -209,6 +209,7 @@
 <script>
 import GeneralSearch from '@/components/common/general-search';
 import GeneralService from '@/services/general-service';
+import { commaDelimited } from '@/utils/format-number';
 import { loadTrendingMatches } from '@/utils/trending-matches';
 import ExploreGames from '@/components/explore/explore-games';
 import CharacterSlideshow from '@/components/common/character-slideshow';
@@ -248,6 +249,8 @@ export default {
     },
 
     methods: {
+        commaDelimited,
+
         getCounts() {
             GeneralService.getCounts()
                 .then((response) => {

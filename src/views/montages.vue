@@ -86,7 +86,7 @@ export default {
         window.removeEventListener('scroll', this.handleScroll);
         eventbus.$off('newVideoPosted', this.addedNewVideo);
         eventbus.$off('filter', this.applyFilter);
-        eventbus.$on('search', this.queryVideos);
+        eventbus.$off('search', this.queryVideos);
         eventbus.$off('account:update', this.updateFavorites);
     },
 

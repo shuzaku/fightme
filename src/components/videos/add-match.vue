@@ -86,7 +86,7 @@
                     label="name"
                     @input="selectWinner($event)"
                 >
-                    <template slot="option" slot-scope="props">
+                    <template #option="props">
                         {{ props.option.name }}:
                         <span v-for="player in props.option.players" :key="player.id">
                             {{ player.name }}

@@ -33,28 +33,28 @@
                             <div class="stat-icon">
                                 <i class="fas fa-video"></i>
                             </div>
-                            <p class="number">{{ counts.matches | commaDelimited }}</p>
+                            <p class="number">{{ commaDelimited(counts.matches) }}</p>
                             <p class="label">Matches Indexed</p>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon">
                                 <i class="fas fa-users"></i>
                             </div>
-                            <p class="number">{{ counts.players | commaDelimited }}</p>
+                            <p class="number">{{ commaDelimited(counts.players) }}</p>
                             <p class="label">Players</p>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon">
                                 <i class="fas fa-trophy"></i>
                             </div>
-                            <p class="number">{{ counts.tournaments | commaDelimited }}</p>
+                            <p class="number">{{ commaDelimited(counts.tournaments) }}</p>
                             <p class="label">Tournaments</p>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon">
                                 <i class="fas fa-gamepad"></i>
                             </div>
-                            <p class="number">{{ counts.games | commaDelimited }}</p>
+                            <p class="number">{{ commaDelimited(counts.games) }}</p>
                             <p class="label">Games</p>
                         </div>
                     </div>
@@ -194,6 +194,7 @@ import ExploreUpdates from '@/components/explore/explore-updates.vue';
 import CharacterSlideshow from '@/components/common/character-slideshow.vue';
 import CharactersService from '@/services/characters-service';
 import { loadTrendingMatches } from '@/utils/trending-matches';
+import { commaDelimited } from '@/utils/format-number';
 import GeneralService from '@/services/general-service';
 import ExploreGames from '@/components/explore/explore-games.vue';
 import BlueskyIcon from '@/components/svg/bluesky-icon';
@@ -254,6 +255,8 @@ export default {
     },
 
     methods: {
+        commaDelimited,
+
         getCounts() {
             GeneralService.getCounts().then((response) => {
                 var countsRes = response.data.data;
