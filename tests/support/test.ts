@@ -5,10 +5,6 @@ import { replaceOutsideWorld } from './outside-world';
 const EXPECTED_MESSAGES = [
     // Ads and fonts, which the tests cut off on purpose.
     /^Failed to load resource/,
-    // The site asks its own server first, then signs in with Firebase.
-    /^Login error: SyntaxError/,
-    // Known bug, see known-bugs.spec.ts. Remove this line once it is fixed.
-    /^Error in "account:update" listener: TypeError: Cannot read properties of undefined \(reading 'length'\)/,
 ];
 
 /** Every test gets made-up data, no internet, and fails on any error in the page. */
@@ -41,6 +37,11 @@ export async function signIn(page: Page) {
     await page.goto('/how-it-works');
     await page.getByText('Login/Sign Up', { exact: true }).click();
     await page.getByRole('button', { name: 'Log In', exact: true }).click();
+    await fillInLogin(page);
+}
+
+/** Logs in with the login form that is already open. */
+export async function fillInLogin(page: Page) {
     await page.getByPlaceholder('Email address').fill('tester@example.test');
     await page.getByPlaceholder('Password').fill('not-a-real-password');
     await page.locator('.login-modal .submit-btn').click();

@@ -87,6 +87,4 @@ export async function replaceOutsideWorld(page: Page) {
             return route.abort();
         }
     );
-    // The site asks its own server first and falls back to Firebase.
-    await page.route(`${SITE_URL}/auth/login`, (route) => route.fulfill({ status: 404, body: '' }));
 }

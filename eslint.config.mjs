@@ -7,7 +7,7 @@ import prettier from 'eslint-config-prettier';
 const production = process.env.NODE_ENV === 'production';
 
 export default [
-    { ignores: ['dist/', 'public/', 'node_modules/'] },
+    { ignores: ['dist/', 'public/', 'node_modules/', 'test-results/'] },
     { linterOptions: { reportUnusedDisableDirectives: 'off' } },
     js.configs.recommended,
     ...vue.configs['flat/vue2-recommended'],

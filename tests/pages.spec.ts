@@ -23,6 +23,12 @@ const PUBLIC_PAGES: [path: string, text: string][] = [
     [`/matchups/${aya._id}/${boro._id}`, 'Boro'],
     [`/mu/${aya.Slug}/${boro.Slug}`, 'Boro'],
     ['/player/ann-1', 'Ann Example'],
+    ['/players/', 'Most matches'],
+    ['/collections', 'Log in to see your collections'],
+    ['/notes', 'Log in to see and write your notes'],
+    ['/favorites', 'Log in to see your favorites'],
+    ['/favorite-matches', 'Log in to see your favorite matches'],
+    ['/favorite-combos', 'Log in to see your favorite combos'],
     ['/tournaments', 'Test Cup 2026'],
     [`/tournaments/${tournament._id}`, 'Test Cup 2026'],
     ['/tier-lists', 'Test tier list'],
@@ -74,3 +80,18 @@ test('hovering a character on a game page shows its name', async ({ page }) => {
     await page.locator('.explore-characters .character').nth(1).hover();
     await expect(page.locator('.explore-characters .character-name')).toHaveText('Boro');
 });
+
+test('the players page leads to a player', async ({ page }) => {
+    await page.goto('/players/');
+    await page.locator('.top-players').getByText('Ben Example').click();
+    await expect(page).toHaveURL(/\/player\/ben-2/);
+});
+
+for (const path of ['/players/', '/notes']) {
+    test(`the heading on ${path} is not hidden behind the top bar`, async ({ page }) => {
+        await page.goto(path);
+        const heading = page.locator('.players-page h1, .sign-in-prompt h1');
+        // A trial click fails when something else covers the heading.
+        await heading.click({ trial: true, timeout: 5_000 });
+    });
+}

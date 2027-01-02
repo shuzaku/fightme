@@ -1,5 +1,6 @@
 
 import Player from './views/player.vue';
+import Players from './views/players.vue';
 import Character from './views/character.vue';
 import Combos from './views/combos.vue';
 import Combo from './views/combo.vue';
@@ -73,6 +74,7 @@ const routes = [
         component: Collections,
         meta: {
             title: 'My Collections | Fighters Edge',
+            signInFor: 'see your collections',
             description: 'Your saved match and combo collections. Organize footage by matchup, character, or any concept you\'re studying.',
         },
     },
@@ -173,7 +175,7 @@ const routes = [
     {
         path: '/players/',
         name: 'Players',
-        component: Player,
+        component: Players,
         meta: {
             title: 'Players | Fighters Edge',
             description: 'Browse pro and tournament players tracked on Fighters Edge. Follow players to get notified when new sets drop.',
@@ -202,6 +204,7 @@ const routes = [
         component: FavoriteMatches,
         meta: {
             title: 'Favorite Matches | Fighters Edge',
+            signInFor: 'see your favorite matches',
             description: 'Your saved favorite matches, all in one place.',
         },
     },
@@ -211,6 +214,7 @@ const routes = [
         component: FavoriteCombos,
         meta: {
             title: 'Favorite Combos | Fighters Edge',
+            signInFor: 'see your favorite combos',
             description: 'Your saved favorite combo clips, all in one place.',
         },
     },
@@ -222,6 +226,7 @@ const routes = [
         component: Favorites,
         meta: {
             title: 'Favorites | Fighters Edge',
+            signInFor: 'see your favorites',
             description: 'Your saved matches and combos.',
         },
     },
@@ -231,6 +236,7 @@ const routes = [
         component: Note,
         meta: {
             title: 'Notes | Fighters Edge',
+            signInFor: 'see and write your notes',
             description: 'Your match study notes and annotations.',
         },
     },

@@ -78,7 +78,6 @@ export default {
             videos: [],
             query: null,
             savedQuery: null,
-            favorites: [],
             filter: null,
             sort: null,
             loading: false,
@@ -146,14 +145,12 @@ export default {
         window.addEventListener('scroll', this.handleScroll);
         eventbus.$on('newVideoPosted', this.addedNewVideo);
         eventbus.$on('search', this.queryVideos);
-        eventbus.$on('account:update', this.updateFavorites);
     },
 
     beforeDestroy() {
         window.removeEventListener('scroll', this.handleScroll);
         eventbus.$off('newVideoPosted', this.addedNewVideo);
         eventbus.$off('search', this.queryVideos);
-        eventbus.$off('account:update', this.updateFavorites);
         removeJsonLd();
     },
 

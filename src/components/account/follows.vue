@@ -71,11 +71,7 @@ export default {
     },
 
     mounted() {
-        if (this.account && this.account.id) {
-            this.getFollows();
-        } else {
-            this.getDefaultFollows();
-        }
+        this.getFollows();
         this.isOpen = this.initialOpen;
 
         this.heightObserver = new ResizeObserver(this.publishHeight);
@@ -92,9 +88,13 @@ export default {
             );
         },
 
-        getFollows(response) {
+        // `account` is null right after logging out.
+        getFollows(account = this.account) {
+            if (!account) {
+                this.getDefaultFollows();
+                return;
+            }
             this.follows = [];
-            var account = response || this.account;
 
             if (account.followedGames.length > 0) {
                 this.follows.push(...account.followedGames);
