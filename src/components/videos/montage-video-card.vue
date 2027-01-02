@@ -98,10 +98,10 @@
                     <v-btn v-if="isAdmin" @click="deleteVideo()">
                         <v-icon dark> mdi-delete </v-icon>
                     </v-btn>
-                    <v-btn v-if="!video.isFavorited" class="favorite-button" @click="favoriteVideo()">
+                    <v-btn v-if="account && !video.isFavorited" class="favorite-button" @click="favoriteVideo()">
                         <v-icon light> mdi-heart-outline </v-icon>
                     </v-btn>
-                    <v-btn v-else class="unfavorite-button" @click="unfavoriteVideo()">
+                    <v-btn v-else-if="account" class="unfavorite-button" @click="unfavoriteVideo()">
                         <v-icon> mdi-heart </v-icon>
                     </v-btn>
                     <v-btn class="share-button" @click="copyLink()">
@@ -220,7 +220,7 @@ export default {
     },
 
     created() {
-        if (this.account.id) {
+        if (this.account && this.account.id) {
             this.getCollections();
         }
         this.getMontage();

@@ -159,7 +159,7 @@ export default {
         },
 
         updateFavorites() {
-            if (this.account.id) {
+            if (this.account && this.account.id) {
                 this.favorites = this.account.favoriteVideos.map((video) => {
                     return {
                         contentType: video.contentType,

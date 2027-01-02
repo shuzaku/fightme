@@ -14,8 +14,6 @@ import VueWaypoint from 'vue-waypoint'
 import Multiselect from 'vue-multiselect'
 import VueYouTubeEmbed from 'vue-youtube-embed'
 import VueClipboard from 'vue-clipboard2'
-import axios from 'axios'
-import VueAxios from 'vue-axios'
 
 import AuthService from '@/services/auth-service'
 import { setPageTitle, setCanonicalForRoute } from '@/services/og-meta-service'
@@ -48,7 +46,6 @@ Vue.component('multiselect', Multiselect)
 Vue.component('font-awesome-icon', FontAwesomeIcon)
 Vue.use(VueYouTubeEmbed, { global: true, componentId: "youtube-media" })
 Vue.use(VueClipboard)
-Vue.use(VueAxios, axios)
 
 
 Vue.config.productionTip = false;
