@@ -98,10 +98,10 @@
                     <v-btn v-if="isAdmin" @click="deleteVideo()">
                         <v-icon dark> mdi-delete </v-icon>
                     </v-btn>
-                    <v-btn v-if="!video.isFavorited" class="favorite-button" @click="favoriteVideo()">
+                    <v-btn v-if="account && !video.isFavorited" class="favorite-button" @click="favoriteVideo()">
                         <v-icon light> mdi-heart-outline </v-icon>
                     </v-btn>
-                    <v-btn v-else class="unfavorite-button" @click="unfavoriteVideo()">
+                    <v-btn v-else-if="account" class="unfavorite-button" @click="unfavoriteVideo()">
                         <v-icon> mdi-heart </v-icon>
                     </v-btn>
                     <v-btn class="share-button" @click="copyLink()">
@@ -220,7 +220,7 @@ export default {
     },
 
     created() {
-        if (this.account.id) {
+        if (this.account && this.account.id) {
             this.getCollections();
         }
         this.getMontage();
@@ -279,6 +279,9 @@ export default {
             this.video.isPlaying = false;
             this.video.montage.id = this.montageId;
             this.video.contentType = 'Montage';
+            this.video.isFavorited = (this.favoriteVideos || []).some(
+                (favorite) => favorite.id === this.montageId
+            );
             this.isLoading = false;
         },
 
@@ -374,12 +377,12 @@ export default {
         },
 
         favoriteVideo() {
-            eventbus.$emit('video:favorite', this.video);
+            eventbus.$emit('video:favorite', { contentType: 'Montage', id: this.montageId });
             this.video.isFavorited = true;
         },
 
         unfavoriteVideo() {
-            eventbus.$emit('video:unfavorite', this.video);
+            eventbus.$emit('video:unfavorite', { contentType: 'Montage', id: this.montageId });
             this.video.isFavorited = false;
         },
 

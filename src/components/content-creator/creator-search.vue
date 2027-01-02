@@ -19,11 +19,11 @@
             @input="setCreator"
             @search-change="setSearch"
         >
-            <template slot="option" slot-scope="{ option }">
+            <template #option="{ option }">
                 <span v-if="option.isTag">Add "{{ option.label.trim() }}" as a new creator</span>
                 <span v-else>{{ option.name }}</span>
             </template>
-            <template slot="selection" slot-scope="{ values, isOpen }">
+            <template #selection="{ values, isOpen }">
                 <span v-if="values.length &amp;&amp; !isOpen" class="multiselect__single">
                     Select Creator
                 </span>

@@ -22,7 +22,7 @@
                 </div>
                 <div v-show="match.isExpanded" class="match-container">
                     <add-match
-                        :value="match"
+                        :match="match"
                         :gameId="gameId"
                         @update:match="updateMatch($event, index)"
                     />
@@ -131,14 +131,6 @@ export default {
             this.tournament.matches[index].team2Players = matchSettings.team2Players;
             this.tournament.matches[index].winningPlayers = matchSettings.winningPlayers;
             this.tournament.matches[index].losingPlayers = matchSettings.losingPlayers;
-            this.tournament.matches[index].team1Players.characterIds =
-                matchSettings.team1Players.characterIds.map((character) => {
-                    return character.id;
-                });
-            this.tournament.matches[index].team2Players.characterIds =
-                matchSettings.team2Players.characterIds.map((character) => {
-                    return character.id;
-                });
 
             this.$emit('update:tournament', this.tournament);
         },

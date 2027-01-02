@@ -32,7 +32,7 @@
                     placeholder="Select Type"
                     @input="setType"
                 >
-                    <template slot="selection" slot-scope="{ values, isOpen }">
+                    <template #selection="{ values, isOpen }">
                         <span v-if="values.length &amp;&amp; !isOpen" class="multiselect__single">
                             Select Type
                         </span>

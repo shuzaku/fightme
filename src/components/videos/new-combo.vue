@@ -82,7 +82,7 @@
                     :combos="video.combos"
                     :gameId="video.gameId"
                     :videoUrl="video.url"
-                    @update:match="updateCombo($event)"
+                    @update:combos="updateCombo($event)"
                 />
             </div>
 

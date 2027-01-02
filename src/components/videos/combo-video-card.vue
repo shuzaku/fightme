@@ -487,7 +487,7 @@ export default {
 
             this.video.contentType = 'Combo';
             this.video.isFavorited = this.favoriteVideos
-                ? this.favoriteVideos.some((video) => video.id === this.video.id)
+                ? this.favoriteVideos.some((favorite) => favorite.id === this.video.combo.id)
                 : null;
             this.isLoading = false;
         },
@@ -633,12 +633,12 @@ export default {
         },
 
         favoriteVideo() {
-            eventbus.$emit('video:favorite', this.video);
+            eventbus.$emit('video:favorite', { contentType: 'Combo', id: this.video.combo.id });
             this.video.isFavorited = true;
         },
 
         unfavoriteVideo() {
-            eventbus.$emit('video:unfavorite', this.video);
+            eventbus.$emit('video:unfavorite', { contentType: 'Combo', id: this.video.combo.id });
             this.video.isFavorited = false;
         },
 

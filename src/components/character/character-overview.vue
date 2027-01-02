@@ -94,7 +94,7 @@
             <div v-if="selectedVideoType === 'Matchups'" class="overview-card">
                 <h3>Matchup Vs.</h3>
                 <character-search
-                    v-model="character2Id"
+                    :value="character2Id"
                     :gameId="character.gameId"
                     defaultSelect
                     @update:character="setCharacter2Id($event)"

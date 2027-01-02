@@ -155,7 +155,7 @@
                 <div class="admin-controls">
                     <collection-search
                         v-if="showCollections"
-                        v-model="video.collections"
+                        :value="video.collections"
                         :account="account"
                         multiple
                         @update:collection="updateCollections($event, video)"
@@ -174,7 +174,7 @@
                         <v-icon dark> mdi-delete </v-icon>
                     </v-btn>
                     <v-btn
-                        v-if="!video.isFavorited"
+                        v-if="!isFavorited"
                         class="favorite-button"
                         @click="favoriteVideo()"
                     >
@@ -248,6 +248,7 @@ export default {
             player: null,
             collections: null,
             showCollections: false,
+            isFavorited: !!this.video.isFavorited,
         };
     },
 
@@ -280,15 +281,16 @@ export default {
     },
 
     watch: {
-        'video.isPlaying'() {
+        // The parent's v-model holds whether this video is playing.
+        value() {
             if (this.video.videoType === 'uploaded') {
-                if (this.video.isPlaying === true) {
+                if (this.value === true) {
                     this.$refs.videoRef.play();
                 } else {
                     this.$refs.videoRef.pause();
                 }
             } else if (this.video.videoType === 'youtube' && this.player) {
-                if (this.video.isPlaying === true) {
+                if (this.value === true) {
                     this.player.playVideo();
                 } else {
                     this.player.pauseVideo();
@@ -335,11 +337,11 @@ export default {
 
         playVideo() {
             if (this.video.videoType === 'uploaded') {
-                if (this.video.isPlaying) {
+                if (this.value) {
                     this.$refs.videoRef.play();
                 }
             } else if (this.video.videoType === 'youtube') {
-                if (this.video.isPlaying) {
+                if (this.value) {
                     // this.player.playVideo();
                 }
             }
@@ -347,7 +349,7 @@ export default {
 
         ready(event) {
             this.player = event.target;
-            if (this.video.isPlaying) {
+            if (this.value) {
                 this.player.playVideo();
                 if (this.video.startTime) {
                     this.setTimer();
@@ -413,7 +415,6 @@ export default {
         },
 
         editVideo() {
-            this.video.isEditing = true;
             eventbus.$emit('open:widget', {
                 name: 'match',
                 videoId: this.video.id,
@@ -428,13 +429,13 @@ export default {
         },
 
         favoriteVideo() {
-            eventbus.$emit('video:favorite', this.video);
-            this.video.isFavorited = true;
+            eventbus.$emit('video:favorite', { contentType: this.video.contentType, id: this.video.id });
+            this.isFavorited = true;
         },
 
         unfavoriteVideo() {
-            eventbus.$emit('video:unfavorite', this.video);
-            this.video.isFavorited = false;
+            eventbus.$emit('video:unfavorite', { contentType: this.video.contentType, id: this.video.id });
+            this.isFavorited = false;
         },
 
         onWaypoint({ el, going, direction }) {
@@ -446,7 +447,6 @@ export default {
             const isYoutube = typeof vt === 'string' && vt.toLowerCase() === 'youtube';
 
             if (going === this.$waypointMap.GOING_OUT) {
-                this.video.isPlaying = false;
                 this.$emit('input', false);
                 pauseWaypointMedia({
                     videoType: this.video.videoType,
@@ -459,7 +459,7 @@ export default {
                 return;
             }
             if (going === this.$waypointMap.GOING_IN && direction && !isYoutube) {
-                this.video.isPlaying = true;
+                this.$emit('input', true);
             }
         },
 

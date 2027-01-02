@@ -151,9 +151,9 @@ export default {
 
     beforeDestroy() {
         window.removeEventListener('scroll', this.handleScroll);
-        eventbus.$off('newVideoPosted');
-        eventbus.$off('search');
-        eventbus.$off('account:update');
+        eventbus.$off('newVideoPosted', this.addedNewVideo);
+        eventbus.$off('search', this.queryVideos);
+        eventbus.$off('account:update', this.updateFavorites);
         removeJsonLd();
     },
 

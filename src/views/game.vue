@@ -22,21 +22,21 @@
                     <div class="stat-card">
                         <p class="number">
                             <span v-if="statsLoading && stats.characters === 0">...</span>
-                            <span v-else>{{ stats.characters | commaDelimited }}</span>
+                            <span v-else>{{ commaDelimited(stats.characters) }}</span>
                         </p>
                         <p class="label">Characters</p>
                     </div>
                     <div class="stat-card">
                         <p class="number">
                             <span v-if="statsLoading && stats.matches === 0">...</span>
-                            <span v-else>{{ stats.matches | commaDelimited }}</span>
+                            <span v-else>{{ commaDelimited(stats.matches) }}</span>
                         </p>
                         <p class="label">Matches</p>
                     </div>
                     <div class="stat-card">
                         <p class="number">
                             <span v-if="statsLoading && stats.combos === 0">...</span>
-                            <span v-else>{{ stats.combos | commaDelimited }}</span>
+                            <span v-else>{{ commaDelimited(stats.combos) }}</span>
                         </p>
                         <p class="label">Combos</p>
                     </div>
@@ -233,6 +233,7 @@ import RankingsLeaderboard from '@/components/rankings/rankings-leaderboard.vue'
 import SeasonPowerRankingsLeaderboard from '@/components/rankings/season-power-rankings-leaderboard.vue';
 import moment from 'moment';
 import { formatEventDay } from '@/utils/event-date';
+import { commaDelimited } from '@/utils/format-number';
 import { eventbus } from '@/main';
 import { setPageTitle } from '@/services/og-meta-service';
 
@@ -421,6 +422,8 @@ export default {
     beforeDestroy() {},
 
     methods: {
+        commaDelimited,
+
         async resolveGameFromRoute() {
             this.gameResolveFailed = false;
             var param = this.gameRouteParam;

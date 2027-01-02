@@ -160,7 +160,7 @@ export default {
     },
 
     beforeDestroy() {
-        eventbus.$off('account:update');
+        eventbus.$off('account:update', this.isGameFollowed);
     },
 
     methods: {
@@ -182,10 +182,12 @@ export default {
 
         unfollowGame() {
             eventbus.$emit('game:unfollow', this.gameId);
+            this.isFollowed = false;
         },
 
         followGame() {
             eventbus.$emit('game:follow', this.gameId);
+            this.isFollowed = true;
         },
 
         isGameFollowed(response) {

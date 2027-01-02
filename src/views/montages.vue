@@ -12,6 +12,7 @@
                     v-model="video.isPlaying"
                     :montageId="video.montageId"
                     :account="account"
+                    :favoriteVideos="account ? account.favoriteVideos : null"
                     @video:delete="refreshDelete()"
                 />
             </div>
@@ -86,7 +87,7 @@ export default {
         window.removeEventListener('scroll', this.handleScroll);
         eventbus.$off('newVideoPosted', this.addedNewVideo);
         eventbus.$off('filter', this.applyFilter);
-        eventbus.$on('search', this.queryVideos);
+        eventbus.$off('search', this.queryVideos);
         eventbus.$off('account:update', this.updateFavorites);
     },
 
@@ -159,7 +160,7 @@ export default {
         },
 
         updateFavorites() {
-            if (this.account.id) {
+            if (this.account && this.account.id) {
                 this.favorites = this.account.favoriteVideos.map((video) => {
                     return {
                         contentType: video.contentType,

@@ -50,7 +50,7 @@
                     </div>
                 </div>
 
-                <v-btn class="add-combo-btn" rounded @click="addCombo(index)">Add More Combo</v-btn>
+                <v-btn class="add-combo-btn" rounded @click="addCombo()">Add More Combo</v-btn>
             </div>
         </div>
     </div>
@@ -127,8 +127,11 @@ export default {
         },
 
         expandComboMenu(index) {
-            this.combos.forEach((combo) => (combo.isExpanded = false));
-            this.combos[index].isExpanded = true;
+            this.$emit('update:combos', this.withExpanded(index));
+        },
+
+        withExpanded(index) {
+            return this.combos.map((combo, i) => ({ ...combo, isExpanded: i === index }));
         },
 
         setComboCharacter(character, target) {
@@ -136,19 +139,21 @@ export default {
             target.characterId.push(character.id);
         },
 
-        addCombo(index) {
-            this.combos[index].isExpanded = false;
-            this.combos.push({
-                id: '',
-                characterId: '',
-                damage: '',
-                hits: '',
-                inputs: '',
-                startTime: '',
-                endTime: '',
-                isExpanded: true,
-                tags: [],
-            });
+        addCombo() {
+            this.$emit('update:combos', [
+                ...this.withExpanded(-1),
+                {
+                    id: '',
+                    characterId: '',
+                    damage: '',
+                    hits: '',
+                    inputs: '',
+                    startTime: '',
+                    endTime: '',
+                    isExpanded: true,
+                    tags: [],
+                },
+            ]);
         },
     },
 };

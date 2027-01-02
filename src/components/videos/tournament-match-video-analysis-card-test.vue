@@ -301,7 +301,7 @@
                 <div class="admin-controls">
                     <collection-search
                         v-if="showCollections"
-                        v-model="video.collections"
+                        :value="video.collections"
                         :account="account"
                         multiple
                         @update:collection="updateCollections($event, video)"
@@ -320,7 +320,7 @@
                         <v-icon dark> mdi-delete </v-icon>
                     </v-btn>
                     <v-btn
-                        v-if="!video.isFavorited"
+                        v-if="!isFavorited"
                         class="favorite-button"
                         @click="favoriteVideo()"
                     >
@@ -389,6 +389,7 @@ export default {
             player: null,
             collections: null,
             showCollections: false,
+            isFavorited: !!this.video.isFavorited,
             isPlaying: false,
             currentNav: 'general',
         };
@@ -517,13 +518,13 @@ export default {
         },
 
         favoriteVideo() {
-            eventbus.$emit('video:favorite', this.video);
-            this.video.isFavorited = true;
+            eventbus.$emit('video:favorite', { contentType: this.video.contentType, id: this.video.matchId });
+            this.isFavorited = true;
         },
 
         unfavoriteVideo() {
-            eventbus.$emit('video:unfavorite', this.video);
-            this.video.isFavorited = false;
+            eventbus.$emit('video:unfavorite', { contentType: this.video.contentType, id: this.video.matchId });
+            this.isFavorited = false;
         },
 
         updateCollections(collections) {

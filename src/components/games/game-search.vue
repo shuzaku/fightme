@@ -17,17 +17,17 @@
             @tag="addGame"
             @input="setGame"
         >
-            <template v-if="multiple && !taggable" slot="selection" slot-scope="{ values, isOpen }">
+            <template v-if="multiple && !taggable" #selection="{ values, isOpen }">
                 <span v-if="values.length &amp;&amp; !isOpen" class="multiselect__single">
                     {{ values.length }} game{{ values.length === 1 ? '' : 's' }} selected
                 </span>
             </template>
-            <template v-else slot="selection" slot-scope="{ values, isOpen }">
+            <template v-else #selection="{ values, isOpen }">
                 <span v-if="values.length &amp;&amp; !isOpen" class="multiselect__single">
                     Select Game
                 </span>
             </template>
-            <template slot="option" slot-scope="props">
+            <template #option="props">
                 <div class="game-option">
                     <div class="logo-container">
                         <img class="option__image" :src="props.option.logoUrl" alt="Game Logo" />

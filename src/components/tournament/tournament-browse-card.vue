@@ -27,7 +27,7 @@
                         <i class="fas fa-map-marker-alt"></i>{{ tournament.location }}
                     </span>
                     <span v-if="tournament.entrantCount" class="meta-item">
-                        <i class="fas fa-users"></i>{{ tournament.entrantCount | commaDelimited }}
+                        <i class="fas fa-users"></i>{{ commaDelimited(tournament.entrantCount) }}
                     </span>
                 </div>
                 <div v-if="tournament.gameNames" class="browse-games">{{ tournament.gameNames }}</div>
@@ -40,13 +40,6 @@
 export default {
     name: 'TournamentBrowseCard',
 
-    filters: {
-        commaDelimited(value) {
-            if (value == null) return '';
-            return Number(value).toLocaleString();
-        },
-    },
-
     props: {
         tournament: {
             type: Object,
@@ -55,6 +48,11 @@ export default {
     },
 
     methods: {
+        commaDelimited(value) {
+            if (value == null) return '';
+            return Number(value).toLocaleString();
+        },
+
         navigate() {
             this.$router.push(`/tournaments/${this.tournament.id}`);
         },

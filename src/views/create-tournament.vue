@@ -67,7 +67,7 @@
                     track-by="id"
                     class="mb-4 multiselect-dark"
                 >
-                    <template slot="option" slot-scope="props">
+                    <template #option="props">
                         <div class="game-opt">
                             <img v-if="props.option.logoUrl" :src="props.option.logoUrl" alt="" />
                             <span>{{ props.option.title }}</span>

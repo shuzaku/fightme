@@ -161,7 +161,7 @@
         </div>
 
         <div class="results-meta" v-if="!isLoading">
-            <span v-if="total > 0">{{ total | commaDelimited }} tournament{{ total === 1 ? '' : 's' }}</span>
+            <span v-if="total > 0">{{ commaDelimited(total) }} tournament{{ total === 1 ? '' : 's' }}</span>
             <span v-else>No tournaments found</span>
         </div>
 
@@ -304,13 +304,6 @@ export default {
         'tournament-browse-card': TournamentBrowseCard,
     },
 
-    filters: {
-        commaDelimited(value) {
-            if (value == null) return '';
-            return Number(value).toLocaleString();
-        },
-    },
-
     data() {
         return {
             // Seeded from the URL so returning to a filtered view (browser
@@ -399,6 +392,11 @@ export default {
     },
 
     methods: {
+        commaDelimited(value) {
+            if (value == null) return '';
+            return Number(value).toLocaleString();
+        },
+
         removeTier(value) {
             this.filters.tier = this.filters.tier.filter((t) => t !== value);
         },
