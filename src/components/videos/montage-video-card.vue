@@ -114,6 +114,7 @@
 </template>
 
 <script>
+import { copyText } from '@/utils/copy-text';
 import MontagesService from '@/services/montages-service';
 import CollectionSearch from '@/components/collection/collection-search';
 import CollectionsService from '@/services/collections-service';
@@ -371,7 +372,7 @@ export default {
 
         copyLink() {
             var id = this.montageId && this.montageId.id ? this.montageId.id : this.montageId;
-            this.$copyText(`https://fighters-edge.com/montage/${id}`).then(() => {
+            copyText(`https://fighters-edge.com/montage/${id}`).then(() => {
                 alert('montage copied');
             });
         },

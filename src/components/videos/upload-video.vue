@@ -2,7 +2,17 @@
 <template>
     <div class="upload-media">
         <div v-show="showProgress">
-            <progress-bar :options="options" :value="progress" />
+            <div
+                class="upload-progress"
+                role="progressbar"
+                aria-label="Upload progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-valuenow="progress"
+            >
+                <div class="upload-progress-fill" :style="{ width: progress + '%' }"></div>
+                <span>{{ progress }}%</span>
+            </div>
         </div>
         <form>
             <v-file-input
@@ -18,33 +28,10 @@
 
 <script>
 import axios from 'axios';
-import ProgressBar from 'vuejs-progress-bar';
 
 export default {
     name: 'UploadVideo',
-    components: {
-        ProgressBar
-    },
     data() {
-        const progressBarOptions = {
-            text: {
-                shadowColor: 'black',
-                fontSize: 14,
-                fontFamily: 'Helvetica',
-                dynamicPosition: true
-            },
-            progress: {
-                color: '#E8C401',
-                backgroundColor: '#000000'
-            },
-            layout: {
-                height: 35,
-                width: 140,
-                type: 'line',
-                progressPadding: 0,
-                verticalTextAlign: 63
-            }
-        };
         return {
             file: null,
             cloudName: 'shuzchef',
@@ -54,7 +41,6 @@ export default {
             showProgress: false,
             fileContents: null,
             preset: 'video_upload',
-            options: progressBarOptions,
             results: null
         };
     },
@@ -116,6 +102,29 @@ export default {
 };
 </script>
 <style type="text/css">
+.upload-progress {
+    position: relative;
+    width: 140px;
+    height: 35px;
+    overflow: hidden;
+    background: #000;
+}
+
+.upload-progress-fill {
+    height: 100%;
+    background: #e8c401;
+}
+
+.upload-progress span {
+    position: absolute;
+    inset: 0;
+    color: #fff;
+    font-size: 14px;
+    line-height: 35px;
+    text-align: center;
+    text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+
 .upload-media .submit-btn {
     display: block;
     margin: 0 auto;

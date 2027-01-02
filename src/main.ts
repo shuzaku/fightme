@@ -4,7 +4,6 @@ import Vue from 'vue';
 import vuetify from '@/plugins/vuetify' // path to vuetify export
 import 'quill/dist/quill.core.css' // import styles
 import 'quill/dist/quill.snow.css' // for snow theme
-import 'quill/dist/quill.bubble.css' // for bubble theme
 
 import App from './App.vue';
 import VueRouter from 'vue-router';
@@ -12,8 +11,7 @@ import VueRouter from 'vue-router';
 import routes from './routes.js';
 import VueWaypoint from 'vue-waypoint'
 import Multiselect from 'vue-multiselect'
-import VueYouTubeEmbed from 'vue-youtube-embed'
-import VueClipboard from 'vue-clipboard2'
+import YoutubePlayer from '@/components/media-player/youtube-player.vue'
 
 import AuthService from '@/services/auth-service'
 import { setPageTitle, setCanonicalForRoute } from '@/services/og-meta-service'
@@ -28,8 +26,6 @@ import {faInstagram} from '@fortawesome/free-brands-svg-icons'
 import {faTwitch} from '@fortawesome/free-brands-svg-icons'
 import { faBars } from '@fortawesome/free-solid-svg-icons'
 
-import VTooltip from 'v-tooltip'
-import VueQuillEditor from 'vue-quill-editor'
 import VueGtag from "vue-gtag";
 
 
@@ -38,14 +34,11 @@ library.add(faTwitter,faDiscord,faTiktok,faYoutube,faInstagram,faTwitch,faBars)
 
 
 
-Vue.use(VueQuillEditor, /* { default global options } */)
 Vue.use(VueWaypoint)
 Vue.use(VueRouter);
-Vue.use(VTooltip)
 Vue.component('multiselect', Multiselect)
 Vue.component('font-awesome-icon', FontAwesomeIcon)
-Vue.use(VueYouTubeEmbed, { global: true, componentId: "youtube-media" })
-Vue.use(VueClipboard)
+Vue.component('youtube-media', YoutubePlayer)
 
 
 Vue.config.productionTip = false;

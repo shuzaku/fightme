@@ -20,7 +20,7 @@
                     type="text"
                     placeholder="Article Image Url"
                 />
-                <quill-editor ref="myQuillEditor" v-model="content" />
+                <rich-text-editor ref="myQuillEditor" v-model="content" />
             </div>
             <div>
                 <v-btn class="submit-btn" rounded @click="addArticle()">Submit</v-btn>
@@ -30,11 +30,15 @@
 </template>
 
 <script>
+import RichTextEditor from '@/components/common/rich-text-editor';
 import ArticlesService from '@/services/articles-service';
 
 export default {
     name: 'NewArticle',
-    components: {},
+
+    components: {
+        'rich-text-editor': RichTextEditor,
+    },
     props: {
         accountId: {
             type: String,

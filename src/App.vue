@@ -452,16 +452,6 @@ p {
     color: #fff;
 }
 
-.vue-tooltip-theme {
-    color: #fff;
-    background: #4447e2;
-    padding: 4px 16px;
-    border-radius: 24px;
-    font-family: 'Roboto';
-    z-index: 9999;
-    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
-}
-
 .main-content-container {
     position: relative;
 }
