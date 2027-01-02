@@ -250,7 +250,7 @@ export default {
         this.weeklyCountInterval = setInterval(this.getWeeklyCount, 60000);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         clearInterval(this.weeklyCountInterval);
     },
 

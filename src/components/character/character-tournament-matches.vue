@@ -3,8 +3,8 @@
     <div class="character-tournament-matches">
         <point-character-toggle
             v-if="isPointGame"
-            :value="pointOnly"
-            @input="$emit('update:pointOnly', $event)"
+            :model-value="pointOnly"
+            @update:model-value="$emit('update:pointOnly', $event)"
         />
         <div v-if="pointOnly && !loading && videos.length === 0" class="feed-empty-note">
             No tournament matches with this character on point yet.
@@ -12,7 +12,6 @@
         <div v-if="videos.length > 0">
             <div v-for="(video, index) in videos" :key="index" :class="{ selected: video.selected }">
                 <tournament-match-video-card
-                    v-model="video.isPlaying"
                     :video="video"
                     :favoriteVideos="account ? account.favoriteVideos : null"
                     :account="account"
@@ -24,7 +23,7 @@
                 <p class="feed-end-title">You're all caught up</p>
                 <p class="feed-end-subtitle">No more tournament matches for this character. Try a different character or check out their online matches.</p>
                 <div class="feed-end-actions">
-                    <v-btn small outlined class="feed-end-btn" @click="$router.push('/explore')">Explore Characters</v-btn>
+                    <v-btn size="small" variant="outlined" class="feed-end-btn" @click="$router.push('/explore')">Explore Characters</v-btn>
                 </div>
             </div>
         </div>
@@ -72,6 +71,8 @@ export default {
         },
     },
 
+    emits: ['update:pointOnly'],
+
     data() {
         return {
             videos: [],
@@ -116,7 +117,7 @@ export default {
         window.addEventListener('scroll', this.handleScroll);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('scroll', this.handleScroll);
     },
 

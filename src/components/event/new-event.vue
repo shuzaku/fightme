@@ -30,7 +30,7 @@
                     :clear-on-select="false"
                     :preserve-search="true"
                     placeholder="Select Type"
-                    @input="setType"
+                    @update:model-value="setType"
                 >
                     <template #selection="{ values, isOpen }">
                         <span v-if="values.length &amp;&amp; !isOpen" class="multiselect__single">
@@ -41,7 +41,7 @@
                 <input v-model="date" type="date" />
             </div>
             <div>
-                <v-btn class="submit-btn" rounded @click="addEvent()">Submit</v-btn>
+                <v-btn class="submit-btn" rounded="pill" @click="addEvent()">Submit</v-btn>
             </div>
         </div>
     </div>
@@ -56,6 +56,8 @@ export default {
     name: 'NewEvent',
 
     components: {},
+
+    emits: ['closeModal'],
 
     data() {
         return {

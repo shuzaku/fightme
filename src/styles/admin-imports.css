@@ -101,12 +101,12 @@
 
 /* The site doesn't load Vuetify's theme colours, so its coloured buttons come
    out white on white. */
-.admin-imports .v-btn.primary:not(.v-btn--disabled) {
+.admin-imports .v-btn.bg-primary:not(.v-btn--disabled) {
     background-color: #3eb489 !important;
     color: #11131a !important;
 }
 
-.admin-imports .v-btn.error:not(.v-btn--disabled) {
+.admin-imports .v-btn.bg-error:not(.v-btn--disabled) {
     background-color: #b3363f !important;
     color: #fff !important;
 }

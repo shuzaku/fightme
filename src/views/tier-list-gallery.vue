@@ -15,7 +15,6 @@
                         <span class="author">by {{ list.author }}</span>
                     </div>
                 </div>
-                
                 <div class="preview-chars">
                     <img 
                         v-for="(charUrl, index) in list.topCharacters" 

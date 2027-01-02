@@ -14,7 +14,7 @@
             label="name"
             :placeholder="placeHolder"
             track-by="id"
-            @input="setCharacter($event)"
+            @update:model-value="setCharacter($event)"
         >
             <template #singleLabel="props">
                 <img class="option__image" :src="props.option.avatarUrl" />
@@ -65,6 +65,8 @@ export default {
         },
     },
 
+    emits: ['update:character'],
+
     data() {
         return {
             selectedCharacters: [],
@@ -91,7 +93,7 @@ export default {
         }
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.unsubscribeCache) {
             this.unsubscribeCache();
         }
@@ -213,7 +215,6 @@ export default {
     width: 100%;
 }
 
-.character-search .search-container fieldset,
 .character-search .multiselect__input,
 .character-search .multiselect__single,
 .character-search .multiselect__option {

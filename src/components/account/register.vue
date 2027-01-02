@@ -40,11 +40,10 @@
                                 type="text"
                                 class="form-control"
                                 placeholder="Username"
-                                value
                                 required
                                 autofocus
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                             />
                         </div>
 
@@ -56,10 +55,9 @@
                                 type="email"
                                 class="form-control"
                                 placeholder="Email address"
-                                value
                                 required
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                             />
                         </div>
 
@@ -71,10 +69,9 @@
                                 type="password"
                                 class="form-control"
                                 placeholder="Password"
-                                value
                                 required
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                             />
                         </div>
                     </div>
@@ -82,8 +79,8 @@
                     <div class="buttons-container">
                         <v-btn
                             class="submit-btn"
-                            rounded
-                            large
+                            rounded="pill"
+                            size="large"
                             block
                             :disabled="!form.name || !form.email || !form.password || isLoading"
                             :loading="isLoading"
@@ -121,6 +118,8 @@ import { auth, authErrorMessage } from '@/services/firebase';
 import AccountsService from '@/services/accounts-service';
 
 export default {
+    emits: ['register:success', 'closeModal'],
+
     data() {
         return {
             form: {
@@ -375,11 +374,11 @@ export default {
     margin-bottom: 0;
 }
 
-.register-modal .v-text-field--outlined >>> .v-input__control {
+.register-modal .v-text-field :deep(.v-input__control) {
     min-height: 50px;
 }
 
-.register-modal .v-text-field--outlined >>> .v-input__slot {
+.register-modal .v-text-field :deep(.v-field) {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
@@ -387,24 +386,24 @@ export default {
     transition: all 0.3s ease;
 }
 
-.register-modal .v-text-field--outlined >>> .v-input__slot:hover {
+.register-modal .v-text-field :deep(.v-field:hover) {
     border-color: rgba(62, 180, 137, 0.5) !important;
     background: rgba(255, 255, 255, 0.08) !important;
 }
 
-.register-modal .v-text-field--outlined.v-input--is-focused >>> .v-input__slot {
+.register-modal .v-text-field.v-input--focused :deep(.v-field) {
     border-color: #3eb489 !important;
     background: rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 0 0 3px rgba(62, 180, 137, 0.1);
 }
 
-.register-modal .v-text-field--outlined >>> .v-input__slot input {
+.register-modal .v-text-field :deep(.v-field input) {
     color: #fff !important;
     font-size: 15px;
     padding-left: 8px;
 }
 
-.register-modal .v-text-field--outlined >>> .v-input__slot input::placeholder {
+.register-modal .v-text-field :deep(.v-field input::placeholder) {
     color: #ffffff60 !important;
     opacity: 1;
 }

@@ -20,7 +20,7 @@
                 type="file"
                 accept="video/mp4"
                 placeholder="Upload Video"
-                @change="handleFileChange($event)"
+                @update:model-value="handleFileChange($event)"
             />
         </form>
     </div>
@@ -31,6 +31,8 @@ import axios from 'axios';
 
 export default {
     name: 'UploadVideo',
+    emits: ['upload:video'],
+
     data() {
         return {
             file: null,

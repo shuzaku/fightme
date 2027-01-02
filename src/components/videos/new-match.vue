@@ -38,10 +38,10 @@
                                 <v-text-field
                                     id="import-video"
                                     v-model="importVideoUrl"
-                                    dark
+                                    theme="dark"
                                     type="text"
                                     placeholder="YouTube Video URL"
-                                    outlined
+                                    variant="outlined"
                                 />
                             </div>
                             <p class="input-hint">
@@ -63,7 +63,7 @@
                     <span>Please select a game</span>
                 </div>
                 <div class="game-container">
-                    <game-search v-model="video.gameId" @update:game="setGame($event)" />
+                    <game-search :value="video.gameId" @update:game="setGame($event)" />
                 </div>
             </div>
 
@@ -90,8 +90,8 @@
             <div class="form-actions">
                 <v-btn
                     class="submit-btn"
-                    rounded
-                    large
+                    rounded="pill"
+                    size="large"
                     block
                     :disabled="!isValidated"
                     :loading="isSubmitting"
@@ -146,6 +146,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['closeModal'],
 
     data() {
         return {
@@ -596,31 +598,31 @@ export default {
     margin-bottom: 12px;
 }
 
-.new-match .import-video-container .v-text-field--outlined >>> .v-input__slot {
+.new-match .import-video-container .v-text-field :deep(.v-field) {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
     transition: all 0.3s ease;
 }
 
-.new-match .import-video-container .v-text-field--outlined >>> .v-input__slot:hover {
+.new-match .import-video-container .v-text-field :deep(.v-field:hover) {
     border-color: rgba(62, 180, 137, 0.5) !important;
     background: rgba(255, 255, 255, 0.08) !important;
 }
 
-.new-match .import-video-container .v-text-field--outlined.v-input--is-focused >>> .v-input__slot {
+.new-match .import-video-container .v-text-field.v-input--focused :deep(.v-field) {
     border-color: #3eb489 !important;
     background: rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 0 0 3px rgba(62, 180, 137, 0.1);
 }
 
-.new-match .import-video-container .v-text-field--outlined >>> .v-input__slot input {
+.new-match .import-video-container .v-text-field :deep(.v-field input) {
     color: #fff !important;
     font-size: 15px;
     padding-left: 8px;
 }
 
-.new-match .import-video-container .v-text-field--outlined >>> .v-input__slot input::placeholder {
+.new-match .import-video-container .v-text-field :deep(.v-field input::placeholder) {
     color: #ffffff60 !important;
     opacity: 1;
 }
@@ -756,7 +758,7 @@ export default {
     margin-bottom: 16px;
 }
 
-.new-match .v-label--active {
+.new-match .v-field-label--floating {
     transform: translateY(-18px) scale(0.75) translateX(-20px);
 }
 
@@ -793,14 +795,14 @@ export default {
     margin-top: 0px;
 }
 
-.new-match .inputs-container .v-input__slot,
-.new-match .input-container .v-input__slot {
+.new-match .inputs-container .v-field,
+.new-match .input-container .v-field {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 8px;
 }
 
-.new-match .inputs-container .v-input__slot {
+.new-match .inputs-container .v-field {
     padding: 10px;
 }
 

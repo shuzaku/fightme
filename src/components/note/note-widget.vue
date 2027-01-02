@@ -7,7 +7,6 @@
             <label>Type:</label>
             <multiselect
                 v-model="note.selectedType"
-                dark
                 :options="types"
                 :searchable="false"
                 :show-labels="false"
@@ -16,7 +15,7 @@
             </multiselect>
 
             <label>Game:</label>
-            <game-search v-model="note.selectedGameId" @update:game="setSelectedGame($event)" />
+            <game-search :value="note.selectedGameId" @update:game="setSelectedGame($event)" />
 
             <div
                 v-if="note.selectedType === 'Character' && note.selectedGameId"
@@ -24,7 +23,7 @@
             >
                 <label>Character:</label>
                 <character-search
-                    v-model="note.selectedCharacterIds"
+                    :value="note.selectedCharacterIds"
                     :gameId="note.selectedGameId"
                     @update:character="setSelectedCharacter($event)"
                 />
@@ -33,7 +32,7 @@
             <div v-if="note.selectedType === 'Player'" class="player-note">
                 <label>Player:</label>
                 <player-search
-                    v-model="note.selectedPlayerId"
+                    :value="note.selectedPlayerId"
                     @update:player="setSelectedPlayer($event)"
                 />
             </div>
@@ -44,14 +43,14 @@
             >
                 <label>Character:</label>
                 <character-search
-                    v-model="note.selectedCharacterIds"
+                    :value="note.selectedCharacterIds"
                     :gameId="note.selectedGameId"
                     @update:character="setSelectedCharacter($event)"
                 />
 
                 <label>Opposing Character:</label>
                 <character-search
-                    v-model="note.selectedOpposingCharacterIds"
+                    :value="note.selectedOpposingCharacterIds"
                     :gameId="note.selectedGameId"
                     @update:character="setSelectedOpposingCharacter($event)"
                 />
@@ -64,9 +63,9 @@
                     <v-text-field
                         v-model="note.heading"
                         class="note-heading-field"
-                        dark
-                        outlined
-                        dense
+                        theme="dark"
+                        variant="outlined"
+                        density="compact"
                         hide-details="auto"
                         placeholder="Note heading"
                         required
@@ -80,8 +79,8 @@
                 </div>
             </div>
 
-            <v-btn v-if="!noteId" class="submit-btn" rounded @click="addNote()">Add Note</v-btn>
-            <v-btn v-else class="submit-btn" rounded @click="updateNote()">Update Note</v-btn>
+            <v-btn v-if="!noteId" class="submit-btn" rounded="pill" @click="addNote()">Add Note</v-btn>
+            <v-btn v-else class="submit-btn" rounded="pill" @click="updateNote()">Update Note</v-btn>
         </div>
     </div>
 </template>
@@ -118,6 +117,9 @@ export default {
             default: null,
         },
     },
+
+    emits: ['closeModal'],
+
 
     data() {
         return {
@@ -329,26 +331,26 @@ export default {
     min-height: 48px;
 }
 
-.note-widget .note-heading-field .v-input__slot {
+.note-widget .note-heading-field .v-field {
     background: #3a4154 !important;
     border-radius: 12px !important;
     min-height: 48px !important;
-    padding-left: 40px !important;
+    --v-field-padding-start: 40px;
+    align-items: center;
     transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.note-widget .note-heading-field fieldset {
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    border-radius: 12px !important;
+.note-widget .note-heading-field .v-field__outline {
+    --v-field-border-opacity: 1;
+    color: rgba(255, 255, 255, 0.28);
 }
 
-.note-widget .note-heading-field.v-input--is-focused fieldset {
-    border-color: #3eb489 !important;
-    border-width: 2px !important;
+.note-widget .note-heading-field.v-input--focused .v-field__outline {
+    color: #3eb489;
 }
 
-.note-widget .note-heading-field.v-input--is-focused .v-input__slot {
+.note-widget .note-heading-field.v-input--focused .v-field {
     background: #404862 !important;
     box-shadow: 0 0 0 3px rgba(62, 180, 137, 0.2);
 }

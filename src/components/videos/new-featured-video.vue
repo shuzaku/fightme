@@ -6,16 +6,16 @@
             <div>
                 <v-text-field
                     v-model="featuredVideo.videoUrl"
-                    dark
+                    theme="dark"
                     type="text"
                     name="videoUrl"
                     placeholder="YouTube URL or Video ID"
                 />
 
-                <creator-search v-model="featuredVideo.creatorId" @update:creator="setCreator" />
+                <creator-search :value="featuredVideo.creatorId" @update:creator="setCreator" />
 
                 <game-search
-                    v-model="featuredVideo.gameIds"
+                    :value="featuredVideo.gameIds"
                     :taggable="true"
                     placeholder="Select Games (can select multiple)"
                     @update:game="setGames"
@@ -23,14 +23,15 @@
 
                 <v-select
                     v-model="featuredVideo.type"
-                    dark
+                    theme="dark"
                     :items="typeOptions"
+                    item-title="text"
                     label="Type"
                     placeholder="Select Type"
                 ></v-select>
             </div>
             <div>
-                <v-btn class="submit-btn" rounded @click="addFeaturedVideo()">Submit</v-btn>
+                <v-btn class="submit-btn" rounded="pill" @click="addFeaturedVideo()">Submit</v-btn>
             </div>
         </div>
     </div>
@@ -48,6 +49,8 @@ export default {
         'creator-search': CreatorSearch,
         'game-search': GameSearch,
     },
+
+    emits: ['closeModal'],
 
     data() {
         return {

@@ -4,7 +4,7 @@
         <div class="merge-container">
             <div class="player1 player-card">
                 <player-search
-                    v-model="player1.id"
+                    :value="player1.id"
                     :allowAdd="false"
                     @update:player="setPlayer1($event)"
                 />
@@ -19,7 +19,7 @@
             <v-btn @click="swapPlayers()"><- Swap Position -></v-btn>
             <div class="player2 player-card">
                 <player-search
-                    v-model="player2.id"
+                    :value="player2.id"
                     :allowAdd="false"
                     @update:player="setPlayer2($event)"
                 />
@@ -80,7 +80,7 @@ export default {
 
     mounted() {},
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {
         setPlayer1(player) {

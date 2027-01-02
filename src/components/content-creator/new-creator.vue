@@ -6,7 +6,7 @@
             <div>
                 <v-text-field
                     v-model="contentCreator.name"
-                    dark
+                    theme="dark"
                     type="text"
                     name="name"
                     placeholder="Creator Name"
@@ -16,7 +16,7 @@
                     v-if="!contentCreator.logoUrl"
                     id="import-image"
                     v-model="contentCreator.logoUrl"
-                    dark
+                    theme="dark"
                     type="text"
                     placeholder="Logo Url"
                 />
@@ -27,14 +27,14 @@
 
                 <v-text-field
                     v-model="contentCreator.youtubeUrl"
-                    dark
+                    theme="dark"
                     type="text"
                     name="youtubeChannel"
                     placeholder="Youtube Channel"
                 />
             </div>
             <div>
-                <v-btn class="submit-btn" rounded @click="addCreator()">Add</v-btn>
+                <v-btn class="submit-btn" rounded="pill" @click="addCreator()">Add</v-btn>
             </div>
         </div>
     </div>
@@ -47,6 +47,8 @@ import moment from 'moment';
 export default {
     name: 'NewCreator',
     components: {},
+    emits: ['closeModal'],
+
     data() {
         return {
             contentCreator: {

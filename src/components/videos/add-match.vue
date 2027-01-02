@@ -9,8 +9,8 @@
                         <h3>Team 1 Player {{ index + 1 }}</h3>
                         <v-btn
                             v-if="draft.team1Players.length > 1"
-                            icon
-                            small
+                            icon density="compact" variant="text"
+                            size="small"
                             class="remove-player-btn"
                             @click="removePlayer(draft.team1Players, index)"
                         >
@@ -44,8 +44,8 @@
                         <h3>Team 2 Player {{ index + 1 }}</h3>
                         <v-btn
                             v-if="draft.team2Players.length > 1"
-                            icon
-                            small
+                            icon density="compact" variant="text"
+                            size="small"
                             class="remove-player-btn"
                             @click="removePlayer(draft.team2Players, index)"
                         >
@@ -112,6 +112,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['update:match'],
 
     data() {
         return {

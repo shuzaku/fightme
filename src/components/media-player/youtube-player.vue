@@ -54,7 +54,7 @@ export default {
         this.createPlayer();
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         this.isGone = true;
         if (this.player.destroy) this.player.destroy();
     },

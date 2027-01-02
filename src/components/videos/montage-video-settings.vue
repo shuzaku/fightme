@@ -63,6 +63,8 @@ export default {
         },
     },
 
+    emits: ['update:montage'],
+
     data() {
         return {
             playerNames: {},

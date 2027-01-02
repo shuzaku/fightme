@@ -69,7 +69,7 @@ export default {
         this.loadMatch();
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         removeJsonLd();
     },
 

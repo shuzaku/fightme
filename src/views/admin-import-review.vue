@@ -34,11 +34,11 @@
                     <v-text-field
                         v-if="!video.picking"
                         v-model="video.tournamentName"
-                        dark
+                        theme="dark"
                         label="New tournament name"
                     />
                     <tournament-search v-else @update:tournament="video.chosen = $event" />
-                    <v-btn small text dark @click="switchTournament(video)">
+                    <v-btn size="small" variant="text" @click="switchTournament(video)">
                         {{
                             video.picking
                                 ? 'Add a new tournament instead'
@@ -53,7 +53,7 @@
                     <div class="clip-details">
                         <a :href="watchUrl(video, clip)" target="_blank" rel="noopener">{{
                             clip.start || 'Watch'
-                        }}</a>
+                        }}</a>{{ ' ' }}
                         <template v-if="hasPlayers(clip)">
                             <span v-for="(team, side) in teams(clip)" :key="side">
                                 <strong v-if="side"> vs </strong>
@@ -74,16 +74,16 @@
                     </div>
                     <div class="buttons">
                         <v-btn
-                            small
+                            size="small"
                             color="primary"
                             :disabled="video.busy || !isComplete(clip) || !hasTournament(video)"
                             @click="approve(video, [clip])"
                             >Approve</v-btn
                         >
-                        <v-btn small :disabled="video.busy" @click="toggleEdit(clip)">
+                        <v-btn size="small" :disabled="video.busy" @click="toggleEdit(clip)">
                             {{ editing === clip.id ? 'Close' : 'Edit' }}
                         </v-btn>
-                        <v-btn small :disabled="video.busy" @click="dismiss(video, [clip])"
+                        <v-btn size="small" :disabled="video.busy" @click="dismiss(video, [clip])"
                             >Dismiss</v-btn
                         >
                     </div>
@@ -92,7 +92,7 @@
                     <div v-for="(player, i) in clip.match.team1Players" :key="i">
                         <h3>Player</h3>
                         <player-search
-                            v-model="player.id"
+                            :value="player.id"
                             @update:player="setPlayer(player, $event)"
                         />
                         <h3>Characters</h3>
@@ -246,7 +246,7 @@ export default {
                     .map(async (id) => {
                         const names = {};
                         (await loadCharacters(id)).forEach((c) => (names[c.id] = c.name));
-                        this.$set(this.characters, id, names);
+                        this.characters[id] = names;
                     })
             );
         },

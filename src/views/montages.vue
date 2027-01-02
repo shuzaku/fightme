@@ -83,7 +83,7 @@ export default {
         eventbus.$on('account:update', this.updateFavorites);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('scroll', this.handleScroll);
         eventbus.$off('newVideoPosted', this.addedNewVideo);
         eventbus.$off('filter', this.applyFilter);

@@ -22,8 +22,8 @@
                 <p class="feed-end-title">You're all caught up</p>
                 <p class="feed-end-subtitle">No more combos for this character. Have a clip to share? Submit one, or explore combos for a different character.</p>
                 <div class="feed-end-actions">
-                    <v-btn small outlined class="feed-end-btn" @click="openAddCombo">+ Add Combo</v-btn>
-                    <v-btn small outlined class="feed-end-btn" @click="$router.push('/explore')">Explore Characters</v-btn>
+                    <v-btn size="small" variant="outlined" class="feed-end-btn" @click="openAddCombo">+ Add Combo</v-btn>
+                    <v-btn size="small" variant="outlined" class="feed-end-btn" @click="$router.push('/explore')">Explore Characters</v-btn>
                 </div>
             </div>
         </div>
@@ -103,7 +103,7 @@ export default {
         window.addEventListener('scroll', this.handleScroll);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('scroll', this.handleScroll);
     },
 

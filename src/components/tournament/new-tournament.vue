@@ -27,11 +27,11 @@
             />
             <input v-model="tournament.eventDate" type="text" name="date" placeholder="Date" />
             <input v-model="tournament.tournamentSeries" type="text" name="tournament series" placeholder="Tournament Series">
-            <v-btn class="submit-btn" rounded @click="goToGameStep()">Set Games</v-btn>
+            <v-btn class="submit-btn" rounded="pill" @click="goToGameStep()">Set Games</v-btn>
         </div>
         <div v-if="step === 'games'" class="form">
             <game-search
-                v-model="games"
+                :value="games"
                 :taggable="true"
                 class="games"
                 @update:game="setGame($event)"
@@ -41,7 +41,7 @@
                     {{ game.title }}
                 </li>
             </ul>
-            <v-btn class="submit-btn" rounded @click="addTournament()">Add Tournament</v-btn>
+            <v-btn class="submit-btn" rounded="pill" @click="addTournament()">Add Tournament</v-btn>
         </div>
         <!-- add players step -->
     </div>

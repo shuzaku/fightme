@@ -102,7 +102,7 @@
                 <div class="admin-controls">
                     <collection-search
                         v-if="showCollections"
-                        v-model="video.collections"
+                        :value="video.collections"
                         :account="account"
                         multiple
                         @update:collection="updateCollections($event, video)"
@@ -112,13 +112,13 @@
                         class="favorite-button"
                         @click="showCollections = !showCollections"
                     >
-                        <v-icon light> mdi-plus </v-icon>
+                        <v-icon> mdi-plus </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="editVideo()">
-                        <v-icon dark> mdi-wrench </v-icon>
+                        <v-icon color="white"> mdi-wrench </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="showDeleteConfirm = true">
-                        <v-icon dark> mdi-delete </v-icon>
+                        <v-icon color="white"> mdi-delete </v-icon>
                     </v-btn>
                     <div v-if="showDeleteConfirm" class="delete-confirm-popout">
                         <p>Delete this match?</p>
@@ -132,16 +132,16 @@
                         class="favorite-button"
                         @click="favoriteVideo()"
                     >
-                        <v-icon light> mdi-heart-outline </v-icon>
+                        <v-icon> mdi-heart-outline </v-icon>
                     </v-btn>
                     <v-btn v-else-if="account" class="unfavorite-button" @click="unfavoriteVideo()">
                         <v-icon> mdi-heart </v-icon>
                     </v-btn>
                     <v-btn class="share-button" @click="copyLink()">
-                        <v-icon light> mdi-link </v-icon>
+                        <v-icon> mdi-link </v-icon>
                     </v-btn>
                     <v-btn class="view-match-button" @click="goToMatchPage()">
-                        <v-icon light> mdi-open-in-new </v-icon>
+                        <v-icon> mdi-open-in-new </v-icon>
                     </v-btn>
                 </div>
             </div>
@@ -171,7 +171,7 @@ export default {
             type: String,
             default: null,
         },
-        value: {
+        modelValue: {
             type: Boolean,
             default: false,
         },
@@ -188,6 +188,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['video:delete', 'update:modelValue'],
 
     data() {
         return {
@@ -240,7 +242,7 @@ export default {
                 }
             }
 
-            if (this.value === true && this.video.match.startTime) {
+            if (this.modelValue === true && this.video.match.startTime) {
                 this.setTimer();
             }
         },
@@ -265,7 +267,7 @@ export default {
         eventbus.$on('close:widget', this.onWidgetClosed);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('match:updated', this.onMatchUpdated);
         eventbus.$off('close:widget', this.onWidgetClosed);
         clearTimeout(this.toastTimer);
@@ -545,7 +547,7 @@ export default {
 
             if (going === this.$waypointMap.GOING_OUT) {
                 this.video.isPlaying = false;
-                this.$emit('input', false);
+                this.$emit('update:modelValue', false);
                 pauseWaypointMedia({
                     videoType: this.video.videoType,
                     videoRef: this.$refs.videoRef,
@@ -1016,7 +1018,7 @@ export default {
 .toast-fade-enter-active, .toast-fade-leave-active {
     transition: opacity 0.3s ease, transform 0.3s ease;
 }
-.toast-fade-enter, .toast-fade-leave-to {
+.toast-fade-enter-from, .toast-fade-leave-to {
     opacity: 0;
     transform: translateX(-50%) translateY(10px);
 }

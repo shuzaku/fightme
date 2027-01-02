@@ -13,7 +13,7 @@
             label="value"
             track-by="value"
             :showNoOptions="false"
-            @input="setSearch()"
+            @update:model-value="setSearch()"
             @search-change="asyncFind"
         >
         </multiselect>
@@ -82,7 +82,7 @@ export default {
         eventbus.$on('updateSearch', this.getSearch);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('updateSearch', this.getSearch);
     },
 
@@ -322,7 +322,6 @@ export default {
     width: 100%;
 }
 
-.general-search .search-container fieldset,
 .general-search .multiselect__input,
 .general-search .multiselect__single,
 .general-search .multiselect__option {

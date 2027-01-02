@@ -14,7 +14,6 @@
                 <!-- normal: show full tournament card -->
                 <tournament-match-video-card
                     v-else
-                    v-model="video.isPlaying"
                     :video="video"
                     :favoriteVideos="account ? account.favoriteVideos : null"
                     :account="account"
@@ -26,7 +25,7 @@
                 <p class="feed-end-title">You're all caught up</p>
                 <p class="feed-end-subtitle">No more tournament matches for this game. Try filtering by a specific character or head back home.</p>
                 <div class="feed-end-actions">
-                    <v-btn small outlined class="feed-end-btn" @click="$router.push('/')">Home</v-btn>
+                    <v-btn size="small" variant="outlined" class="feed-end-btn" @click="$router.push('/')">Home</v-btn>
                 </div>
             </div>
         </div>
@@ -121,7 +120,7 @@ export default {
         window.addEventListener('scroll', this.handleScroll);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         window.removeEventListener('scroll', this.handleScroll);
     },
 

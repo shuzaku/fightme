@@ -49,7 +49,7 @@
                         <router-link
                             :to="'/tournaments/' + entry.id"
                             class="history-tournament-name"
-                            @click.native="$event.stopPropagation()"
+                            @click="$event.stopPropagation()"
                         >
                             {{ entry.name }}
                         </router-link>
@@ -185,6 +185,8 @@ export default {
         },
     },
 
+    emits: ['change-filter'],
+
     data() {
         return {
             // Tournament cards whose match list is expanded, keyed by
@@ -216,7 +218,7 @@ export default {
         },
 
         toggleExpanded(id) {
-            this.$set(this.expandedIds, id, !this.expandedIds[id]);
+            this.expandedIds[id] = !this.expandedIds[id];
         },
 
         placementLabel(placement) {

@@ -15,7 +15,7 @@
             :placeholder="placeholder"
             label="title"
             @tag="addGame"
-            @input="setGame"
+            @update:model-value="setGame"
         >
             <template v-if="multiple && !taggable" #selection="{ values, isOpen }">
                 <span v-if="values.length &amp;&amp; !isOpen" class="multiselect__single">
@@ -74,6 +74,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['update:game'],
 
     data() {
         return {

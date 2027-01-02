@@ -10,7 +10,7 @@ export default [
     { ignores: ['dist/', 'public/', 'node_modules/', 'test-results/'] },
     { linterOptions: { reportUnusedDisableDirectives: 'off' } },
     js.configs.recommended,
-    ...vue.configs['flat/vue2-recommended'],
+    ...vue.configs['flat/recommended'],
     prettier,
     {
         files: ['**/*.{js,mjs,ts,vue}'],
@@ -22,6 +22,7 @@ export default [
             'no-debugger': production ? 'error' : 'off',
             'vue/require-v-for-key': 'off',
             'vue/attribute-hyphenation': 'off',
+            'vue/v-on-event-hyphenation': 'off',
             'vue/multi-word-component-names': 'off',
             'vue/no-mutating-props': 'warn',
             'no-unused-vars': ['error', { caughtErrors: 'none' }],

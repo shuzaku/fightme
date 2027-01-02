@@ -135,7 +135,7 @@ export default {
         initializeTierState() {
             this.tierState = { unassigned: [] };
             this.tiers.forEach((t) => {
-                this.$set(this.tierState, t.name, []);
+                this.tierState[t.name] = [];
             });
         },
         async fetchGames() {

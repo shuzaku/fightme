@@ -14,11 +14,11 @@
             <h2>Add a channel</h2>
             <v-text-field
                 v-model="form.url"
-                dark
+                theme="dark"
                 label="Channel or video link"
                 placeholder="https://www.youtube.com/@TampaNeverSleeps"
             />
-            <v-radio-group v-model="form.kind" dark row label="The channel posts">
+            <v-radio-group v-model="form.kind" theme="dark" inline label="The channel posts">
                 <v-radio label="Tournament videos" value="tournaments" />
                 <v-radio label="Replays" value="replays" />
                 <v-radio label="Montages" value="montages" />
@@ -32,7 +32,7 @@
             <v-text-field
                 v-if="form.kind === 'replays'"
                 v-model="form.hint"
-                dark
+                theme="dark"
                 label="How titles are written (optional)"
                 placeholder="player1 (character) vs player2 (character)"
             />
@@ -77,14 +77,14 @@
                 </div>
                 <div class="buttons">
                     <v-btn
-                        small
+                        size="small"
                         color="primary"
                         :disabled="busy === channel._id"
                         @click="accept(channel)"
                     >
                         Add
                     </v-btn>
-                    <v-btn small :disabled="busy === channel._id" @click="ignore(channel)">
+                    <v-btn size="small" :disabled="busy === channel._id" @click="ignore(channel)">
                         Ignore
                     </v-btn>
                 </div>
@@ -106,11 +106,11 @@
                 </p>
             </div>
             <div class="buttons">
-                <v-btn small :disabled="busy === channel._id" @click="toggle(channel)">
+                <v-btn size="small" :disabled="busy === channel._id" @click="toggle(channel)">
                     {{ channel.Enabled ? 'Pause' : 'Resume' }}
                 </v-btn>
                 <v-btn
-                    small
+                    size="small"
                     color="error"
                     :disabled="busy === channel._id"
                     @click="removeChannel(channel)"

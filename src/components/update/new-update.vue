@@ -6,20 +6,20 @@
             <!-- Image preview -->
             <div v-if="update.image" class="image-preview">
                 <img :src="update.image" class="preview-img" alt="Update preview" />
-                <v-btn small icon @click="update.image = ''">
-                    <v-icon small>mdi-close</v-icon>
+                <v-btn size="small" icon density="compact" variant="text" @click="update.image = ''">
+                    <v-icon size="small">mdi-close</v-icon>
                 </v-btn>
             </div>
 
             <!-- Type -->
             <v-select
                 v-model="update.type"
-                dark
+                theme="dark"
                 :items="typeOptions"
                 label="Update Type"
                 placeholder="Select Type"
-                outlined
-                dense
+                variant="outlined"
+                density="compact"
             />
 
             <!-- Game selector -->
@@ -33,9 +33,9 @@
             <!-- Note / description -->
             <v-textarea
                 v-model="update.note"
-                dark
-                outlined
-                dense
+                theme="dark"
+                variant="outlined"
+                density="compact"
                 label="Note / Description"
                 placeholder="e.g. Season 3 balance patch — buffs to Ryu, nerfs to Akuma…"
                 rows="3"
@@ -46,9 +46,9 @@
             <!-- Patch image URL -->
             <v-text-field
                 v-model="update.image"
-                dark
-                outlined
-                dense
+                theme="dark"
+                variant="outlined"
+                density="compact"
                 type="text"
                 label="Image URL"
                 placeholder="Patch notes banner image URL"
@@ -57,9 +57,9 @@
             <!-- Link -->
             <v-text-field
                 v-model="update.link"
-                dark
-                outlined
-                dense
+                theme="dark"
+                variant="outlined"
+                density="compact"
                 type="text"
                 label="Link"
                 placeholder="Official patch notes URL"
@@ -68,9 +68,9 @@
             <!-- Date -->
             <v-text-field
                 v-model="update.date"
-                dark
-                outlined
-                dense
+                theme="dark"
+                variant="outlined"
+                density="compact"
                 type="date"
                 label="Date"
             />
@@ -80,7 +80,7 @@
 
             <v-btn
                 class="submit-btn"
-                rounded
+                rounded="pill"
                 block
                 :loading="isLoading"
                 :disabled="!canSubmit || isLoading"

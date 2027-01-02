@@ -35,7 +35,7 @@ export default {
     name: 'RichTextEditor',
 
     props: {
-        value: {
+        modelValue: {
             type: String,
             default: '',
         },
@@ -45,10 +45,10 @@ export default {
         },
     },
 
-    emits: ['input'],
+    emits: ['update:modelValue'],
 
     watch: {
-        value(html) {
+        modelValue(html) {
             // What was just typed comes straight back; setting it would move the cursor.
             if ((html || '') !== this.currentHtml) this.setHtml(html);
         },
@@ -57,16 +57,16 @@ export default {
     mounted() {
         // Kept out of data(): Quill breaks when Vue makes it reactive.
         this.quill = new Quill(this.$refs.editor, { ...DEFAULT_OPTIONS, ...this.options });
-        this.currentHtml = this.value || '';
+        this.currentHtml = this.modelValue || '';
         // Filling the editor takes focus unless it is disabled meanwhile.
         this.quill.enable(false);
-        if (this.value) this.setHtml(this.value);
+        if (this.modelValue) this.setHtml(this.modelValue);
         this.quill.enable(true);
 
         this.quill.on('text-change', () => {
             const html = this.quill.root.innerHTML;
             this.currentHtml = html === '<p><br></p>' ? '' : html;
-            this.$emit('input', this.currentHtml);
+            this.$emit('update:modelValue', this.currentHtml);
         });
     },
 

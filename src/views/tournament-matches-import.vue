@@ -11,7 +11,7 @@
             </p>
         </div>
 
-        <v-card class="session-card" dark outlined>
+        <v-card class="session-card" theme="dark" border flat>
             <v-card-title class="subtitle-1">Event &amp; game</v-card-title>
             <v-card-text>
                 <div class="field-grid">
@@ -22,7 +22,7 @@
                     <div class="field">
                         <label class="field-label">Game</label>
                         <game-search
-                            v-model="gameId"
+                            :value="gameId"
                             :filtered-game-ids="tournamentGameIds"
                             placeholder="Search game"
                             @update:game="onGame($event)"
@@ -33,8 +33,8 @@
                         <v-select
                             v-model="videoPlatform"
                             :items="platformOptions"
-                            dense
-                            outlined
+                            density="compact"
+                            variant="outlined"
                             hide-details
                         />
                     </div>
@@ -42,7 +42,7 @@
             </v-card-text>
         </v-card>
 
-        <v-card class="bulk-card" dark outlined>
+        <v-card class="bulk-card" theme="dark" border flat>
             <v-card-title class="subtitle-1">Bulk import from list</v-card-title>
             <v-card-text>
                 <p class="bulk-help">
@@ -63,8 +63,8 @@
                     v-model="bulkImportText"
                     label="Match list"
                     placeholder="Paste timestamps and matchups here…"
-                    outlined
-                    dense
+                    variant="outlined"
+                    density="compact"
                     rows="10"
                     hide-details="auto"
                     class="bulk-textarea"
@@ -79,17 +79,17 @@
                     Fill match rows from list
                 </v-btn>
                 <p v-if="!gameId" class="bulk-game-hint">Select a game above before filling rows.</p>
-                <v-alert v-if="bulkImportMessage" type="info" dense outlined class="mt-3">{{
+                <v-alert v-if="bulkImportMessage" type="info" density="compact" variant="outlined" class="mt-3">{{
                     bulkImportMessage
                 }}</v-alert>
-                <v-alert v-if="bulkImportWarnings.length" type="warning" dense outlined class="mt-3">
+                <v-alert v-if="bulkImportWarnings.length" type="warning" density="compact" variant="outlined" class="mt-3">
                     <div v-for="(w, i) in bulkImportWarnings" :key="i">{{ w }}</div>
                 </v-alert>
             </v-card-text>
         </v-card>
 
         <div v-for="(row, index) in matchRows" :key="row.uid" class="match-row">
-            <v-card class="match-card" dark outlined>
+            <v-card class="match-card" theme="dark" border flat>
                 <v-card-title class="match-card-title">
                     <span>
                         Match {{ index + 1 }}
@@ -104,11 +104,11 @@
                         class="match-preview-link"
                         @click.stop.prevent="openPreviewWindow(row)"
                     >
-                        <v-icon small class="mr-1">mdi-open-in-new</v-icon>
+                        <v-icon size="small" class="mr-1">mdi-open-in-new</v-icon>
                         Verify{{ row.clipStart ? ' at ' + row.clipStart : '' }}
                     </a>
-                    <v-btn v-if="matchRows.length > 1" icon small @click="removeRow(index)">
-                        <v-icon small>mdi-delete-outline</v-icon>
+                    <v-btn v-if="matchRows.length > 1" icon density="compact" variant="text" size="small" @click="removeRow(index)">
+                        <v-icon size="small">mdi-delete-outline</v-icon>
                     </v-btn>
                 </v-card-title>
                 <v-card-text>
@@ -117,28 +117,28 @@
                             v-model="row.videoInput"
                             label="Video URL or id (YouTube)"
                             placeholder="e.g. dQw4w9WgXcQ or full watch URL"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             hide-details="auto"
                             class="video-input"
-                            @input="onMatchVideoInput(index)"
+                            @update:model-value="onMatchVideoInput(index)"
                         />
                         <div class="time-pair">
                             <v-text-field
                                 v-model="row.clipStart"
                                 label="Clip start (optional)"
                                 placeholder="0:18:06 or HH:MM:SS"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 hide-details="auto"
                             />
                             <v-text-field
                                 v-model="row.clipEnd"
                                 label="Clip end (optional)"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 hide-details="auto"
-                                @input="onClipEndInput(index)"
+                                @update:model-value="onClipEndInput(index)"
                             />
                         </div>
                         <div class="notes-pair">
@@ -146,25 +146,25 @@
                                 v-model="row.notes"
                                 label="Notes (optional)"
                                 placeholder="e.g. Top 8"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 hide-details="auto"
-                                @input="onMatchNotesFromMatch1(index, 'notes')"
+                                @update:model-value="onMatchNotesFromMatch1(index, 'notes')"
                             />
                             <v-text-field
                                 v-model="row.secondaryNotes"
                                 label="Secondary notes (optional)"
                                 placeholder="e.g. Winners Semi"
-                                outlined
-                                dense
+                                variant="outlined"
+                                density="compact"
                                 hide-details="auto"
-                                @input="onMatchNotesFromMatch1(index, 'secondaryNotes')"
+                                @update:model-value="onMatchNotesFromMatch1(index, 'secondaryNotes')"
                             />
                         </div>
                     </div>
 
                     <div v-if="!gameId" class="needs-game">
-                        <v-alert type="info" dense outlined
+                        <v-alert type="info" density="compact" variant="outlined"
                             >Select a game above to search characters.</v-alert
                         >
                     </div>
@@ -179,17 +179,17 @@
         </div>
 
         <div class="actions">
-            <v-btn class="mr-2" outlined dark @click="addRow">Add another match</v-btn>
+            <v-btn class="mr-2" variant="outlined" @click="addRow">Add another match</v-btn>
             <v-btn color="primary" :loading="submitting" :disabled="!canSubmit" @click="submitAll">
                 Save {{ matchRows.length }} match(es)
             </v-btn>
         </div>
 
-        <v-alert v-if="validationMessage" type="warning" dense outlined class="mt-4">{{
+        <v-alert v-if="validationMessage" type="warning" density="compact" variant="outlined" class="mt-4">{{
             validationMessage
         }}</v-alert>
-        <v-alert v-if="submitError" type="error" class="mt-4" outlined>{{ submitError }}</v-alert>
-        <v-alert v-if="submitSuccess" type="success" class="mt-4" outlined>{{
+        <v-alert v-if="submitError" type="error" class="mt-4" variant="outlined">{{ submitError }}</v-alert>
+        <v-alert v-if="submitSuccess" type="success" class="mt-4" variant="outlined">{{
             submitSuccess
         }}</v-alert>
     </div>
@@ -392,7 +392,7 @@ export default {
             if (index !== 0) return;
             var v = this.matchRows[0][field];
             for (var i = 1; i < this.matchRows.length; i++) {
-                this.$set(this.matchRows[i], field, v);
+                this.matchRows[i][field] = v;
             }
         },
 
@@ -400,14 +400,14 @@ export default {
             var next = index + 1;
             if (next >= this.matchRows.length) return;
             var endVal = (this.matchRows[index].clipEnd || '').trim();
-            this.$set(this.matchRows[next], 'clipStart', endVal);
+            this.matchRows[next].clipStart = endVal;
         },
 
         onMatchVideoInput(index) {
             if (index !== 0) return;
             var v = this.matchRows[0].videoInput;
             for (var i = 1; i < this.matchRows.length; i++) {
-                this.$set(this.matchRows[i], 'videoInput', v);
+                this.matchRows[i].videoInput = v;
             }
         },
 
@@ -905,15 +905,15 @@ export default {
 }
 
 /* add-match is styled for light backgrounds elsewhere — keep text readable */
-.match-card >>> .add-match {
+.match-card :deep(.add-match) {
     color: rgba(255, 255, 255, 0.92);
 }
 
-.match-card >>> .add-match .versus {
+.match-card :deep(.add-match .versus) {
     color: rgba(255, 255, 255, 0.85);
 }
 
-.match-card >>> .add-match h3 {
+.match-card :deep(.add-match h3) {
     color: rgba(255, 255, 255, 0.9);
     font-size: 0.95rem;
 }

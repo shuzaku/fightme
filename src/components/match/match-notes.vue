@@ -6,8 +6,8 @@
             <v-btn
                 v-if="account"
                 class="add-note-btn"
-                rounded
-                small
+                rounded="pill"
+                size="small"
                 @click="showAddNoteModal = true"
             >
                 <i class="fas fa-plus"></i> Add Note
@@ -38,8 +38,8 @@
                     </div>
                     <div class="note-actions">
                         <v-btn
-                            icon
-                            small
+                            icon density="compact" variant="text"
+                            size="small"
                             :class="{ liked: isNoteLiked(note) }"
                             @click="toggleLike(note)"
                         >
@@ -48,16 +48,16 @@
                         <span class="like-count">{{ note.likes || 0 }}</span>
                         <v-btn
                             v-if="note.authorId === account.id"
-                            icon
-                            small
+                            icon density="compact" variant="text"
+                            size="small"
                             @click="editNote(note)"
                         >
                             <i class="fas fa-edit"></i>
                         </v-btn>
                         <v-btn
                             v-if="note.authorId === account.id"
-                            icon
-                            small
+                            icon density="compact" variant="text"
+                            size="small"
                             @click="deleteNote(note.id)"
                         >
                             <i class="fas fa-trash"></i>
@@ -89,8 +89,8 @@
                                 v-model="noteForm.heading"
                                 type="text"
                                 placeholder="Note Heading (optional)"
-                                dark
-                                outlined
+                                theme="dark"
+                                variant="outlined"
                             />
                         </div>
 
@@ -107,8 +107,8 @@
                             <div class="timestamp-controls">
                                 <v-btn
                                     class="capture-timestamp-btn"
-                                    rounded
-                                    small
+                                    rounded="pill"
+                                    size="small"
                                     @click="captureCurrentTimestamp"
                                 >
                                     <i class="fas fa-video"></i> Capture Current Time
@@ -116,9 +116,9 @@
                                 <v-btn
                                     v-if="noteForm.timestamp"
                                     class="clear-timestamp-btn"
-                                    rounded
-                                    small
-                                    text
+                                    rounded="pill"
+                                    size="small"
+                                    variant="text"
                                     @click="noteForm.timestamp = null"
                                 >
                                     <i class="fas fa-times"></i> Clear
@@ -134,8 +134,8 @@
                     <div class="modal-actions">
                         <v-btn
                             class="submit-btn"
-                            rounded
-                            large
+                            rounded="pill"
+                            size="large"
                             :disabled="!noteForm.content || isSaving"
                             :loading="isSaving"
                             @click="saveNote"
@@ -145,8 +145,8 @@
                         </v-btn>
                         <v-btn
                             class="cancel-btn"
-                            rounded
-                            text
+                            rounded="pill"
+                            variant="text"
                             :disabled="isSaving"
                             @click="closeModal"
                         >
@@ -214,6 +214,8 @@ export default {
         },
     },
 
+    emits: ['capture-timestamp', 'seek-to-timestamp'],
+
     data() {
         return {
             notes: [],
@@ -279,7 +281,7 @@ export default {
         eventbus.$on('match-note:update', this.loadNotes);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('match-note:update', this.loadNotes);
     },
 
@@ -646,11 +648,11 @@ export default {
     line-height: 1.6;
 }
 
-.note-content >>> p {
+.note-content :deep(p) {
     margin: 0 0 8px 0;
 }
 
-.note-content >>> p:last-child {
+.note-content :deep(p:last-child) {
     margin-bottom: 0;
 }
 
@@ -836,7 +838,7 @@ export default {
 }
 
 /* Quill Editor Dark Theme */
-.match-notes >>> .ql-container {
+.match-notes :deep(.ql-container) {
     background-color: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px !important;
@@ -844,29 +846,29 @@ export default {
     min-height: 200px;
 }
 
-.match-notes >>> .ql-editor {
+.match-notes :deep(.ql-editor) {
     color: #fff !important;
 }
 
-.match-notes >>> .ql-editor.ql-blank::before {
+.match-notes :deep(.ql-editor.ql-blank::before) {
     color: #ffffff60 !important;
 }
 
-.match-notes >>> .ql-toolbar {
+.match-notes :deep(.ql-toolbar) {
     background-color: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 12px 12px 0 0 !important;
 }
 
-.match-notes >>> .ql-toolbar .ql-stroke {
+.match-notes :deep(.ql-toolbar .ql-stroke) {
     stroke: #fff !important;
 }
 
-.match-notes >>> .ql-toolbar .ql-fill {
+.match-notes :deep(.ql-toolbar .ql-fill) {
     fill: #fff !important;
 }
 
-.match-notes >>> .ql-toolbar .ql-picker {
+.match-notes :deep(.ql-toolbar .ql-picker) {
     color: #fff !important;
 }
 </style>

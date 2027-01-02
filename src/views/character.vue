@@ -179,7 +179,7 @@ export default {
         }
     },
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {
         pickCharacterRow(rows, slug) {

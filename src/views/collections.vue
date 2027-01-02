@@ -49,7 +49,7 @@ export default {
         this.getCollections();
     },
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {
         async getCollections() {

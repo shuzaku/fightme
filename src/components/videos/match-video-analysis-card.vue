@@ -158,7 +158,7 @@
                 <div class="admin-controls">
                     <collection-search
                         v-if="showCollections"
-                        v-model="video.collections"
+                        :value="video.collections"
                         :account="account"
                         multiple
                         @update:collection="updateCollections($event, video)"
@@ -168,26 +168,26 @@
                         class="favorite-button"
                         @click="showCollections = !showCollections"
                     >
-                        <v-icon light> mdi-plus </v-icon>
+                        <v-icon> mdi-plus </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="editVideo()">
-                        <v-icon dark> mdi-wrench </v-icon>
+                        <v-icon color="white"> mdi-wrench </v-icon>
                     </v-btn>
                     <v-btn v-if="isAdmin" @click="deleteVideo(video.match)">
-                        <v-icon dark> mdi-delete </v-icon>
+                        <v-icon color="white"> mdi-delete </v-icon>
                     </v-btn>
                     <v-btn
                         v-if="!video.isFavorited"
                         class="favorite-button"
                         @click="favoriteVideo()"
                     >
-                        <v-icon light> mdi-heart-outline </v-icon>
+                        <v-icon> mdi-heart-outline </v-icon>
                     </v-btn>
                     <v-btn v-else class="unfavorite-button" @click="unfavoriteVideo()">
                         <v-icon> mdi-heart </v-icon>
                     </v-btn>
                     <v-btn class="share-button" @click="toggleSharePanel()">
-                        <v-icon light> mdi-share-variant </v-icon>
+                        <v-icon> mdi-share-variant </v-icon>
                     </v-btn>
                 </div>
 
@@ -541,36 +541,38 @@
                     </div>
                 </div>
                 <table>
-                    <tr>
-                        <th></th>
-                        <th>P1</th>
-                        <th>P2</th>
-                    </tr>
-                    <tr>
-                        <td>Counters</td>
-                        <td class="value">{{ player1Counter.length }}</td>
-                        <td class="value">{{ player2Counter.length }}</td>
-                    </tr>
-                    <tr>
-                        <td>Punish Counters</td>
-                        <td class="value">{{ player1Punish.length }}</td>
-                        <td class="value">{{ player2Punish.length }}</td>
-                    </tr>
-                    <tr>
-                        <td>Reversals</td>
-                        <td class="value">{{ player1Reversal.length }}</td>
-                        <td class="value">{{ player2Reversal.length }}</td>
-                    </tr>
-                    <tr>
-                        <td>Hard Knockdowns</td>
-                        <td class="value">{{ player1HardKnockdown.length }}</td>
-                        <td class="value">{{ player2HardKnockdown.length }}</td>
-                    </tr>
-                    <tr>
-                        <td>Throw Escapes</td>
-                        <td class="value">{{ player1ThrowEscape.length }}</td>
-                        <td class="value">{{ player2ThrowEscape.length }}</td>
-                    </tr>
+                    <tbody>
+                        <tr>
+                            <th></th>
+                            <th>P1</th>
+                            <th>P2</th>
+                        </tr>
+                        <tr>
+                            <td>Counters</td>
+                            <td class="value">{{ player1Counter.length }}</td>
+                            <td class="value">{{ player2Counter.length }}</td>
+                        </tr>
+                        <tr>
+                            <td>Punish Counters</td>
+                            <td class="value">{{ player1Punish.length }}</td>
+                            <td class="value">{{ player2Punish.length }}</td>
+                        </tr>
+                        <tr>
+                            <td>Reversals</td>
+                            <td class="value">{{ player1Reversal.length }}</td>
+                            <td class="value">{{ player2Reversal.length }}</td>
+                        </tr>
+                        <tr>
+                            <td>Hard Knockdowns</td>
+                            <td class="value">{{ player1HardKnockdown.length }}</td>
+                            <td class="value">{{ player2HardKnockdown.length }}</td>
+                        </tr>
+                        <tr>
+                            <td>Throw Escapes</td>
+                            <td class="value">{{ player1ThrowEscape.length }}</td>
+                            <td class="value">{{ player2ThrowEscape.length }}</td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
             <div v-if="currentNav === 'general'" class="general-info">
@@ -602,7 +604,7 @@ export default {
             type: String,
             default: null,
         },
-        value: {
+        modelValue: {
             type: Boolean,
             default: false,
         },
@@ -619,6 +621,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['match:loaded', 'video:delete', 'player-ready', 'update:modelValue'],
 
     data() {
         return {
@@ -739,7 +743,7 @@ export default {
                 }
             }
 
-            if (this.value === true && this.video.match.startTime) {
+            if (this.modelValue === true && this.video.match.startTime) {
                 this.setTimer();
             }
         },
@@ -767,7 +771,7 @@ export default {
         document.addEventListener('webkitfullscreenchange', this.onFullscreenChange);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         document.removeEventListener('keydown', this.onKeydown);
         document.removeEventListener('fullscreenchange', this.onFullscreenChange);
         document.removeEventListener('webkitfullscreenchange', this.onFullscreenChange);
@@ -1155,7 +1159,7 @@ export default {
 
             if (going === this.$waypointMap.GOING_OUT) {
                 this.video.isPlaying = false;
-                this.$emit('input', false);
+                this.$emit('update:modelValue', false);
                 pauseWaypointMedia({
                     videoType: this.video.videoType,
                     videoRef: this.$refs.videoRef,
@@ -1297,7 +1301,7 @@ export default {
         },
 
         toggleCategory(categoryId) {
-            this.$set(this.collapsedCategories, categoryId, !this.collapsedCategories[categoryId]);
+            this.collapsedCategories[categoryId] = !this.collapsedCategories[categoryId];
         },
     },
 };
@@ -2294,7 +2298,7 @@ export default {
 .toast-fade-leave-active {
     transition: opacity 0.3s ease, transform 0.3s ease;
 }
-.toast-fade-enter,
+.toast-fade-enter-from,
 .toast-fade-leave-to {
     opacity: 0;
     transform: translateX(-50%) translateY(10px);

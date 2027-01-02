@@ -119,7 +119,16 @@ export class FakeApi {
             case 'tournament-matches':
                 return { matches: firstPage([data.tournamentMatch]) };
             case 'tier-lists':
-                return [data.tierList];
+                if (!id) return [data.tierList];
+                // One list comes with ids instead of whole characters.
+                return {
+                    ...data.tierList,
+                    GameId: game._id,
+                    Tiers: data.tierList.Tiers.map((tier) => ({
+                        ...tier,
+                        Characters: tier.Characters.map((character) => character._id),
+                    })),
+                };
             case 'counts':
                 return { success: true, data: { players: 2, games: 1, matches: 3, tournaments: 1 } };
             case 'trending-matches':
@@ -146,6 +155,8 @@ export class FakeApi {
                 return { analyses: [] };
             case 'match-note-query':
                 return { matchNotes: [] };
+            case 'character-moves':
+                return [{ _id: 'move-1', CharacterId: id, MoveName: 'Standing Light' }];
             case 'collectionQuery':
                 return { collections: [] };
             case 'noteQuery':

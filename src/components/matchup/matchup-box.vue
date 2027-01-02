@@ -3,7 +3,7 @@
     <div class="matchup-box" :style="boxStyle">
         <character-search
             ref="characterSearch"
-            v-model="selectedCharacter"
+            :value="selectedCharacter"
             :gameId="character.gameId"
             :placeHolder="'Search Matchup'"
             @update:character="goToMatchup($event)"
@@ -23,6 +23,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['update-matchup'],
 
     data() {
         return {

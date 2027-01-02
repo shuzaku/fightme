@@ -112,7 +112,7 @@
                     </div>
                 </div>
                 <div v-if="isAdmin" class="admin-edit-btn info-card" @click="openEditModal()">
-                    <span><v-icon small>mdi-pencil</v-icon> Edit</span>
+                    <span><v-icon size="small">mdi-pencil</v-icon> Edit</span>
                 </div>
             </div>
         </div>
@@ -128,7 +128,7 @@
                 :preserve-search="true"
                 label="name"
                 :placeholder="'Featured Players'"
-                @input="goToPlayer($event)"
+                @update:model-value="goToPlayer($event)"
             >
                 <template #singleLabel="props">
                     <span class="option__name">{{ props.option.name }}</span>
@@ -192,6 +192,8 @@ export default {
         },
     },
 
+    emits: ['character-filter:update', 'query-tournament-matches', 'selected-video'],
+
     data() {
         return {
             matchupPopupActive: false,
@@ -248,7 +250,7 @@ export default {
         eventbus.$on('account:update', this.isCharacterFollowed);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('account:update', this.isCharacterFollowed);
     },
 

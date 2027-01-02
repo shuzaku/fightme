@@ -13,7 +13,7 @@
             placeholder="Search or add a Tournament"
             label="name"
             @tag="addTournament($event)"
-            @input="setTournament"
+            @update:model-value="setTournament"
         >
             <template #selection="{ values, isOpen }">
                 <span v-if="values.length &amp;&amp; !isOpen" class="multiselect__single">
@@ -58,6 +58,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['update:tournament'],
     data() {
         return {
             isLoading: false,
@@ -80,7 +82,7 @@ export default {
         eventbus.$on('add:new-tournament', this.getTournaments);
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         eventbus.$off('add:new-tournament', this.getTournaments);
     },
 

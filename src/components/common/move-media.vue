@@ -55,7 +55,7 @@ export default {
   mounted() {
     this.primeVideo();
   },
-  beforeDestroy() {
+  beforeUnmount() {
     pauseVideo(this.$refs.video);
   },
   methods: {

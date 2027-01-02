@@ -31,10 +31,10 @@
                             <v-text-field
                                 id="import-montage-video"
                                 v-model="importVideoUrl"
-                                dark
+                                theme="dark"
                                 type="text"
                                 placeholder="YouTube Video URL"
-                                outlined
+                                variant="outlined"
                             />
                         </div>
                         <p class="input-hint">
@@ -54,7 +54,7 @@
                     <span>Please select a game</span>
                 </div>
                 <div class="game-container">
-                    <game-search v-model="video.gameId" @update:game="setGame($event)" />
+                    <game-search :value="video.gameId" @update:game="setGame($event)" />
                 </div>
             </div>
 
@@ -78,8 +78,8 @@
             <div class="form-actions">
                 <v-btn
                     class="submit-btn"
-                    rounded
-                    large
+                    rounded="pill"
+                    size="large"
                     block
                     :disabled="!isValidated"
                     :loading="isSubmitting"
@@ -124,6 +124,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['closeModal'],
 
     data() {
         return {

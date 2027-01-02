@@ -6,15 +6,15 @@
         <div v-else class="form">
             <div v-if="game.logoUrl" class="logo-preview">
                 <img :src="game.logoUrl" class="logo-img" />
-                <v-btn small @click="game.logoUrl = ''">Remove</v-btn>
+                <v-btn size="small" @click="game.logoUrl = ''">Remove</v-btn>
             </div>
-            <v-text-field v-model="game.title" dark   type="text" placeholder="Game Title" />
-            <v-text-field v-model="game.logoUrl" dark type="text" placeholder="Logo URL" />
+            <v-text-field v-model="game.title" theme="dark"   type="text" placeholder="Game Title" />
+            <v-text-field v-model="game.logoUrl" theme="dark" type="text" placeholder="Logo URL" />
 
             <div v-if="errorMessage" class="error-msg">{{ errorMessage }}</div>
             <div v-if="successMessage" class="success-msg">{{ successMessage }}</div>
 
-            <v-btn class="submit-btn" rounded :loading="isSaving" @click="saveGame()">
+            <v-btn class="submit-btn" rounded="pill" :loading="isSaving" @click="saveGame()">
                 Save Changes
             </v-btn>
         </div>

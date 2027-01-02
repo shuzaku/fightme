@@ -115,7 +115,7 @@ export default {
 
     created() {},
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {
         openAddModal(option) {

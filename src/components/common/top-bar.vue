@@ -85,7 +85,7 @@ export default {
         eventbus.$on('open:account', this.isGameFollowed);
     },
 
-    beforeDestroy() {},
+    beforeUnmount() {},
 
     methods: {
         toggleAccountPopup() {

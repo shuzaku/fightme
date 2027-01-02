@@ -42,8 +42,16 @@ export async function signIn(page: Page) {
 
 /** Logs in with the login form that is already open. */
 export async function fillInLogin(page: Page) {
-    await page.getByPlaceholder('Email address').fill('tester@example.test');
-    await page.getByPlaceholder('Password').fill('not-a-real-password');
+    const email = page.getByPlaceholder('Email address');
+    const password = page.getByPlaceholder('Password');
+    // The form puts the cursor in the email field just after it opens, which can
+    // interrupt a test that types faster than any person.
+    await expect(async () => {
+        await email.fill('tester@example.test');
+        await password.fill('not-a-real-password');
+        await expect(email).toHaveValue('tester@example.test', { timeout: 200 });
+        await expect(password).toHaveValue('not-a-real-password', { timeout: 200 });
+    }).toPass();
     await page.locator('.login-modal .submit-btn').click();
     await expect(page.locator('.login-modal')).toBeHidden();
     await expect(page.locator('.account-dropdown')).toContainText('Tester');

@@ -8,22 +8,22 @@
                 <img :src="character.imageUrl" class="char-img" />
             </div>
 
-            <v-text-field v-model="character.name" dark        type="text" placeholder="Character Name" />
-            <v-text-field v-model="character.slug" dark        type="text" placeholder="URL Slug (optional)" />
-            <v-text-field v-model="character.imageUrl" dark    type="text" placeholder="Image URL (full art)" />
-            <v-text-field v-model="character.avatarUrl" dark   type="text" placeholder="Avatar URL (portrait)" />
-            <v-text-field v-model="character.archetype" dark   type="text" placeholder="Archetype (e.g. Zoner)" />
-            <v-textarea   v-model="character.gameplan" dark    placeholder="Gameplan" rows="2" auto-grow />
-            <v-textarea   v-model="character.strengths" dark   placeholder="Strengths" rows="2" auto-grow />
-            <v-textarea   v-model="character.weakness" dark    placeholder="Weakness" rows="2" auto-grow />
-            <v-text-field v-model="character.overviewUrl" dark type="text" placeholder="Overview YouTube Video ID" />
-            <v-text-field v-model="character.wiki" dark        type="text" placeholder="Wiki URL" />
-            <v-text-field v-model="character.releaseDate" dark type="date" placeholder="Release Date" />
+            <v-text-field v-model="character.name" theme="dark"        type="text" placeholder="Character Name" />
+            <v-text-field v-model="character.slug" theme="dark"        type="text" placeholder="URL Slug (optional)" />
+            <v-text-field v-model="character.imageUrl" theme="dark"    type="text" placeholder="Image URL (full art)" />
+            <v-text-field v-model="character.avatarUrl" theme="dark"   type="text" placeholder="Avatar URL (portrait)" />
+            <v-text-field v-model="character.archetype" theme="dark"   type="text" placeholder="Archetype (e.g. Zoner)" />
+            <v-textarea   v-model="character.gameplan" theme="dark"    placeholder="Gameplan" rows="2" auto-grow />
+            <v-textarea   v-model="character.strengths" theme="dark"   placeholder="Strengths" rows="2" auto-grow />
+            <v-textarea   v-model="character.weakness" theme="dark"    placeholder="Weakness" rows="2" auto-grow />
+            <v-text-field v-model="character.overviewUrl" theme="dark" type="text" placeholder="Overview YouTube Video ID" />
+            <v-text-field v-model="character.wiki" theme="dark"        type="text" placeholder="Wiki URL" />
+            <v-text-field v-model="character.releaseDate" theme="dark" type="date" placeholder="Release Date" />
 
             <div v-if="errorMessage" class="error-msg">{{ errorMessage }}</div>
             <div v-if="successMessage" class="success-msg">{{ successMessage }}</div>
 
-            <v-btn class="submit-btn" rounded :loading="isSaving" @click="saveCharacter()">
+            <v-btn class="submit-btn" rounded="pill" :loading="isSaving" @click="saveCharacter()">
                 Save Changes
             </v-btn>
         </div>

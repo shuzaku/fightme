@@ -1,7 +1,7 @@
 <!-- @format -->
 <template>
     <div class="modals">
-        <v-btn color="error" fab large dark class="close-btn" @click="closeModal()">
+        <v-btn color="#272727" icon size="large" class="close-btn" @click="closeModal()">
             <v-icon>mdi-close</v-icon>
         </v-btn>
         <new-game v-if="options.name === 'game'" @closeModal="closeModal()" />
@@ -46,7 +46,6 @@
         />
 
         <new-character v-if="options.name === 'character'" @closeModal="closeModal()" />
-        <new-artical v-if="options.name === 'artical'" @closeModal="closeModal()" />
 
         <new-tournament v-if="options.name === 'tournament'" @closeModal="closeModal()" />
 
@@ -165,6 +164,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['closeModal'],
 
     data: () => ({}),
 

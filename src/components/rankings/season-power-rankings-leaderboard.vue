@@ -40,9 +40,8 @@
                 </tr>
             </thead>
             <tbody>
-                <template v-for="row in rows">
+                <template v-for="row in rows" :key="row.playerId || row.rank">
                 <tr
-                    :key="(row.playerId || row.rank) + '-main'"
                     class="season-rankings-row"
                     :class="['rank-' + row.rank, { 'season-rankings-row--unlinked': row.unlinked, 'is-expanded': isExpanded(row) }]"
                     @click="goToPlayer(row)"
@@ -101,7 +100,6 @@
 
                 <tr
                     v-if="isLinking(row)"
-                    :key="(row.playerId || row.rank) + '-linker'"
                     class="linker-row"
                 >
                     <td colspan="5">
@@ -140,7 +138,6 @@
 
                 <tr
                     v-if="isExpanded(row) && row.breakdown"
-                    :key="(row.playerId || row.rank) + '-breakdown'"
                     class="breakdown-row"
                 >
                     <td colspan="5">
@@ -254,6 +251,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['change-season', 'linked'],
 
     data() {
         return {

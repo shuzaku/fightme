@@ -129,7 +129,7 @@
                         :loading="editLoading"
                         @click.stop="openEdit"
                     >
-                        <v-icon light>mdi-pencil</v-icon>
+                        <v-icon>mdi-pencil</v-icon>
                     </v-btn>
                     <v-btn
                         class="view-match-button"
@@ -137,10 +137,10 @@
                         title="Open tournament match page"
                         @click.stop="goToMatchPage"
                     >
-                        <v-icon light> mdi-open-in-new </v-icon>
+                        <v-icon> mdi-open-in-new </v-icon>
                     </v-btn>
                     <v-btn class="share-button" title="Share" @click.stop="toggleSharePanel">
-                        <v-icon light> mdi-share-variant </v-icon>
+                        <v-icon> mdi-share-variant </v-icon>
                     </v-btn>
                 </div>
 
@@ -194,8 +194,8 @@
                             <v-select
                                 v-model="editVideoPlatform"
                                 :items="platformOptions"
-                                dense
-                                outlined
+                                density="compact"
+                                variant="outlined"
                                 hide-details
                             />
                         </div>
@@ -204,8 +204,8 @@
                     <v-text-field
                         v-model="editVideoInput"
                         label="Video URL or id"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         hide-details="auto"
                         class="video-input mt-2"
                     />
@@ -215,15 +215,15 @@
                             v-model="editClipStart"
                             label="Clip start"
                             placeholder="HH:MM:SS"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             hide-details="auto"
                         />
                         <v-text-field
                             v-model="editClipEnd"
                             label="Clip end"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             hide-details="auto"
                         />
                     </div>
@@ -232,21 +232,21 @@
                         <v-text-field
                             v-model="editNotes"
                             label="Notes"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             hide-details="auto"
                         />
                         <v-text-field
                             v-model="editSecondaryNotes"
                             label="Secondary notes"
-                            outlined
-                            dense
+                            variant="outlined"
+                            density="compact"
                             hide-details="auto"
                         />
                     </div>
 
                     <div v-if="!editGameId" class="needs-game mt-2">
-                        <v-alert type="info" dense outlined>Select a game to edit players.</v-alert>
+                        <v-alert type="info" density="compact" variant="outlined">Select a game to edit players.</v-alert>
                     </div>
                     <add-match
                         v-else
@@ -256,16 +256,16 @@
                         @update:match="editMatch = $event"
                     />
 
-                    <v-alert v-if="editError" type="error" dense outlined class="mt-2">{{
+                    <v-alert v-if="editError" type="error" density="compact" variant="outlined" class="mt-2">{{
                         editError
                     }}</v-alert>
                 </div>
 
                 <div class="admin-controls admin-controls--edit">
-                    <v-btn text dark small :disabled="editSaving" @click="cancelEdit">Cancel</v-btn>
+                    <v-btn variant="text" size="small" :disabled="editSaving" @click="cancelEdit">Cancel</v-btn>
                     <v-btn
                         color="primary"
-                        small
+                        size="small"
                         :loading="editSaving"
                         :disabled="!canSaveEdit"
                         @click="saveEdit"
@@ -313,10 +313,9 @@
             </div>
 
             <div v-if="currentNav === 'player1'" class="player1">
-                <template v-for="cat in analysisCategories">
+                <template v-for="cat in analysisCategories" :key="cat.key">
                     <div
                         v-if="p1Timestamps(cat.key).length > 0"
-                        :key="'p1-' + cat.key"
                         class="trigger"
                     >
                         <h4 @click="toggleCategory('p1-' + cat.key)">
@@ -339,10 +338,9 @@
             </div>
 
             <div v-if="currentNav === 'player2'" class="player2">
-                <template v-for="cat in analysisCategories">
+                <template v-for="cat in analysisCategories" :key="cat.key">
                     <div
                         v-if="p2Timestamps(cat.key).length > 0"
-                        :key="'p2-' + cat.key"
                         class="trigger"
                     >
                         <h4 @click="toggleCategory('p2-' + cat.key)">
@@ -382,16 +380,18 @@
                     </div>
                 </div>
                 <table>
-                    <tr>
-                        <th></th>
-                        <th>P1</th>
-                        <th>P2</th>
-                    </tr>
-                    <tr v-for="cat in analysisCategories" :key="cat.key">
-                        <td>{{ cat.label }}</td>
-                        <td class="value">{{ p1Timestamps(cat.key).length }}</td>
-                        <td class="value">{{ p2Timestamps(cat.key).length }}</td>
-                    </tr>
+                    <tbody>
+                        <tr>
+                            <th></th>
+                            <th>P1</th>
+                            <th>P2</th>
+                        </tr>
+                        <tr v-for="cat in analysisCategories" :key="cat.key">
+                            <td>{{ cat.label }}</td>
+                            <td class="value">{{ p1Timestamps(cat.key).length }}</td>
+                            <td class="value">{{ p2Timestamps(cat.key).length }}</td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
 
@@ -490,6 +490,8 @@ export default {
             default: null,
         },
     },
+
+    emits: ['match-updated', 'player-ready'],
 
     data() {
         return {
@@ -622,7 +624,7 @@ export default {
         this.isPlaying = this.video.isPlaying;
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         clearInterval(this.timeStampTimer);
     },
 
@@ -642,11 +644,11 @@ export default {
                 if (!raw) return;
 
                 const fresh = hydrateTournamentMatch(raw);
-                this.$set(this.video, 'match', fresh.match);
-                this.$set(this.video, 'game', fresh.game);
-                this.$set(this.video, 'tournament', fresh.tournament);
-                this.$set(this.video, 'videoUrl', fresh.videoUrl);
-                this.$set(this.video, 'videoType', fresh.videoType);
+                this.video.match = fresh.match;
+                this.video.game = fresh.game;
+                this.video.tournament = fresh.tournament;
+                this.video.videoUrl = fresh.videoUrl;
+                this.video.videoType = fresh.videoType;
             } catch (e) {
                 // The save already succeeded; a failed refresh just means the
                 // card is stale, which is what it was before. Don't surface it
@@ -851,7 +853,7 @@ export default {
         },
 
         toggleCategory(id) {
-            this.$set(this.collapsedCategories, id, !this.collapsedCategories[id]);
+            this.collapsedCategories[id] = !this.collapsedCategories[id];
         },
 
         p1Timestamps(label) {
@@ -1465,11 +1467,11 @@ export default {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.tournament-match-video-card .match-card .aside--edit >>> .add-match {
+.tournament-match-video-card .match-card .aside--edit :deep(.add-match) {
     color: rgba(255, 255, 255, 0.92);
 }
 
-.tournament-match-video-card .match-card .aside--edit >>> .add-match h3 {
+.tournament-match-video-card .match-card .aside--edit :deep(.add-match h3) {
     color: rgba(255, 255, 255, 0.9);
     font-size: 0.9rem;
 }
@@ -1719,5 +1721,5 @@ export default {
 }
 
 .toast-fade-enter-active, .toast-fade-leave-active { transition: opacity 0.3s ease, transform 0.3s ease; }
-.toast-fade-enter, .toast-fade-leave-to { opacity: 0; transform: translateX(-50%) translateY(10px); }
+.toast-fade-enter-from, .toast-fade-leave-to { opacity: 0; transform: translateX(-50%) translateY(10px); }
 </style>

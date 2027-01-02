@@ -4,10 +4,10 @@
         <button
             type="button"
             class="pct"
-            :class="{ 'pct--on': value }"
+            :class="{ 'pct--on': modelValue }"
             role="switch"
-            :aria-checked="value ? 'true' : 'false'"
-            @click="$emit('input', !value)"
+            :aria-checked="modelValue ? 'true' : 'false'"
+            @click="$emit('update:modelValue', !modelValue)"
         >
             <span class="pct-inner">
                 <span class="pct-track"><span class="pct-thumb"></span></span>
@@ -25,11 +25,13 @@ export default {
     name: 'PointCharacterToggle',
 
     props: {
-        value: {
+        modelValue: {
             type: Boolean,
             default: false,
         },
     },
+
+    emits: ['update:modelValue'],
 };
 </script>
 
