@@ -150,6 +150,7 @@
 </template>
 
 <script>
+import { copyText } from '@/utils/copy-text';
 import MatchesService from '@/services/matches-service';
 import CollectionSearch from '@/components/collection/collection-search';
 import CollectionsService from '@/services/collections-service';
@@ -514,7 +515,7 @@ export default {
             if (navigator.share) {
                 navigator.share({ title: 'Fighters Edge', url }).catch(() => {});
             } else {
-                this.$copyText(url).then(() => this.showToast('Link copied!'));
+                copyText(url).then(() => this.showToast('Link copied!'));
             }
         },
 

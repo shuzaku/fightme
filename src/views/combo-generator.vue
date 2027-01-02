@@ -295,7 +295,7 @@ import ComboNotationInput from '@/components/notation/combo-notation-input';
 import CombosService from '@/services/combos-service';
 import CharactersService from '@/services/characters-service';
 import GamesService from '@/services/games-service';
-import { Tweet } from 'vue-tweet-embed';
+import TweetEmbed from '@/components/media-player/tweet-embed';
 
 // Import input icons for preview
 import arrow1 from '@/assets/icons/inputs/arrows/1.png';
@@ -379,7 +379,7 @@ export default {
         'character-search': CharacterSearch,
         'game-search': GameSearch,
         'combo-notation-input': ComboNotationInput,
-        tweet: Tweet,
+        tweet: TweetEmbed,
     },
 
     props: {

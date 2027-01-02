@@ -581,6 +581,7 @@
 </template>
 
 <script>
+import { copyText } from '@/utils/copy-text';
 import MatchesService from '@/services/matches-service';
 import AnalysesService from '@/services/analyses-service';
 import CollectionSearch from '@/components/collection/collection-search';
@@ -1093,7 +1094,7 @@ export default {
             if (navigator.share) {
                 navigator.share({ title: `${this.p1Name} vs ${this.p2Name} — Fighters Edge`, url });
             } else {
-                this.$copyText(url).then(() => this.showToast('Link copied!'));
+                copyText(url).then(() => this.showToast('Link copied!'));
             }
         },
 
@@ -1113,7 +1114,7 @@ export default {
                     })
                     .catch(() => {});
             } else {
-                this.$copyText(url).then(() => this.showToast(`Link copied at ${ts}!`));
+                copyText(url).then(() => this.showToast(`Link copied at ${ts}!`));
             }
         },
 
@@ -1130,7 +1131,7 @@ export default {
         discordShare() {
             const url = this.buildUrl();
             const text = `**${this.p1Name} vs ${this.p2Name}** — Fighters Edge\n${url}`;
-            this.$copyText(text).then(() => this.showToast('Copied for Discord!'));
+            copyText(text).then(() => this.showToast('Copied for Discord!'));
             this.showSharePanel = false;
         },
 

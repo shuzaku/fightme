@@ -17,7 +17,11 @@
                         :account="account"
                         @logout="logout()"
                     />
-                    <router-view :account="account" :isMobile="isMobile" />
+                    <sign-in-prompt
+                        v-if="$route.meta.signInFor && !account"
+                        :purpose="$route.meta.signInFor"
+                    />
+                    <router-view v-else :account="account" :isMobile="isMobile" />
                 </div>
             </div>
         </div>
@@ -38,6 +42,7 @@ import TopBar from '@/components/common/top-bar';
 import MoreInfoPanel from '@/components/common/more-info-panel';
 import Follows from '@/components/account/follows';
 import Sidebar from '@/components/common/sidebar';
+import SignInPrompt from '@/components/account/sign-in-prompt';
 
 function normalizeLinkedPlayerIdsFromAccount(raw) {
     if (!raw) {
@@ -73,6 +78,7 @@ export default {
         'more-info-panel': MoreInfoPanel,
         follows: Follows,
         sidebar: Sidebar,
+        'sign-in-prompt': SignInPrompt,
     },
 
     data() {
@@ -100,7 +106,6 @@ export default {
     created() {
         this.getPersistantUser();
         eventbus.$on('open:widget', this.openModal);
-        eventbus.$on('account:login', this.setAccount);
         eventbus.$on('video:favorite', this.addFavoriteVideo);
         eventbus.$on('player:follow', this.followPlayer);
         eventbus.$on('player:unfollow', this.unfollowPlayer);
@@ -111,7 +116,6 @@ export default {
         eventbus.$on('video:unfavorite', this.removeFavoriteVideo);
         eventbus.$on('collection:created', this.addCollection);
         eventbus.$on('account:logout', this.logout);
-        eventbus.$on('account:loggedOut', this.resetAccount);
         eventbus.$on('account:loggedIn', this.getPersistantUser);
         eventbus.$on('refetch:account', this.refetchCurrentAccount);
         eventbus.$on('toggle:mobile-nav', this.toggleMobileMenu);
@@ -120,7 +124,6 @@ export default {
 
     beforeDestroy() {
         eventbus.$off('open:widget', this.openModal);
-        eventbus.$off('account:login', this.setAccount);
         eventbus.$off('video:favorite', this.addFavoriteVideo);
         eventbus.$off('game:follow', this.followGame);
         eventbus.$off('game:unfollow', this.unfollowGame);
@@ -131,7 +134,6 @@ export default {
         eventbus.$off('video:unfavorite', this.removeFavoriteVideo);
         eventbus.$off('collection:created', this.addCollection);
         eventbus.$off('account:logout', this.logout);
-        eventbus.$off('account:loggedOut', this.resetAccount);
         eventbus.$off('account:loggedIn', this.getPersistantUser);
         eventbus.$off('refetch:account', this.refetchCurrentAccount);
         eventbus.$off('toggle:mobile-nav', this.toggleMobileMenu);
@@ -144,14 +146,6 @@ export default {
     },
 
     methods: {
-        resetAccount() {
-            this.account = {
-                id: null,
-                role: 'unregistered user',
-                linkedPlayerIds: [],
-            };
-        },
-
         openModal(options) {
             const signedIn = this.account && this.account.id;
             if (!signedIn && SIGN_IN_WIDGETS.includes(options.name)) {
@@ -304,12 +298,11 @@ export default {
             signOut(auth)
                 .then(() => {
                     this.account = null;
-                    eventbus.$emit('account:loggedOut', this.account);
                 })
                 .catch(() => {});
             localStorage.removeItem('authToken');
             localStorage.removeItem('user');
-            this.$router.push('/');
+            if (this.$route.path !== '/') this.$router.push('/');
         },
 
         addFavoriteVideo({ contentType, id }) {
@@ -384,12 +377,6 @@ export default {
             if (saveCount === this.saveCount) this.refetchCurrentAccount();
         },
 
-        setAccount(account) {
-            this.account = account.favoriteVideos
-                ? { ...account, favoriteVideos: readFavorites(account.favoriteVideos) }
-                : account;
-        },
-
         toggleMobileMenu() {
             this.showMobileMenu = !this.showMobileMenu;
         },
@@ -450,16 +437,6 @@ p {
 .v-input--selection-controls .v-input__slot > .v-label,
 .v-input--selection-controls .v-radio > .v-label {
     color: #fff;
-}
-
-.vue-tooltip-theme {
-    color: #fff;
-    background: #4447e2;
-    padding: 4px 16px;
-    border-radius: 24px;
-    font-family: 'Roboto';
-    z-index: 9999;
-    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
 }
 
 .main-content-container {

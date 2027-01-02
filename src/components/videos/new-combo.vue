@@ -120,7 +120,7 @@ import MontageVideoSettings from '@/components/videos/montage-video-settings';
 import TournamentVideoSettings from '@/components/videos/tournament-video-settings';
 
 import { eventbus } from '@/main';
-import { Tweet, Moment, Timeline } from 'vue-tweet-embed';
+import TweetEmbed from '@/components/media-player/tweet-embed';
 
 export default {
     name: 'VideoWidget',
@@ -132,7 +132,7 @@ export default {
         'combo-video-settings': ComboVideoSettings,
         'montage-video-settings': MontageVideoSettings,
         'tournament-video-settings': TournamentVideoSettings,
-        tweet: Tweet,
+        tweet: TweetEmbed,
     },
 
     props: {

@@ -171,11 +171,12 @@
     </div>
 </template>
 <script>
+import { copyText } from '@/utils/copy-text';
 import CombosService from '@/services/combos-service';
 import { resolveApiBaseURL } from '@/services/Api';
 import CollectionsService from '@/services/collections-service';
 import CollectionSearch from '@/components/collection/collection-search';
-import { Tweet, Moment, Timeline } from 'vue-tweet-embed';import Loading from '@/components/common/loading';
+import Loading from '@/components/common/loading';
 
 import { eventbus } from '@/main';
 import { pauseWaypointMedia } from '@/utils/pause-waypoint-media';
@@ -627,7 +628,7 @@ export default {
         },
 
         copyLink() {
-            this.$copyText(`https://fighters-edge.com/combo/${this.comboClipId}`).then(() => {
+            copyText(`https://fighters-edge.com/combo/${this.comboClipId}`).then(() => {
                 alert('combo copied');
             });
         },

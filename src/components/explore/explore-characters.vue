@@ -9,13 +9,17 @@
             <div
                 v-for="character in characters"
                 :key="character.id"
-                v-tooltip="character.name"
                 class="character"
                 @click="navigate(character)"
+                @mouseenter="showName($event, character)"
+                @mouseleave="hovered = null"
             >
                 <img :src="character.imageUrl" :alt="character.name" />
                 <span class="character-sheen"></span>
             </div>
+            <span v-if="hovered" class="character-name" :style="hovered.position">
+                {{ hovered.name }}
+            </span>
         </div>
     </div>
 </template>
@@ -38,6 +42,7 @@ export default {
     data() {
         return {
             characters: [],
+            hovered: null,
         };
     },
     mounted() {
@@ -67,6 +72,17 @@ export default {
                     slug: character.Slug,
                 };
             });
+        },
+
+        showName(event, character) {
+            const tile = event.currentTarget;
+            this.hovered = {
+                name: character.name,
+                position: {
+                    left: `${tile.offsetLeft + tile.offsetWidth / 2}px`,
+                    top: `${tile.offsetTop}px`,
+                },
+            };
         },
 
         navigate(character) {
@@ -117,6 +133,7 @@ export default {
 
 .explore-characters .characters {
     display: flex;
+    position: relative;
     flex-wrap: wrap;
     gap: 6px;
     justify-content: flex-start;
@@ -146,6 +163,21 @@ export default {
     transform: skewX(8deg) scale(1.22);
     filter: saturate(0.85) brightness(0.86);
     transition: filter 0.15s ease, transform 0.2s ease;
+}
+
+/* Sits outside the tiles, which clip and skew what is inside them. */
+.explore-characters .characters .character-name {
+    position: absolute;
+    z-index: 10;
+    padding: 4px 16px;
+    color: #fff;
+    font-family: 'Roboto';
+    white-space: nowrap;
+    background: #4447e2;
+    border-radius: 24px;
+    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+    transform: translate(-50%, calc(-100% - 8px));
+    pointer-events: none;
 }
 
 /* Diagonal highlight that sweeps across on hover. */

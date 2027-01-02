@@ -96,10 +96,9 @@
 
                         <div class="input-wrapper">
                             <i class="fas fa-align-left input-icon"></i>
-                            <quill-editor
+                            <rich-text-editor
                                 ref="noteEditor"
                                 v-model="noteForm.content"
-                                dark
                                 :options="editorOptions"
                             />
                         </div>
@@ -161,6 +160,7 @@
 </template>
 
 <script>
+import RichTextEditor from '@/components/common/rich-text-editor';
 import MatchNotesService from '@/services/match-notes-service';
 import { cleanNoteHtml } from '@/utils/clean-note-html';
 import moment from 'moment';
@@ -190,6 +190,10 @@ function normalizeVideoId(raw) {
 
 export default {
     name: 'MatchNotes',
+
+    components: {
+        'rich-text-editor': RichTextEditor,
+    },
 
     props: {
         matchId: {

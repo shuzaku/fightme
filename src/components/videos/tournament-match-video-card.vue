@@ -403,6 +403,7 @@
 </template>
 
 <script>
+import { copyText } from '@/utils/copy-text';
 import AppTwitchPlayer from '@/components/media-player/app-twitch-player.vue';
 import TournamentMatchService from '@/services/tournament-match-service';
 import GameSearch from '@/components/games/game-search';
@@ -923,7 +924,7 @@ export default {
             if (navigator.share) {
                 navigator.share({ title: `${this.p1Name} vs ${this.p2Name} — Fighters Edge`, url }).catch(() => {});
             } else {
-                this.$copyText(url).then(() => this.showToast('Link copied!'));
+                copyText(url).then(() => this.showToast('Link copied!'));
             }
             this.showSharePanel = false;
         },
@@ -943,7 +944,7 @@ export default {
                     url,
                 }).catch(() => {});
             } else {
-                this.$copyText(url).then(() => this.showToast(`Link copied at ${ts}!`));
+                copyText(url).then(() => this.showToast(`Link copied at ${ts}!`));
             }
             this.showSharePanel = false;
         },
@@ -960,7 +961,7 @@ export default {
 
         discordShare() {
             const url = this.buildUrl();
-            this.$copyText(`**${this.p1Name} vs ${this.p2Name}** — Fighters Edge\n${url}`)
+            copyText(`**${this.p1Name} vs ${this.p2Name}** — Fighters Edge\n${url}`)
                 .then(() => this.showToast('Copied for Discord!'));
             this.showSharePanel = false;
         },

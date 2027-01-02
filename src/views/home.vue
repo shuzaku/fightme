@@ -641,7 +641,7 @@ export default {
     height: 100% !important;
 }
 
-/* vue-youtube-embed may render wrapper div; target nested iframe */
+/* The YouTube player puts its iframe inside a wrapper div. */
 .home-view .home-video-embed iframe {
     position: absolute;
     top: 0;

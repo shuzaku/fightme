@@ -339,6 +339,7 @@
 </template>
 
 <script>
+import { copyText } from '@/utils/copy-text';
 import CollectionSearch from '@/components/collection/collection-search';
 import CollectionsService from '@/services/collections-service';
 import { eventbus } from '@/main';
@@ -512,7 +513,7 @@ export default {
         },
 
         copyLink() {
-            this.$copyText(`https://fighters-edge.com/match/${this.video.id}`).then(() => {
+            copyText(`https://fighters-edge.com/match/${this.video.id}`).then(() => {
                 alert('match copied');
             });
         },

@@ -76,7 +76,7 @@
 
                 <label>Content:</label>
                 <div class="note-editor-wrap">
-                    <quill-editor ref="myQuillEditor" v-model="note.noteContent" dark />
+                    <rich-text-editor ref="myQuillEditor" v-model="note.noteContent" />
                 </div>
             </div>
 
@@ -87,6 +87,7 @@
 </template>
 
 <script>
+import RichTextEditor from '@/components/common/rich-text-editor';
 import GameSearch from '@/components/games/game-search';
 import CharacterSearch from '@/components/character/character-search';
 import PlayerSearch from '@/components/players/player-search';
@@ -99,6 +100,7 @@ export default {
 
     name: 'NewNote',
     components: {
+        'rich-text-editor': RichTextEditor,
         'game-search': GameSearch,
         'character-search': CharacterSearch,
         'player-search': PlayerSearch,

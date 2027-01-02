@@ -131,30 +131,10 @@ import {
     signInWithEmailAndPassword,
 } from 'firebase/auth';
 import { auth, authErrorMessage } from '@/services/firebase';
-import AccountsService from '@/services/accounts-service';
-import AuthService from '@/services/auth-service';
-import { eventbus } from '@/main';
-
-function linkedPlayerIdsFromRow(row) {
-    if (!row) {
-        return [];
-    }
-    if (Array.isArray(row.LinkedPlayerIds) && row.LinkedPlayerIds.length) {
-        return row.LinkedPlayerIds.map((id) =>
-            id && id.toString ? id.toString() : String(id)
-        );
-    }
-    if (row.LinkedPlayerId) {
-        const s = row.LinkedPlayerId;
-        return [String(s && s._id != null ? s._id : s)];
-    }
-    return [];
-}
 
 export default {
     data() {
         return {
-            user: null,
             form: {
                 email: '',
                 password: '',
@@ -171,22 +151,19 @@ export default {
             this.error = null;
 
             try {
-                // Try new auth strategy first
-                const authResponse = await AuthService.login(this.form.email, this.form.password);
-
-                if (authResponse.needsPasswordReset) {
-                    this.error = 'Password reset required. Please check your email.';
-                    return;
+                const { user } = await signInWithEmailAndPassword(
+                    auth,
+                    this.form.email,
+                    this.form.password
+                );
+                if (user.emailVerified) {
+                    // App.vue notices the new login and loads the account.
+                    this.$emit('closeModal');
+                } else {
+                    this.error = 'Email not verified.';
                 }
-
-                if (authResponse.success && authResponse.user) {
-                    // New auth strategy succeeded
-                    this.handleSuccessfulLogin(authResponse.user);
-                    return;
-                }
-            } catch (authError) {
-                // Fall back to Firebase auth if new strategy fails
-                this.submitWithFirebase();
+            } catch (error) {
+                this.error = authErrorMessage(error, 'Login failed. Please try again.');
             } finally {
                 this.isLoading = false;
             }
@@ -222,71 +199,6 @@ export default {
 
         resetNotice(email) {
             return `If ${email} has an account, a reset link is on its way. Check your spam folder too.`;
-        },
-
-        submitWithFirebase() {
-            signInWithEmailAndPassword(auth, this.form.email, this.form.password)
-                .then((data) => {
-                    this.user = {
-                        id: data.user.uid,
-                        emailVerified: data.user.emailVerified,
-                    };
-
-                    if (this.user.emailVerified) {
-                        this.getAccount(this.user);
-                    } else {
-                        this.error = 'Email not verified.';
-                    }
-                })
-                .catch((error) => {
-                    this.error = authErrorMessage(error, 'Login failed. Please try again.');
-                });
-        },
-
-        async handleSuccessfulLogin(user) {
-            try {
-                // Get additional account data if needed
-                const response = await AccountsService.getAccount({ id: user.id });
-                this.account = {
-                    id: response.data.account[0]._id,
-                    displayName: response.data.account[0].DisplayName,
-                    email: response.data.account[0].Email,
-                    favoriteVideos: response.data.account[0].FavoriteVideos,
-                    collections: response.data.account[0].Collections,
-                    accountType: response.data.account[0].AccountType,
-                    role: user.role, // Include role from auth service
-                    linkedPlayerIds: linkedPlayerIdsFromRow(response.data.account[0]),
-                };
-
-                eventbus.$emit('account:login', this.account);
-                this.$emit('closeModal');
-            } catch (error) {
-                // Still proceed with login if account fetch fails
-                this.account = {
-                    id: user.id,
-                    displayName: user.displayName,
-                    email: user.email,
-                    role: user.role,
-                };
-                eventbus.$emit('account:login', this.account);
-                this.$emit('closeModal');
-            }
-        },
-
-        async getAccount(user) {
-            const response = await AccountsService.getAccount({ id: user.id });
-            this.account = {
-                id: response.data.account[0]._id,
-                displayName: response.data.account[0].DisplayName,
-                email: response.data.account[0].Email,
-                favoriteVideos: response.data.account[0].FavoriteVideos,
-                collections: response.data.account[0].Collections,
-                accountType: response.data.account[0].AccountType,
-                linkedPlayerIds: linkedPlayerIdsFromRow(response.data.account[0]),
-            };
-
-            eventbus.$emit('account:login', this.account);
-            this.$emit('closeModal');
         },
 
         resendVerification() {

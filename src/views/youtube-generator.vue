@@ -160,6 +160,7 @@
 </template>
 
 <script>
+import { copyText } from '@/utils/copy-text';
 import GameSearch from '@/components/games/game-search';
 import PlayerSearch from '@/components/players/player-search';
 import CharacterSearch from '@/components/character/character-search';
@@ -248,7 +249,7 @@ export default {
         },
 
         copyToClipboard(text, type) {
-            this.$copyText(text.trim())
+            copyText(text.trim())
                 .then(() => {
                     this.copySuccess = true;
                     setTimeout(() => {
